@@ -9,8 +9,7 @@ body {
 
 body {
   min-height: 100vh;
-  line-height: 1;
-  overflow-x: hidden;
+  line-height: 1.5;
 }
 
 menu,
