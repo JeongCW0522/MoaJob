@@ -4,7 +4,7 @@ import { cn } from '@/shared/lib';
 
 // Figma Components > Button(텍스트, 아이콘+텍스트), IconButton(아이콘만)
 const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-offset-2',
+  'inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl outline-none transition-colors focus-visible:shadow-focus-ring',
   {
     variants: {
       variant: {
@@ -36,7 +36,7 @@ const buttonVariants = cva(
         iconOnly: true,
         variant: 'Danger',
         className:
-          'bg-transparent text-neutral-subtle enabled:hover:bg-status-danger-bg enabled:hover:text-danger-default enabled:active:bg-status-danger-bg',
+          'bg-transparent text-neutral-subtle enabled:hover:bg-status-danger-bg enabled:hover:text-danger-default enabled:active:bg-semantic-200 enabled:active:text-danger-default',
       },
     ],
     defaultVariants: {
