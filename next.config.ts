@@ -20,7 +20,11 @@ const nextConfig: NextConfig = {
             loader: '@svgr/webpack',
             options: {
               svgoConfig: {
-                plugins: [{ name: 'preset-default', params: { overrides: { removeViewBox: false } } }],
+                // prefixIds: 여러 SVG가 한 화면에 있을 때 clipPath id 가 겹쳐 서로 잘리지 않게 파일마다 접두사를 붙인다.
+                plugins: [
+                  { name: 'preset-default', params: { overrides: { removeViewBox: false } } },
+                  'prefixIds',
+                ],
               },
             },
           },
