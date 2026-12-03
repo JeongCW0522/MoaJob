@@ -47,6 +47,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **서버 호출**. `features/{도메인}/api/` 에 axios 호출 함수를 두고, `hooks/` 에서 이 함수를 `useQuery`/`useMutation` 으로 감싼다. 변경이 성공하면 관련 쿼리를 `invalidateQueries` 한다.
 - **타입**. 요청·응답·도메인 타입은 `api` 나 컴포넌트 파일에 두지 않고 `features/{도메인}/types/` 에 둔다. 여러 기능이 쓰는 타입은 `shared/types/` 에 둔다.
 - **화면**. 페이지 파일(`page.tsx`)은 얇게 두고, 화면 내용은 `features/{도메인}/components` 에 만든다.
+  - `layout.tsx` 와 `page.tsx` 는 서버 컴포넌트로 유지한다. 여기에 `'use client'` 를 붙이지 않는다.
+  - `page.tsx` 아래 컴포넌트 묶음을 클라이언트 컴포넌트로 쓰려고 분리할 때는 이름 끝에 `Container` 를 붙인다(예: `ExampleContainer`). 이 컴포넌트 파일 맨 위에 `'use client'` 를 둔다.
 - **세 가지 상태**. 데이터를 불러오는 화면은 로딩·빈 목록·실패를 모두 그린다. 세 상태 모두 Figma 시안이 있으니 시안대로 만든다.
 - **변경 요청**. 요청 중에는 버튼을 `loading` 상태로 바꿔 중복 요청을 막고, 실패하면 시안의 에러 토스트로 서버 메시지를 보여 준다.
 - **스타일**. 색·글자·간격·모서리·그림자는 `@theme` 토큰으로 쓴다(`src/app/styles` 의 `color.css`, `typography.css`, `scale.css`). 원색(primitive) 토큰은 직접 쓰지 않고 용도별(semantic) 토큰을 쓴다. 새 값은 토큰에 먼저 추가한다.

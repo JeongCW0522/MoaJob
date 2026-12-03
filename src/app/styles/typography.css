@@ -44,26 +44,26 @@
   }
 
   .typo-body-medium {
-    @apply text-body font-medium leading-[1.5];
+    @apply text-body font-medium leading-normal;
   }
 
   .typo-body-regular {
-    @apply text-body font-normal leading-[1.5];
+    @apply text-body font-normal leading-normal;
   }
 
   .typo-caption-medium {
-    @apply text-caption font-medium leading-[1.5];
+    @apply text-caption font-medium leading-normal;
   }
 
   .typo-caption-regular {
-    @apply text-caption font-normal leading-[1.5];
+    @apply text-caption font-normal leading-normal;
   }
 
   .typo-small-medium {
-    @apply text-small font-medium leading-[1.5];
+    @apply text-small font-medium leading-normal;
   }
 
   .typo-small-regular {
-    @apply text-small font-normal leading-[1.5];
+    @apply text-small font-normal leading-normal;
   }
 }
