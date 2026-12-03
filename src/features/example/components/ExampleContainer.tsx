@@ -7,16 +7,25 @@ import { BriefcaseBusiness, Calendar, Ellipsis, LayoutDashboard, Link, Plus } fr
 import { Badge } from '@/shared/components/Badge/Badge';
 import { Button } from '@/shared/components/Button/Button';
 import { Checkbox } from '@/shared/components/Checkbox/Checkbox';
+import { ConfirmModal } from '@/shared/components/ConfirmModal/ConfirmModal';
+import { EmptyState } from '@/shared/components/EmptyState/EmptyState';
 import { FilterTab } from '@/shared/components/FilterTab/FilterTab';
 import { Input } from '@/shared/components/Input/Input';
 import { NavItem } from '@/shared/components/NavItem/NavItem';
+import { NotificationItem } from '@/shared/components/NotificationItem/NotificationItem';
 import { NotificationBell } from '@/shared/components/NotificationBell/NotificationBell';
 import { Pagination } from '@/shared/components/Pagination/Pagination';
 import { Select } from '@/shared/components/Select/Select';
 import { SortToggle } from '@/shared/components/SortToggle/SortToggle';
+import { Spinner } from '@/shared/components/Spinner/Spinner';
+import { Switch } from '@/shared/components/Switch/Switch';
+import { createToast } from '@/shared/components/Toast/toastStore';
+import { Tooltip } from '@/shared/components/Tooltip/Tooltip';
 import { StageStep } from '@/shared/components/StageStep/StageStep';
 import { Textarea } from '@/shared/components/Textarea/Textarea';
 import { jobUrlSchema } from '@/shared/lib';
+// 예제 페이지는 모든 컴포넌트를 모아 보는 곳이라 다른 기능의 컴포넌트도 가져온다.
+import { NotificationSettings } from '@/features/mypage/components/NotificationSettings';
 
 const BUTTON_VARIANTS = ['Primary', 'Secondary', 'Outline', 'Ghost', 'Danger'] as const;
 const BUTTON_SIZES = ['l', 'm', 's'] as const;
@@ -31,6 +40,7 @@ const EMPLOYMENT_OPTIONS = [
   { label: '6개월 인턴', value: 'intern6' },
   { label: '기타', value: 'etc' },
 ];
+const TOAST_TYPES = ['Success', 'Error', 'Info', 'Warning'] as const;
 const SORT_OPTIONS = [
   { label: '최신순', value: 'latest' },
   { label: '마감 임박순', value: 'deadline' },
@@ -41,6 +51,8 @@ export const ExampleContainer = () => {
   const [page, setPage] = useState(1);
   const [submittedUrl, setSubmittedUrl] = useState('');
   const [employment, setEmployment] = useState<string>();
+  const [switchOn, setSwitchOn] = useState(true);
+  const [modalType, setModalType] = useState<'Default' | 'Danger'>();
   const [sort, setSort] = useState<(typeof SORT_OPTIONS)[number]['value']>('latest');
   const {
     register,
@@ -225,6 +237,88 @@ export const ExampleContainer = () => {
       <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
         <h2 className='typo-title-bold text-neutral-default'>SortToggle</h2>
         <SortToggle options={[...SORT_OPTIONS]} value={sort} onChange={setSort} />
+      </section>
+
+      <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
+        <h2 className='typo-title-bold text-neutral-default'>Toast</h2>
+        <div className='flex items-center gap-2'>
+          {TOAST_TYPES.map((type) => (
+            <Button key={type} variant='Outline' size='m' onClick={() => createToast({ type, message: '공고가 추가되었어요' })}>
+              {type}
+            </Button>
+          ))}
+          <Button
+            variant='Outline'
+            size='m'
+            onClick={() =>
+              createToast({ type: 'Success', message: '공고가 추가되었어요', action: { label: '실행 취소', onClick: () => {} } })
+            }
+          >
+            실행 취소 포함
+          </Button>
+        </div>
+      </section>
+
+      <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
+        <h2 className='typo-title-bold text-neutral-default'>ConfirmModal</h2>
+        <div className='flex items-center gap-2'>
+          <Button variant='Outline' size='m' onClick={() => setModalType('Default')}>
+            Default
+          </Button>
+          <Button variant='Outline' size='m' onClick={() => setModalType('Danger')}>
+            Danger
+          </Button>
+        </div>
+        <ConfirmModal
+          open={!!modalType}
+          onOpenChange={(open) => !open && setModalType(undefined)}
+          type={modalType}
+          title='공고를 삭제할까요?'
+          description='삭제한 공고와 면접 질문, 회고는 복구할 수 없어요.'
+          confirmLabel={modalType === 'Danger' ? '삭제' : '나가기'}
+          onConfirm={() => setModalType(undefined)}
+        />
+      </section>
+
+      <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
+        <h2 className='typo-title-bold text-neutral-default'>EmptyState</h2>
+        <EmptyState
+          className='w-[400px]'
+          title='아직 추가된 공고가 없어요'
+          description={'관심 있는 채용 공고 링크를 추가하고\n마감일과 면접 준비를 한 곳에서 관리해보세요'}
+          action={<Button size='m'>공고 추가하기</Button>}
+        />
+      </section>
+
+      <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
+        <h2 className='typo-title-bold text-neutral-default'>Spinner · Tooltip · Switch</h2>
+        <div className='flex items-center gap-8'>
+          <Spinner />
+          <Tooltip label='드래그해서 순서 변경'>
+            <Button variant='Outline' size='m'>
+              마우스를 올려 보세요
+            </Button>
+          </Tooltip>
+          <div className='flex items-center gap-4'>
+            <Switch aria-label='스위치' checked={switchOn} onCheckedChange={setSwitchOn} />
+            <Switch aria-label='꺼진 스위치' checked={false} onCheckedChange={() => {}} />
+            <Switch aria-label='켜진 비활성 스위치' checked disabled onCheckedChange={() => {}} />
+            <Switch aria-label='꺼진 비활성 스위치' checked={false} disabled onCheckedChange={() => {}} />
+          </div>
+        </div>
+      </section>
+
+      <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
+        <h2 className='typo-title-bold text-neutral-default'>NotificationItem</h2>
+        <div className='flex gap-6'>
+          <NotificationItem className='w-[360px]' read={false} message='[토스] 프론트엔드 개발자 공고 마감이 하루 남았어요' time='방금 전' />
+          <NotificationItem className='w-[360px]' read message='[토스] 프론트엔드 개발자 공고 마감이 하루 남았어요' time='방금 전' />
+        </div>
+      </section>
+
+      <section className='flex flex-col gap-3 rounded-2xl bg-surface-page p-8'>
+        <h2 className='typo-title-bold text-neutral-default'>NotificationSettings</h2>
+        <NotificationSettings />
       </section>
     </div>
   );
