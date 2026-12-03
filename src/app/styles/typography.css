@@ -20,7 +20,7 @@
   }
 
   .typo-headline-regular {
-    @apply text-headline font-regular leading-[1.3];
+    @apply text-headline font-normal leading-[1.3];
   }
 
   .typo-title-bold {
@@ -32,7 +32,7 @@
   }
 
   .typo-title-regular {
-    @apply text-title font-regular leading-[1.4];
+    @apply text-title font-normal leading-[1.4];
   }
 
   .typo-subtitle-medium {
@@ -40,7 +40,7 @@
   }
 
   .typo-subtitle-regular {
-    @apply text-subtitle font-regular leading-[1.4];
+    @apply text-subtitle font-normal leading-[1.4];
   }
 
   .typo-body-medium {
@@ -48,7 +48,7 @@
   }
 
   .typo-body-regular {
-    @apply text-body font-regular leading-[1.5];
+    @apply text-body font-normal leading-[1.5];
   }
 
   .typo-caption-medium {
@@ -56,7 +56,7 @@
   }
 
   .typo-caption-regular {
-    @apply text-caption font-regular leading-[1.5];
+    @apply text-caption font-normal leading-[1.5];
   }
 
   .typo-small-medium {
@@ -64,6 +64,6 @@
   }
 
   .typo-small-regular {
-    @apply text-small font-regular leading-[1.5];
+    @apply text-small font-normal leading-[1.5];
   }
 }
