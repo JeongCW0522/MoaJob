@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Switch } from '@/shared/components/Switch/Switch';
+import { Switch } from '@/shared/components/Toggle/Switch';
 
 interface SettingRowProps {
   icon: ReactNode;

@@ -23,11 +23,15 @@ export const Toast = ({ type, message, action, onClose }: ToastProps) => {
   };
 
   return (
-    <div className='flex w-[400px] max-w-[calc(100vw-32px)] items-center gap-3 rounded-xl bg-neutral-800 px-4 py-[14px] shadow-lg'>
+    <div className='flex w-100 max-w-[calc(100vw-32px)] items-center gap-3 rounded-xl bg-neutral-800 px-4 py-3.5 shadow-lg'>
       <Icon aria-hidden='true' className={cn('size-5 shrink-0', className)} />
       <p className='min-w-0 flex-1 typo-caption-medium text-on-primary-default'>{message}</p>
       {action && (
-        <button type='button' onClick={handleActionClick} className='shrink-0 typo-caption-medium text-primary-400'>
+        <button
+          type='button'
+          onClick={handleActionClick}
+          className='shrink-0 typo-caption-medium text-primary-400'
+        >
           {action.label}
         </button>
       )}
