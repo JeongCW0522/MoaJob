@@ -1,0 +1,101 @@
+/* Figma Foundations > Color Styles */
+@theme {
+  --color-primary-100: #f4efff;
+  --color-primary-200: #e7ddff;
+  --color-primary-300: #cfbafe;
+  --color-primary-400: #b190fd;
+  --color-primary-500: #915efc;
+  --color-primary-600: #7a45f0;
+  --color-primary-700: #6533d4;
+  --color-primary-800: #4f27a8;
+  --color-primary-900: #371b78;
+
+  --color-semantic-100: #ffeef0;
+  --color-semantic-200: #ffd9dd;
+  --color-semantic-300: #ffb3bb;
+  --color-semantic-400: #ff8a96;
+  --color-semantic-500: #f96574;
+  --color-semantic-600: #f04452;
+  --color-semantic-700: #d72f3e;
+  --color-semantic-800: #b02331;
+  --color-semantic-900: #861a25;
+
+  --color-neutral-0: #ffffff;
+  --color-neutral-100: #f4f6fa;
+  --color-neutral-200: #eef1f7;
+  --color-neutral-300: #e6e9f0;
+  --color-neutral-400: #d6dbe6;
+  --color-neutral-500: #a9b0bf;
+  --color-neutral-600: #8a93a6;
+  --color-neutral-700: #5b6475;
+  --color-neutral-800: #2b2f3a;
+  --color-neutral-900: #14171f;
+
+  --color-success-100: #e6f7ee;
+  --color-success-700: #0b7a3b;
+
+  --color-warning-100: #fff3e0;
+  --color-warning-700: #b45f00;
+}
+
+/* Figma Variables > Light (interaction). Aliases of the primitives above. */
+@theme inline {
+  --background-color-action-primary-default: var(--color-primary-600);
+  --background-color-action-primary-hover: var(--color-primary-700);
+  --background-color-action-primary-pressed: var(--color-primary-800);
+  --background-color-action-primary-focus: var(--color-primary-600);
+  --background-color-action-primary-disabled: var(--color-neutral-300);
+  --background-color-action-secondary-default: var(--color-primary-100);
+  --background-color-action-secondary-hover: var(--color-primary-200);
+  --background-color-action-secondary-pressed: var(--color-primary-300);
+  --background-color-action-secondary-focus: var(--color-primary-100);
+  --background-color-action-secondary-disabled: var(--color-neutral-100);
+  --background-color-action-ghost-default: var(--color-neutral-0);
+  --background-color-action-ghost-hover: var(--color-neutral-100);
+  --background-color-action-ghost-pressed: var(--color-neutral-200);
+  --background-color-action-ghost-selected: var(--color-primary-100);
+  --background-color-action-ghost-disabled: var(--color-neutral-0);
+  --background-color-action-danger-default: var(--color-semantic-600);
+  --background-color-action-danger-hover: var(--color-semantic-700);
+  --background-color-action-danger-pressed: var(--color-semantic-800);
+  --background-color-action-danger-focus: var(--color-semantic-600);
+  --background-color-action-danger-disabled: var(--color-semantic-200);
+
+  --text-color-on-primary-default: var(--color-neutral-0);
+  --text-color-on-primary-disabled: var(--color-neutral-500);
+  --text-color-primary-default: var(--color-primary-600);
+  --text-color-primary-hover: var(--color-primary-700);
+  --text-color-primary-pressed: var(--color-primary-800);
+  --text-color-primary-disabled: var(--color-neutral-500);
+  --text-color-neutral-default: var(--color-neutral-900);
+  --text-color-neutral-subtle: var(--color-neutral-600);
+  --text-color-neutral-hover: var(--color-neutral-800);
+  --text-color-neutral-disabled: var(--color-neutral-500);
+  --text-color-danger-default: var(--color-semantic-600);
+  --text-color-danger-hover: var(--color-semantic-700);
+  --text-color-danger-disabled: var(--color-semantic-300);
+
+  --border-color-default: var(--color-neutral-300);
+  --border-color-subtle: var(--color-neutral-200);
+  --border-color-input-default: var(--color-neutral-300);
+  --border-color-input-hover: var(--color-neutral-400);
+  --border-color-input-focus: var(--color-primary-600);
+  --border-color-input-error: var(--color-semantic-600);
+  --border-color-input-disabled: var(--color-neutral-200);
+  --border-color-focus-ring-default: var(--color-primary-300);
+  --border-color-focus-ring-danger: var(--color-semantic-300);
+
+  --color-status-success-bg: var(--color-success-100);
+  --color-status-success-text: var(--color-success-700);
+  --color-status-warning-bg: var(--color-warning-100);
+  --color-status-warning-text: var(--color-warning-700);
+  --color-status-danger-bg: var(--color-semantic-100);
+  --color-status-danger-text: var(--color-semantic-700);
+  --color-status-info-bg: var(--color-primary-100);
+  --color-status-info-text: var(--color-primary-700);
+  --color-status-neutral-bg: var(--color-neutral-200);
+  --color-status-neutral-text: var(--color-neutral-700);
+
+  --background-color-surface-page: var(--color-neutral-100);
+  --background-color-surface-card: var(--color-neutral-0);
+}
