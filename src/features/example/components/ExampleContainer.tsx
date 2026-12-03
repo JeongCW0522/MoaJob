@@ -1,14 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { BriefcaseBusiness, Ellipsis, LayoutDashboard, Plus } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { BriefcaseBusiness, Ellipsis, LayoutDashboard, Link, Plus } from 'lucide-react';
 import { Badge } from '@/shared/components/Badge/Badge';
 import { Button } from '@/shared/components/Button/Button';
 import { FilterTab } from '@/shared/components/FilterTab/FilterTab';
+import { Input } from '@/shared/components/Input/Input';
 import { NavItem } from '@/shared/components/NavItem/NavItem';
 import { NotificationBell } from '@/shared/components/NotificationBell/NotificationBell';
 import { Pagination } from '@/shared/components/Pagination/Pagination';
 import { StageStep } from '@/shared/components/StageStep/StageStep';
+import { jobUrlSchema } from '@/shared/lib';
 
 const BUTTON_VARIANTS = ['Primary', 'Secondary', 'Outline', 'Ghost', 'Danger'] as const;
 const BUTTON_SIZES = ['l', 'm', 's'] as const;
@@ -20,6 +24,14 @@ const STAGE_RESULTS = ['Pending', 'Pass', 'Fail', 'None'] as const;
 // 공통 컴포넌트를 만들면 맨 아래에 섹션을 하나씩 추가한다.
 export const ExampleContainer = () => {
   const [page, setPage] = useState(1);
+  const [submittedUrl, setSubmittedUrl] = useState('');
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({ resolver: zodResolver(jobUrlSchema), mode: 'onChange', defaultValues: { url: '' } });
+
+  const handleUrlSubmit = handleSubmit(({ url }) => setSubmittedUrl(url));
 
   return (
     <div className='mx-auto flex w-full max-w-6xl flex-col gap-8 px-8 py-10'>
@@ -29,7 +41,9 @@ export const ExampleContainer = () => {
         <h2 className='typo-title-bold text-neutral-default'>Button</h2>
 
         <div className='flex flex-col gap-4'>
-          <h3 className='typo-body-medium text-neutral-subtle'>텍스트 · 비활성 · 아이콘 + 텍스트</h3>
+          <h3 className='typo-body-medium text-neutral-subtle'>
+            텍스트 · 비활성 · 아이콘 + 텍스트
+          </h3>
           {BUTTON_VARIANTS.map((variant) => (
             <div key={variant} className='flex items-center gap-6'>
               <span className='w-20 typo-caption-regular text-neutral-subtle'>{variant}</span>
@@ -56,7 +70,13 @@ export const ExampleContainer = () => {
             <div key={variant} className='flex items-center gap-6'>
               <span className='w-20 typo-caption-regular text-neutral-subtle'>{variant}</span>
               {ICON_ONLY_SIZES.map((size) => (
-                <Button key={size} variant={variant} size={size} icon={<Ellipsis />} aria-label='더보기' />
+                <Button
+                  key={size}
+                  variant={variant}
+                  size={size}
+                  icon={<Ellipsis />}
+                  aria-label='더보기'
+                />
               ))}
             </div>
           ))}
@@ -123,6 +143,34 @@ export const ExampleContainer = () => {
           <NotificationBell count={3} />
           <NotificationBell count={12} />
         </div>
+      </section>
+
+      <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
+        <h2 className='typo-title-bold text-neutral-default'>Input</h2>
+        <form noValidate onSubmit={handleUrlSubmit} className='flex w-90 flex-col gap-3'>
+          <Input
+            label='공고 링크'
+            placeholder='예: https://www.saramin.co.kr/...'
+            helper='사람인, 잡코리아, 원티드, 기업 채용 페이지 링크를 붙여넣어 주세요.'
+            icon={<Link />}
+            error={errors.url?.message}
+            {...register('url')}
+          />
+          <Button type='submit' size='m' className='self-start'>
+            확인
+          </Button>
+          {submittedUrl && (
+            <p className='typo-caption-regular text-neutral-subtle'>제출한 링크: {submittedUrl}</p>
+          )}
+        </form>
+        <Input
+          className='w-90'
+          label='공고 링크'
+          placeholder='수정할 수 없어요'
+          helper='사람인, 잡코리아, 원티드, 기업 채용 페이지 링크를 붙여넣어 주세요.'
+          icon={<Link />}
+          disabled
+        />
       </section>
     </div>
   );
