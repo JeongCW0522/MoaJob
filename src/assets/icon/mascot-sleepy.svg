@@ -1,0 +1,16 @@
+<svg width="180" height="150" viewBox="0 0 180 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Mascot">
+<g id="Mood=Sleepy">
+<path id="AntennaStem" d="M90 28L88 12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#BBA4F6"/>
+<circle id="AntennaBall" cx="88.5" cy="7.5" r="7.5" fill="#BBA4F6"/>
+<path id="Body" d="M40 90C40 54 62 32 90 32C118 32 140 54 140 90V140C140 145 136 148 131 148H105C101 148 98 145 98 141V135C98 130 94 127 90 127C86 127 82 130 82 135V141C82 145 79 148 75 148H49C44 148 40 145 40 140V90Z" fill="#BBA4F6"/>
+<ellipse id="Face" cx="90" cy="79" rx="41" ry="27" fill="#FFF7EA"/>
+<ellipse id="ArmL" cx="44.7774" cy="117.974" rx="12" ry="15" transform="rotate(18 44.7774 117.974)" fill="#A68AF0"/>
+<ellipse id="ArmR" cx="135.223" cy="117.974" rx="12" ry="15" transform="rotate(-18 135.223 117.974)" fill="#A68AF0"/>
+<path id="Vector" d="M67 78C71.6667 82.6667 76.3333 82.6667 81 78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#231A33"/>
+<path id="Vector_2" d="M99 78C103.667 82.6667 108.333 82.6667 113 78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#231A33"/>
+<path id="Z" d="M136.754 37.7979L137.204 35.2453L146.825 25.049L139.971 23.8404L140.592 20.3188L152.646 22.4442L152.196 24.9968L142.579 35.1695L150.237 36.5198L149.612 40.0651L136.754 37.7979Z" fill="#9B7DEF"/>
+<path id="z" d="M159.915 19.8792L160.179 18.3823L164.749 13.7455L161.519 13.1759L161.906 10.9857L168.634 12.1721L168.37 13.669L163.799 18.3058L167.565 18.9698L167.179 21.16L159.915 19.8792Z" fill="#D8CBFB"/>
+</g>
+</g>
+</svg>

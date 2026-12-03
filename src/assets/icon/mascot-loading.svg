@@ -1,0 +1,19 @@
+<svg width="181" height="150" viewBox="0 0 181 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Mascot">
+<g id="Mood=Loading">
+<path id="AntennaStem" d="M90 28L88 12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#BBA4F6"/>
+<circle id="AntennaBall" cx="88.5" cy="7.5" r="7.5" fill="#BBA4F6"/>
+<path id="Body" d="M40 90C40 54 62 32 90 32C118 32 140 54 140 90V140C140 145 136 148 131 148H105C101 148 98 145 98 141V135C98 130 94 127 90 127C86 127 82 130 82 135V141C82 145 79 148 75 148H49C44 148 40 145 40 140V90Z" fill="#BBA4F6"/>
+<ellipse id="Face" cx="90" cy="79" rx="41" ry="27" fill="#FFF7EA"/>
+<ellipse id="ArmL" cx="44.7774" cy="117.974" rx="12" ry="15" transform="rotate(18 44.7774 117.974)" fill="#A68AF0"/>
+<ellipse id="ArmR" cx="135.223" cy="117.974" rx="12" ry="15" transform="rotate(-18 135.223 117.974)" fill="#A68AF0"/>
+<ellipse id="Eye" cx="76.0002" cy="75" rx="7.8" ry="10.2" fill="#231A33"/>
+<circle id="Shine" cx="78.66" cy="70.44" r="2.64" fill="white"/>
+<ellipse id="Eye_2" cx="108" cy="75" rx="7.8" ry="10.2" fill="#231A33"/>
+<circle id="Shine_2" cx="110.66" cy="70.44" r="2.64" fill="white"/>
+<circle id="Dot" cx="146" cy="34" r="4" fill="#D8CBFB"/>
+<circle id="Dot_2" cx="160" cy="25" r="5" fill="#BBA4F6"/>
+<circle id="Dot_3" cx="175" cy="14" r="6" fill="#9B7DEF"/>
+</g>
+</g>
+</svg>

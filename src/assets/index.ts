@@ -1,1 +1,9 @@
-export { default as LogoIcon } from '@/assets/icon/logo.svg';
+export { default as LogoFullIcon } from '@/assets/icon/logo-full.svg';
+export { default as MascotHappyIcon } from '@/assets/icon/mascot-happy.svg';
+export { default as MascotLoadingIcon } from '@/assets/icon/mascot-loading.svg';
+export { default as MascotSearchIcon } from '@/assets/icon/mascot-search.svg';
+export { default as MascotLostIcon } from '@/assets/icon/mascot-lost.svg';
+export { default as MascotOopsIcon } from '@/assets/icon/mascot-oops.svg';
+export { default as MascotSadIcon } from '@/assets/icon/mascot-sad.svg';
+export { default as MascotSleepyIcon } from '@/assets/icon/mascot-sleepy.svg';
+export { default as SpinnerIcon } from '@/assets/icon/spinner.svg';
