@@ -4,7 +4,7 @@ import { cn } from '@/shared/lib';
 
 // Figma Components > Button(텍스트, 아이콘+텍스트), IconButton(아이콘만)
 const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl transition-all',
+  'inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-offset-2',
   {
     variants: {
       variant: {
