@@ -49,7 +49,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **화면**. 페이지 파일(`page.tsx`)은 얇게 두고, 화면 내용은 `features/{도메인}/components` 에 만든다.
 - **세 가지 상태**. 데이터를 불러오는 화면은 로딩·빈 목록·실패를 모두 그린다. 세 상태 모두 Figma 시안이 있으니 시안대로 만든다.
 - **변경 요청**. 요청 중에는 버튼을 `loading` 상태로 바꿔 중복 요청을 막고, 실패하면 시안의 에러 토스트로 서버 메시지를 보여 준다.
-- **스타일**. 색·글자·모서리·그림자는 `@theme` 토큰으로 쓴다. 원색(primitive) 토큰은 직접 쓰지 않고 용도별(semantic) 토큰을 쓴다. 새 값은 토큰에 먼저 추가한다.
+- **스타일**. 색·글자·간격·모서리·그림자는 `@theme` 토큰으로 쓴다(`src/app/styles` 의 `color.css`, `typography.css`, `scale.css`). 원색(primitive) 토큰은 직접 쓰지 않고 용도별(semantic) 토큰을 쓴다. 새 값은 토큰에 먼저 추가한다.
+  - 글자는 `typo-{headline|title|subtitle|body|caption|small}-{bold|medium|regular}` 클래스로 쓴다. `text-body font-medium` 처럼 나눠 쓰면 행간이 빠진다.
+  - Figma 변수는 그룹 이름에 맞는 접두사를 붙여 클래스로 쓴다. `action/*` → `bg-action-*`, `text/*` → `text-*`(`text-primary-default`), `border/*` → `border-*`(`border-input-focus`), `status/*` → `bg-status-*`·`text-status-*`, `surface/*` → `bg-surface-*`. `bg-[var(--action-primary-default)]` 처럼 CSS 변수로 쓰지 않는다. 이 변수는 CSS에 없어 색이 적용되지 않는다.
+  - Tailwind 기본 색(`slate`, `gray`, `blue` 등)은 쓰지 않는다. 기존 코드에 남은 것은 그 화면을 고칠 때 토큰으로 바꾼다.
+  - 시안이 원색 변수(`Primary/500` 등)를 직접 쓰고 맞는 용도별 토큰이 없으면, 그 원색 토큰(`text-primary-500`)을 쓰고 사용자에게 알린다.
 - **상태**. 서버 데이터는 React Query, 입력값은 `useState`, 한 컴포넌트 트리 안에서 나누는 상태는 jotai, 화면을 넘나드는 전역 상태는 zustand로 다룬다.
 
 ## 공통 컴포넌트
