@@ -1,12 +1,15 @@
+'use client';
+
+import { useLayoutEffect, useRef, useState } from 'react';
 import { cva } from 'class-variance-authority';
 import type { Option } from '@/shared/types/option';
 
-// Figma Components > SegmentedOption
-const segmentedOptionVariants = cva('flex h-8 items-center justify-center rounded-lg px-[14px]', {
+// Figma Components > SegmentedOption. 선택 배경은 아래 indicator 가 그린다.
+const segmentedOptionVariants = cva('relative flex h-8 items-center justify-center rounded-lg px-[14px]', {
   variants: {
     selected: {
       // Figma 에 Caption/Bold 글자 스타일이 없어 typo 클래스 대신 크기·굵기·행간을 따로 쓴다.
-      true: 'bg-primary-100 text-caption leading-[1.5] font-bold text-primary-default',
+      true: 'text-caption leading-[1.5] font-bold text-primary-default',
       false: 'typo-caption-regular text-neutral-subtle',
     },
   },
@@ -18,13 +21,30 @@ interface SortToggleProps<T extends string> {
   onChange: (value: T) => void;
 }
 
-// Figma Components > SortToggle
+// Figma Components > SortToggle. 선택이 바뀌면 배경이 옆으로 미끄러져 간다.
 export const SortToggle = <T extends string>({ options, value, onChange }: SortToggleProps<T>) => {
+  const buttonRefs = useRef(new Map<T, HTMLButtonElement>());
+  const [indicator, setIndicator] = useState({ left: 0, width: 0 });
+
+  // 항목 너비가 글자마다 달라서 선택된 버튼의 위치·너비를 재서 배경을 옮긴다.
+  useLayoutEffect(() => {
+    const button = buttonRefs.current.get(value);
+    if (button) setIndicator({ left: button.offsetLeft, width: button.offsetWidth });
+  }, [value]);
+
   return (
-    <div className='flex w-fit gap-1 rounded-xl border border-default bg-surface-card p-1'>
+    <div className='relative flex w-fit gap-1 rounded-xl border border-default bg-surface-card p-[3px]'>
+      <span
+        aria-hidden='true'
+        className='absolute top-[3px] h-8 rounded-lg bg-primary-100 transition-[left,width] duration-200 motion-reduce:transition-none'
+        style={indicator}
+      />
       {options.map((option) => (
         <button
           key={option.value}
+          ref={(node) => {
+            if (node) buttonRefs.current.set(option.value, node);
+          }}
           type='button'
           aria-pressed={option.value === value}
           className={segmentedOptionVariants({ selected: option.value === value })}
