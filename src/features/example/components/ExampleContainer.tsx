@@ -12,6 +12,7 @@ import { NavItem } from '@/shared/components/NavItem/NavItem';
 import { NotificationBell } from '@/shared/components/NotificationBell/NotificationBell';
 import { Pagination } from '@/shared/components/Pagination/Pagination';
 import { StageStep } from '@/shared/components/StageStep/StageStep';
+import { Textarea } from '@/shared/components/Textarea/Textarea';
 import { jobUrlSchema } from '@/shared/lib';
 
 const BUTTON_VARIANTS = ['Primary', 'Secondary', 'Outline', 'Ghost', 'Danger'] as const;
@@ -171,6 +172,11 @@ export const ExampleContainer = () => {
           icon={<Link />}
           disabled
         />
+      </section>
+
+      <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
+        <h2 className='typo-title-bold text-neutral-default'>Textarea</h2>
+        <Textarea className='w-[520px]' label='답변' placeholder='답변을 입력해주세요' maxLength={1000} />
       </section>
     </div>
   );
