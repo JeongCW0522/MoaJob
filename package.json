@@ -16,6 +16,7 @@
     "@tanstack/react-query-devtools": "^5.107.1",
     "axios": "^1.21.1",
     "clsx": "^2.1.1",
+    "jotai": "^3.1.0",
     "lucide-react": "^1.73.0",
     "next": "16.4.6",
     "react": "19.3.0",
