@@ -67,7 +67,7 @@ export const LoginScreen = () => {
             <SocialLoginButton provider='Kakao' />
             <SocialLoginButton provider='Google' />
           </div>
-          <p className='typo-small-regular text-neutral-disabled'>
+          <p className='typo-small-regular text-neutral-disabled text-center'>
             로그인 시 <span className='underline'>서비스 이용약관</span> 및{' '}
             <span className='underline'>개인정보 처리방침</span>에 동의하게 됩니다.
           </p>
