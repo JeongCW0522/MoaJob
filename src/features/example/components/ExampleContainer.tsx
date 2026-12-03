@@ -7,7 +7,7 @@ import { BriefcaseBusiness, Calendar, Ellipsis, LayoutDashboard, Link, Plus } fr
 import { Badge } from '@/shared/components/Badge/Badge';
 import { Button } from '@/shared/components/Button/Button';
 import { Checkbox } from '@/shared/components/Checkbox/Checkbox';
-import { ConfirmModal } from '@/shared/components/ConfirmModal/ConfirmModal';
+import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { EmptyState } from '@/shared/components/EmptyState/EmptyState';
 import { FilterTab } from '@/shared/components/FilterTab/FilterTab';
 import { Input } from '@/shared/components/Input/Input';
@@ -16,9 +16,9 @@ import { NotificationItem } from '@/shared/components/NotificationItem/Notificat
 import { NotificationBell } from '@/shared/components/NotificationBell/NotificationBell';
 import { Pagination } from '@/shared/components/Pagination/Pagination';
 import { Select } from '@/shared/components/Select/Select';
-import { SortToggle } from '@/shared/components/SortToggle/SortToggle';
+import { SortToggle } from '@/shared/components/Toggle/SortToggle';
 import { Spinner } from '@/shared/components/Spinner/Spinner';
-import { Switch } from '@/shared/components/Switch/Switch';
+import { Switch } from '@/shared/components/Toggle/Switch';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { Tooltip } from '@/shared/components/Tooltip/Tooltip';
 import { StageStep } from '@/shared/components/StageStep/StageStep';
@@ -58,7 +58,11 @@ export const ExampleContainer = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(jobUrlSchema), mode: 'onChange', defaultValues: { url: '' } });
+  } = useForm({
+    resolver: zodResolver(jobUrlSchema),
+    mode: 'onChange',
+    defaultValues: { url: '' },
+  });
 
   const handleUrlSubmit = handleSubmit(({ url }) => setSubmittedUrl(url));
 
@@ -204,7 +208,12 @@ export const ExampleContainer = () => {
 
       <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
         <h2 className='typo-title-bold text-neutral-default'>Textarea</h2>
-        <Textarea className='w-[520px]' label='답변' placeholder='답변을 입력해주세요' maxLength={1000} />
+        <Textarea
+          className='w-[520px]'
+          label='답변'
+          placeholder='답변을 입력해주세요'
+          maxLength={1000}
+        />
       </section>
 
       <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
@@ -217,8 +226,19 @@ export const ExampleContainer = () => {
             value={employment}
             onValueChange={setEmployment}
           />
-          <Select className='w-[240px]' label='마감일' icon={<Calendar />} options={EMPLOYMENT_OPTIONS} />
-          <Select className='w-[240px]' label='고용 형태' options={EMPLOYMENT_OPTIONS} value='fullTime' disabled />
+          <Select
+            className='w-[240px]'
+            label='마감일'
+            icon={<Calendar />}
+            options={EMPLOYMENT_OPTIONS}
+          />
+          <Select
+            className='w-[240px]'
+            label='고용 형태'
+            options={EMPLOYMENT_OPTIONS}
+            value='fullTime'
+            disabled
+          />
         </div>
       </section>
 
@@ -243,7 +263,12 @@ export const ExampleContainer = () => {
         <h2 className='typo-title-bold text-neutral-default'>Toast</h2>
         <div className='flex items-center gap-2'>
           {TOAST_TYPES.map((type) => (
-            <Button key={type} variant='Outline' size='m' onClick={() => createToast({ type, message: '공고가 추가되었어요' })}>
+            <Button
+              key={type}
+              variant='Outline'
+              size='m'
+              onClick={() => createToast({ type, message: '공고가 추가되었어요' })}
+            >
               {type}
             </Button>
           ))}
@@ -251,7 +276,11 @@ export const ExampleContainer = () => {
             variant='Outline'
             size='m'
             onClick={() =>
-              createToast({ type: 'Success', message: '공고가 추가되었어요', action: { label: '실행 취소', onClick: () => {} } })
+              createToast({
+                type: 'Success',
+                message: '공고가 추가되었어요',
+                action: { label: '실행 취소', onClick: () => {} },
+              })
             }
           >
             실행 취소 포함
@@ -285,7 +314,9 @@ export const ExampleContainer = () => {
         <EmptyState
           className='w-[400px]'
           title='아직 추가된 공고가 없어요'
-          description={'관심 있는 채용 공고 링크를 추가하고\n마감일과 면접 준비를 한 곳에서 관리해보세요'}
+          description={
+            '관심 있는 채용 공고 링크를 추가하고\n마감일과 면접 준비를 한 곳에서 관리해보세요'
+          }
           action={<Button size='m'>공고 추가하기</Button>}
         />
       </section>
@@ -303,7 +334,12 @@ export const ExampleContainer = () => {
             <Switch aria-label='스위치' checked={switchOn} onCheckedChange={setSwitchOn} />
             <Switch aria-label='꺼진 스위치' checked={false} onCheckedChange={() => {}} />
             <Switch aria-label='켜진 비활성 스위치' checked disabled onCheckedChange={() => {}} />
-            <Switch aria-label='꺼진 비활성 스위치' checked={false} disabled onCheckedChange={() => {}} />
+            <Switch
+              aria-label='꺼진 비활성 스위치'
+              checked={false}
+              disabled
+              onCheckedChange={() => {}}
+            />
           </div>
         </div>
       </section>
@@ -311,8 +347,18 @@ export const ExampleContainer = () => {
       <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
         <h2 className='typo-title-bold text-neutral-default'>NotificationItem</h2>
         <div className='flex gap-6'>
-          <NotificationItem className='w-[360px]' read={false} message='[토스] 프론트엔드 개발자 공고 마감이 하루 남았어요' time='방금 전' />
-          <NotificationItem className='w-[360px]' read message='[토스] 프론트엔드 개발자 공고 마감이 하루 남았어요' time='방금 전' />
+          <NotificationItem
+            className='w-[360px]'
+            read={false}
+            message='[토스] 프론트엔드 개발자 공고 마감이 하루 남았어요'
+            time='방금 전'
+          />
+          <NotificationItem
+            className='w-[360px]'
+            read
+            message='[토스] 프론트엔드 개발자 공고 마감이 하루 남았어요'
+            time='방금 전'
+          />
         </div>
       </section>
 
