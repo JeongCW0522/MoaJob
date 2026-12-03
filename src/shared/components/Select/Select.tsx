@@ -1,0 +1,74 @@
+'use client';
+
+import { useId, type ReactNode } from 'react';
+import * as SelectPrimitive from '@radix-ui/react-select';
+import { ChevronDown } from 'lucide-react';
+import type { Option } from '@/shared/types/option';
+import { DropdownMenu } from '@/shared/components/DropdownMenu/DropdownMenu';
+import { MenuItem } from './MenuItem';
+
+interface SelectProps<T extends string> {
+  options: Option<T>[];
+  value?: T;
+  onValueChange?: (value: T) => void;
+  label?: string;
+  placeholder?: string;
+  icon?: ReactNode;
+  name?: string;
+  disabled?: boolean;
+  className?: string;
+}
+
+// Figma Components > Select. 메뉴 열기·키보드 이동·바깥 클릭 닫기는 Radix Select 가 맡는다.
+export const Select = <T extends string>({
+  options,
+  value,
+  onValueChange,
+  label,
+  placeholder = '선택해주세요',
+  icon,
+  name,
+  disabled,
+  className,
+}: SelectProps<T>) => {
+  const triggerId = useId();
+
+  return (
+    <div className={className}>
+      <SelectPrimitive.Root
+        value={value}
+        onValueChange={onValueChange}
+        name={name}
+        disabled={disabled}
+      >
+        <div className='flex flex-col gap-2'>
+          {label && (
+            <label htmlFor={triggerId} className='typo-caption-medium text-neutral-default'>
+              {label}
+            </label>
+          )}
+          <SelectPrimitive.Trigger
+            id={triggerId}
+            className='group flex h-11 w-full items-center gap-2 overflow-hidden rounded-lg border border-input-default bg-surface-card px-3 text-left typo-body-regular text-neutral-default outline-none focus-visible:shadow-focus-ring disabled:border-input-disabled disabled:bg-neutral-100 disabled:text-neutral-disabled data-placeholder:text-neutral-disabled data-[state=open]:border-[1.5px] data-[state=open]:border-input-focus [&_svg]:size-4.5 [&_svg]:shrink-0'
+          >
+            {icon && <span className='flex text-neutral-subtle'>{icon}</span>}
+            <span className='min-w-0 flex-1 truncate'>
+              <SelectPrimitive.Value placeholder={placeholder} />
+            </span>
+            <ChevronDown
+              aria-hidden='true'
+              className='text-neutral-subtle group-data-[state=open]:rotate-180'
+            />
+          </SelectPrimitive.Trigger>
+        </div>
+        <DropdownMenu>
+          {options.map((option) => (
+            <MenuItem key={option.value} value={option.value}>
+              {option.label}
+            </MenuItem>
+          ))}
+        </DropdownMenu>
+      </SelectPrimitive.Root>
+    </div>
+  );
+};

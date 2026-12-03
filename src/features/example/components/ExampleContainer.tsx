@@ -3,14 +3,17 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { BriefcaseBusiness, Ellipsis, LayoutDashboard, Link, Plus } from 'lucide-react';
+import { BriefcaseBusiness, Calendar, Ellipsis, LayoutDashboard, Link, Plus } from 'lucide-react';
 import { Badge } from '@/shared/components/Badge/Badge';
 import { Button } from '@/shared/components/Button/Button';
+import { Checkbox } from '@/shared/components/Checkbox/Checkbox';
 import { FilterTab } from '@/shared/components/FilterTab/FilterTab';
 import { Input } from '@/shared/components/Input/Input';
 import { NavItem } from '@/shared/components/NavItem/NavItem';
 import { NotificationBell } from '@/shared/components/NotificationBell/NotificationBell';
 import { Pagination } from '@/shared/components/Pagination/Pagination';
+import { Select } from '@/shared/components/Select/Select';
+import { SortToggle } from '@/shared/components/SortToggle/SortToggle';
 import { StageStep } from '@/shared/components/StageStep/StageStep';
 import { Textarea } from '@/shared/components/Textarea/Textarea';
 import { jobUrlSchema } from '@/shared/lib';
@@ -21,11 +24,24 @@ const ICON_ONLY_VARIANTS = ['Ghost', 'Danger', 'Outline'] as const;
 const ICON_ONLY_SIZES = ['m', 's'] as const;
 const BADGE_COLORS = ['Neutral', 'Primary', 'Success', 'Warning', 'Danger'] as const;
 const STAGE_RESULTS = ['Pending', 'Pass', 'Fail', 'None'] as const;
+const EMPLOYMENT_OPTIONS = [
+  { label: '정규직', value: 'fullTime' },
+  { label: '계약직', value: 'contract' },
+  { label: '3개월 인턴', value: 'intern3' },
+  { label: '6개월 인턴', value: 'intern6' },
+  { label: '기타', value: 'etc' },
+];
+const SORT_OPTIONS = [
+  { label: '최신순', value: 'latest' },
+  { label: '마감 임박순', value: 'deadline' },
+] as const;
 
 // 공통 컴포넌트를 만들면 맨 아래에 섹션을 하나씩 추가한다.
 export const ExampleContainer = () => {
   const [page, setPage] = useState(1);
   const [submittedUrl, setSubmittedUrl] = useState('');
+  const [employment, setEmployment] = useState<string>();
+  const [sort, setSort] = useState<(typeof SORT_OPTIONS)[number]['value']>('latest');
   const {
     register,
     handleSubmit,
@@ -177,6 +193,38 @@ export const ExampleContainer = () => {
       <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
         <h2 className='typo-title-bold text-neutral-default'>Textarea</h2>
         <Textarea className='w-[520px]' label='답변' placeholder='답변을 입력해주세요' maxLength={1000} />
+      </section>
+
+      <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
+        <h2 className='typo-title-bold text-neutral-default'>Select</h2>
+        <div className='flex items-start gap-4'>
+          <Select
+            className='w-[240px]'
+            label='고용 형태'
+            options={EMPLOYMENT_OPTIONS}
+            value={employment}
+            onValueChange={setEmployment}
+          />
+          <Select className='w-[240px]' label='마감일' icon={<Calendar />} options={EMPLOYMENT_OPTIONS} />
+          <Select className='w-[240px]' label='고용 형태' options={EMPLOYMENT_OPTIONS} value='fullTime' disabled />
+        </div>
+      </section>
+
+      <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
+        <h2 className='typo-title-bold text-neutral-default'>Checkbox</h2>
+        <div className='flex items-center gap-6'>
+          <Checkbox>마감일 없음 (상시 채용)</Checkbox>
+          <Checkbox defaultChecked>마감일 없음 (상시 채용)</Checkbox>
+          <Checkbox disabled>마감일 없음 (상시 채용)</Checkbox>
+          <Checkbox disabled defaultChecked>
+            마감일 없음 (상시 채용)
+          </Checkbox>
+        </div>
+      </section>
+
+      <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
+        <h2 className='typo-title-bold text-neutral-default'>SortToggle</h2>
+        <SortToggle options={[...SORT_OPTIONS]} value={sort} onChange={setSort} />
       </section>
     </div>
   );
