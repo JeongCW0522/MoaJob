@@ -7,3 +7,7 @@ export { default as MascotOopsIcon } from '@/assets/icon/mascot-oops.svg';
 export { default as MascotSadIcon } from '@/assets/icon/mascot-sad.svg';
 export { default as MascotSleepyIcon } from '@/assets/icon/mascot-sleepy.svg';
 export { default as SpinnerIcon } from '@/assets/icon/spinner.svg';
+export { default as KakaoIcon } from '@/assets/icon/kakao.svg';
+export { default as GoogleIcon } from '@/assets/icon/google.svg';
+export { default as LoginIllustration } from '@/assets/icon/login-illustration.svg';
+export { default as LoginBgCircle } from '@/assets/icon/login-bg-circle.svg';
