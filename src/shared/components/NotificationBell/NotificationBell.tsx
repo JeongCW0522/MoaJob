@@ -20,7 +20,7 @@ export const NotificationBell = ({
       type={type}
       aria-label={hasUnread ? `알림 ${count}개` : '알림'}
       className={cn(
-        'relative flex size-10 items-center justify-center rounded-lg text-neutral-subtle',
+        'relative flex size-10 items-center justify-center rounded-lg text-neutral-subtle transition hover:bg-action-ghost-hover hover:text-neutral-hover',
         className,
       )}
       {...props}
