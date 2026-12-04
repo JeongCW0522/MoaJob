@@ -29,10 +29,11 @@ const getDdayBadge = (dday: Job['dday']): { label: string; color: BadgeColor } =
 
 interface JobListProps {
   jobs: Job[];
+  onDelete: (job: Job) => void;
 }
 
 // Figma Composite > JobList (JobListHeader + JobRow)
-export const JobList = ({ jobs }: JobListProps) => {
+export const JobList = ({ jobs, onDelete }: JobListProps) => {
   return (
     <section
       aria-label='공고 목록'
@@ -121,6 +122,7 @@ export const JobList = ({ jobs }: JobListProps) => {
                 size='m'
                 icon={<Trash2 />}
                 aria-label={`${job.company} 공고 삭제`}
+                onClick={() => onDelete(job)}
               />
             </li>
           );

@@ -10,6 +10,7 @@ import type { Todo } from '@/features/dash/types/todo';
 import { Button } from '@/shared/components/Button/Button';
 import { FilterTab } from '@/shared/components/FilterTab/FilterTab';
 import { Input } from '@/shared/components/Input/Input';
+import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { SortToggle } from '@/shared/components/Toggle/SortToggle';
 import { MOCK_USER } from '@/shared/constants/mockUser';
 import type { SortOrder } from '@/shared/types/sortOrder';
@@ -170,19 +171,27 @@ export const DashboardContainer = () => {
   const [filter, setFilter] = useState<JobFilter>('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('latest');
   const [query, setQuery] = useState('');
+  // TODO(mock): 공고 삭제 API가 생기면 useMutation 으로 지우고 목록 쿼리를 invalidate 한다.
+  const [jobs, setJobs] = useState(MOCK_JOBS);
+  const [deleteTarget, setDeleteTarget] = useState<Job>();
+
+  const handleDeleteConfirm = () => {
+    setJobs((prev) => prev.filter((job) => job.id !== deleteTarget?.id));
+    setDeleteTarget(undefined);
+  };
 
   const getFilterCount = (status?: JobStatus) =>
-    status ? MOCK_JOBS.filter((job) => job.status === status).length : MOCK_JOBS.length;
+    status ? jobs.filter((job) => job.status === status).length : jobs.length;
 
   const filterStatus = FILTERS.find((item) => item.value === filter)?.status;
   const keyword = query.trim().toLowerCase();
-  const visibleJobs = MOCK_JOBS.filter((job) => !filterStatus || job.status === filterStatus)
+  const visibleJobs = jobs.filter((job) => !filterStatus || job.status === filterStatus)
     .filter((job) => `${job.company} ${job.position}`.toLowerCase().includes(keyword))
     .toSorted((a, b) =>
       sortOrder === 'deadline' ? getDeadlineRank(a.dday) - getDeadlineRank(b.dday) : 0,
     );
 
-  const dueThisWeek = MOCK_JOBS.filter(
+  const dueThisWeek = jobs.filter(
     (job) => job.dday !== null && job.dday >= 0 && job.dday <= 7,
   );
 
@@ -234,7 +243,7 @@ export const DashboardContainer = () => {
             />
             <SortToggle value={sortOrder} onChange={setSortOrder} />
           </div>
-          <JobList jobs={visibleJobs} />
+          <JobList jobs={visibleJobs} onDelete={setDeleteTarget} />
         </div>
 
         <aside className='flex w-68 shrink-0 flex-col gap-6.5'>
@@ -244,6 +253,16 @@ export const DashboardContainer = () => {
           <TodoPanel todos={MOCK_TODOS} />
         </aside>
       </div>
+
+      <ConfirmModal
+        open={!!deleteTarget}
+        onOpenChange={(open) => !open && setDeleteTarget(undefined)}
+        type='Danger'
+        title={`[${deleteTarget?.company}] ${deleteTarget?.position} 공고를 삭제할까요?`}
+        description='공고에 작성한 면접 질문과 회고도 함께 삭제되며, 복구할 수 없어요.'
+        confirmLabel='삭제'
+        onConfirm={handleDeleteConfirm}
+      />
     </div>
   );
 };
