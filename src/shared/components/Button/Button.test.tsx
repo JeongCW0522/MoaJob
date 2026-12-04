@@ -9,7 +9,7 @@ describe('Button', () => {
     const button = screen.getByRole('button', { name: '저장' });
 
     expect(button).toHaveAttribute('type', 'button');
-    expect(button).toHaveClass('bg-action-primary-default', 'enabled:active:bg-action-primary-pressed', 'h-12', 'px-5', 'typo-body-medium');
+    expect(button).toHaveClass('bg-action-primary-default', 'enabled:active:bg-action-primary-pressed', 'h-11', 'px-5', 'typo-body-medium');
     expect(button).not.toHaveClass('typo-caption-medium');
   });
 
@@ -22,7 +22,7 @@ describe('Button', () => {
     const button = screen.getByRole('button', { name: '추가' });
 
     expect(button.firstChild).toBe(screen.getByTestId('icon'));
-    expect(button).toHaveClass('h-10', 'typo-caption-medium');
+    expect(button).toHaveClass('h-9', 'typo-caption-medium');
   });
 
   it('아이콘만 있으면 정사각형 IconButton 크기로 바뀐다', () => {
@@ -30,7 +30,7 @@ describe('Button', () => {
     const button = screen.getByRole('button', { name: '더보기' });
 
     expect(button).toHaveClass('size-7', 'rounded-lg', 'px-0');
-    expect(button).not.toHaveClass('h-8', 'px-3', 'rounded-xl');
+    expect(button).not.toHaveClass('h-7', 'px-3', 'rounded-xl');
   });
 
   it('아이콘만 있는 Danger 는 배경 없이 hover 에서만 빨갛게 된다', () => {

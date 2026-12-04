@@ -20,9 +20,9 @@ const buttonVariants = cva(
           'bg-action-danger-default text-on-primary-default enabled:hover:bg-action-danger-hover enabled:active:bg-action-danger-pressed disabled:bg-action-danger-disabled',
       },
       size: {
-        l: 'h-12 gap-2 px-5 typo-body-medium [&_svg]:size-5',
-        m: 'h-10 gap-2 px-4 typo-caption-medium [&_svg]:size-[18px]',
-        s: 'h-8 gap-1 px-3 typo-caption-medium [&_svg]:size-4',
+        l: 'h-11 gap-2 px-5 typo-body-medium [&_svg]:size-5',
+        m: 'h-9 gap-2 px-4 typo-caption-medium [&_svg]:size-[18px]',
+        s: 'h-7 gap-1 px-3 typo-small-medium [&_svg]:size-4',
       },
       iconOnly: {
         true: 'rounded-lg px-0',

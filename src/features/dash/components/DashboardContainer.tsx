@@ -157,7 +157,12 @@ export const DashboardContainer = () => {
         </div>
 
         <aside className='flex w-68 shrink-0 flex-col gap-6.5'>
-          <Button size='m' icon={<Plus />} className='w-full' onClick={() => setIsAddOpen(true)}>
+          <Button
+            size='m'
+            icon={<Plus />}
+            className='w-full h-10'
+            onClick={() => setIsAddOpen(true)}
+          >
             공고 추가
           </Button>
           {/* TODO(mock): 할 일 API 가 생기면 서버가 빈 목록을 준다. 지금은 공고가 없으면 비운다. */}
