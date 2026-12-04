@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { isAxiosError } from 'axios';
 import { Link as LinkIcon } from 'lucide-react';
 import { JobPreviewBanner } from '@/features/job-create/components/JobPreviewBanner';
 import { useCreateJob } from '@/features/job-create/hooks/useCreateJob';
@@ -17,6 +16,8 @@ import { Spinner } from '@/shared/components/Spinner/Spinner';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { EMPLOYMENT_TYPE_OPTIONS, JOB_SOURCE_OPTIONS } from '@/shared/constants/jobOptions';
 import { jobUrlSchema } from '@/shared/lib';
+import { getDateFromString, getDateString } from '@/shared/utils/date';
+import { getServerMessage } from '@/shared/utils/error';
 
 const EMPTY_FORM: JobForm = {
   company: '',
@@ -25,16 +26,6 @@ const EMPTY_FORM: JobForm = {
   employmentType: '',
   isAlwaysOpen: false,
 };
-
-// YYYY-MM-DD 를 UTC 가 아닌 로컬 날짜로 읽고 쓴다.
-const getDate = (value: string) => {
-  const [year, month, day] = value.split('-').map(Number);
-  return new Date(year, month - 1, day);
-};
-const getDateString = (date: Date) =>
-  [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-    .map((part) => String(part).padStart(2, '0'))
-    .join('-');
 
 const getFormFromPreview = (preview: JobPreview): JobForm => {
   if (preview.result === 'failed') return { ...EMPTY_FORM, source: preview.source };
@@ -45,7 +36,7 @@ const getFormFromPreview = (preview: JobPreview): JobForm => {
     position: job.position,
     source: job.source,
     employmentType: job.employmentType ?? '',
-    dueDate: job.dueDate ? getDate(job.dueDate) : undefined,
+    dueDate: job.dueDate ? getDateFromString(job.dueDate) : undefined,
     isAlwaysOpen: job.dueDate === null,
   };
 };
@@ -60,9 +51,6 @@ const getFormErrors = (form: JobForm) => ({
 });
 
 const getUrlError = (url: string) => jobUrlSchema.safeParse({ url }).error?.issues[0].message;
-
-const getServerMessage = (error: Error, fallback: string) =>
-  (isAxiosError<{ message?: string }>(error) && error.response?.data?.message) || fallback;
 
 interface AddJobFormProps {
   onClose: () => void;

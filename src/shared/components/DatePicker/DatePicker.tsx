@@ -7,14 +7,7 @@ import { DayPicker } from 'react-day-picker';
 import { ko } from 'react-day-picker/locale';
 import { CalendarChevron } from './CalendarChevron';
 import { cn } from '@/shared/lib';
-
-const WEEKDAYS = '일월화수목금토';
-
-const getDateLabel = (date: Date) => {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}.${month}.${day} (${WEEKDAYS[date.getDay()]})`;
-};
+import { getDateLabel } from '@/shared/utils/date';
 
 interface DatePickerProps {
   label?: string;
