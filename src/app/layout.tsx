@@ -17,9 +17,26 @@ export const metadata: Metadata = {
   description: '채용 공고 관리 서비스',
 };
 
+// 스크롤 잠금 때 비워 둘 스크롤바 폭을 잰다. 브라우저 확대로 폭이 바뀌어 resize 때 다시 잰다.
+const SCROLLBAR_WIDTH_SCRIPT = `(() => {
+  const set = () => {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;top:-100px;width:100px;height:100px;overflow:scroll';
+    document.documentElement.append(probe);
+    document.documentElement.style.setProperty('--scrollbar-width', probe.offsetWidth - probe.clientWidth + 'px');
+    probe.remove();
+  };
+  set();
+  addEventListener('resize', set);
+})();`;
+
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang='ko' className={clsx(pretendardJP.variable, 'antialiased')}>
+    // 위 스크립트가 hydration 전에 html 의 style 을 바꿔서 경고를 끈다.
+    <html lang='ko' className={clsx(pretendardJP.variable, 'antialiased')} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCROLLBAR_WIDTH_SCRIPT }} />
+      </head>
       <body>
         <QueryProvider>{children}</QueryProvider>
         <Toaster />

@@ -10,9 +10,14 @@ html {
 }
 
 /* 모달·셀렉트가 스크롤을 잠그면 비워 둔 자리가 딤 밖에 하얗게 남는다.
-   잠긴 동안은 자리를 풀고, Radix 가 스크롤바 폭만큼 body 에 margin 을 줘서 위치를 지킨다. */
+   잠긴 동안은 자리를 풀고 그 폭만큼 body 에 margin 을 줘서 위치를 지킨다.
+   Radix 는 스크롤바가 실제로 없으면 폭을 0 으로 재서, layout.tsx 에서 잰 --scrollbar-width 를 쓴다. */
 html:has(body[data-scroll-locked]) {
   scrollbar-gutter: auto;
+}
+
+html body[data-scroll-locked] {
+  margin-right: var(--scrollbar-width, 0px) !important;
 }
 
 body {
