@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { BriefcaseBusiness, Calendar, Ellipsis, LayoutDashboard, Link, Plus } from 'lucide-react';
+import { Calendar, Ellipsis, Link, Plus } from 'lucide-react';
 import { Badge } from '@/shared/components/Badge/Badge';
 import { Button } from '@/shared/components/Button/Button';
 import { Checkbox } from '@/shared/components/Checkbox/Checkbox';
@@ -11,7 +11,6 @@ import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { EmptyState } from '@/shared/components/EmptyState/EmptyState';
 import { FilterTab } from '@/shared/components/FilterTab/FilterTab';
 import { Input } from '@/shared/components/Input/Input';
-import { NavItem } from '@/shared/components/NavItem/NavItem';
 import { NotificationItem } from '@/shared/components/NotificationItem/NotificationItem';
 import { NotificationBell } from '@/shared/components/NotificationBell/NotificationBell';
 import { Pagination } from '@/shared/components/Pagination/Pagination';
@@ -149,18 +148,6 @@ export const ExampleContainer = () => {
             전체
           </FilterTab>
           <FilterTab count={12}>전체</FilterTab>
-        </div>
-      </section>
-
-      <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
-        <h2 className='typo-title-bold text-neutral-default'>NavItem</h2>
-        <div className='flex w-[228px] flex-col gap-1'>
-          <NavItem href='/example' active icon={<LayoutDashboard />}>
-            대시보드
-          </NavItem>
-          <NavItem href='/example' icon={<BriefcaseBusiness />}>
-            채용 공고
-          </NavItem>
         </div>
       </section>
 

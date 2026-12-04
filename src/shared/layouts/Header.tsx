@@ -1,23 +1,58 @@
 'use client';
 
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { LogoFullIcon } from '@/assets';
 import { NotificationBell } from '@/shared/components/NotificationBell/NotificationBell';
 import { MOCK_USER } from '@/shared/constants/mockUser';
 import { NAVIGATION, getIsActivePath } from '@/shared/constants/navigation';
 import { ProfileButton } from '@/shared/layouts/ProfileButton';
+import { cn } from '@/shared/lib';
 
-// Figma Composite > Header. 제목은 현재 경로의 메뉴 이름을 쓴다.
+// Figma Composite > Header. 탭은 양옆 열의 폭을 같게 두어 가운데에 놓는다.
 const Header = () => {
   const pathname = usePathname();
-  const title = NAVIGATION.find(({ href }) => getIsActivePath(pathname, href))?.label;
 
   return (
-    <header className='sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-default bg-surface-card px-10'>
-      <h1 className='typo-title-bold text-neutral-default'>{title}</h1>
-      <div className='flex-1' />
-      <NotificationBell count={MOCK_USER.unreadNotificationCount} />
-      <div className='h-5 border-l border-default' />
-      <ProfileButton name={MOCK_USER.name} />
+    <header className='sticky top-0 z-10 grid grid-cols-[1fr_auto] items-center gap-x-3 border-b border-default bg-surface-card px-5 md:h-16 md:grid-cols-[1fr_auto_1fr] md:px-10'>
+      <Link href='/' aria-label='모아잡 홈' className='flex h-16 items-center justify-self-start'>
+        <LogoFullIcon aria-hidden='true' />
+      </Link>
+
+      <nav
+        aria-label='주 메뉴'
+        className='col-span-2 row-start-2 -mx-5 overflow-x-auto px-5 pb-3 md:col-span-1 md:col-start-2 md:row-start-1 md:mx-0 md:p-0'
+      >
+        <ul className='flex gap-1'>
+          {NAVIGATION.map(({ label, href, icon: Icon }) => {
+            const isActive = getIsActivePath(pathname, href);
+
+            return (
+              <li key={href} className='shrink-0'>
+                <Link
+                  href={href}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(
+                    'flex h-10 items-center gap-2 rounded-xl pr-4 pl-3.5 text-caption transition leading-normal [&_svg]:size-5',
+                    isActive && 'bg-primary-500 font-bold text-on-primary-default shadow-sm',
+                    !isActive &&
+                      'text-neutral-subtle hover:bg-action-ghost-hover hover:text-neutral-hover',
+                  )}
+                >
+                  <Icon aria-hidden='true' />
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <div className='flex items-center justify-end gap-3'>
+        <NotificationBell count={MOCK_USER.unreadNotificationCount} />
+        <div className='h-5 border-l border-default' />
+        <ProfileButton name={MOCK_USER.name} email={MOCK_USER.email} />
+      </div>
     </header>
   );
 };

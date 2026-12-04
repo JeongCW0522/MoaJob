@@ -1,7 +1,7 @@
 import { LayoutDashboard, MessageCircleQuestion, User } from 'lucide-react';
 
 export const NAVIGATION = [
-  { label: '대시보드', href: '/', icon: LayoutDashboard },
+  { label: '공고 관리', href: '/', icon: LayoutDashboard },
   { label: '면접 질문', href: '/questions', icon: MessageCircleQuestion },
   { label: '마이페이지', href: '/mypage', icon: User },
 ];
