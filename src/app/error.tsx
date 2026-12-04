@@ -27,7 +27,7 @@ const ErrorPage = ({ retry }: ErrorPageProps) => {
         <Button variant='Outline' onClick={retry}>
           새로고침
         </Button>
-        <Button onClick={() => router.push('/')}>대시보드로 이동</Button>
+        <Button onClick={() => router.back()}>이전 페이지로 이동</Button>
       </div>
     </main>
   );

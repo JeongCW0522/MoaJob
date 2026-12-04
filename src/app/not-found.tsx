@@ -19,7 +19,7 @@ const NotFoundPage = () => {
         이전 페이지에서 다시 시작해보세요.
       </p>
       <div className='pt-2'>
-        <Button onClick={() => router.push('/')}>이전 페이지로 이동</Button>
+        <Button onClick={() => router.back()}>이전 페이지로 이동</Button>
       </div>
     </main>
   );
