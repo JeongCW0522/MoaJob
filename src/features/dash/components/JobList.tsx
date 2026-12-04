@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { ExternalLink, GripVertical, Trash2 } from 'lucide-react';
+import { ExternalLink, Trash2 } from 'lucide-react';
 import type { Job, JobStatus } from '@/features/dash/types/job';
 import { Badge } from '@/shared/components/Badge/Badge';
 import { Button } from '@/shared/components/Button/Button';
@@ -43,7 +43,6 @@ export const JobList = ({ jobs, onDelete }: JobListProps) => {
         aria-hidden='true'
         className='flex h-10 items-center gap-3 bg-primary-100 px-4 typo-small-medium text-neutral-subtle'
       >
-        <span className='w-5' />
         <span className='flex-1'>회사 / 포지션</span>
         <span className='w-24'>출처</span>
         <span className='w-20'>고용 형태</span>
@@ -64,10 +63,6 @@ export const JobList = ({ jobs, onDelete }: JobListProps) => {
               key={job.id}
               className='flex h-16 items-center gap-3 border-b border-subtle bg-surface-card px-4 transition hover:bg-action-ghost-hover'
             >
-              <GripVertical
-                aria-hidden='true'
-                className='size-5 shrink-0 cursor-grab text-neutral-disabled'
-              />
               <div className='flex min-w-0 flex-1 flex-col gap-0.5'>
                 <p className='typo-small-regular text-neutral-subtle'>{job.company}</p>
                 <p
