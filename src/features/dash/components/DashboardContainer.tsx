@@ -223,14 +223,14 @@ export const DashboardContainer = () => {
                 </FilterTab>
               ))}
             </div>
-            {/* Figma SearchBar 는 Input 보다 4px 낮은 40px 다. */}
+
             <Input
               aria-label='공고 검색'
               placeholder='회사명, 포지션으로 검색'
               icon={<Search />}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className='w-55 [&>div]:h-10'
+              className='w-55 h-10'
             />
             <SortToggle value={sortOrder} onChange={setSortOrder} />
           </div>
