@@ -1,9 +1,12 @@
 'use client';
 
+import { useId, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LogoFullIcon } from '@/assets';
+import { NotificationPanel } from '@/shared/components/Notification/NotificationPanel';
 import { NotificationBell } from '@/shared/components/NotificationBell/NotificationBell';
+import { MOCK_NOTIFICATIONS } from '@/shared/constants/mockNotifications';
 import { MOCK_USER } from '@/shared/constants/mockUser';
 import { NAVIGATION, getIsActivePath } from '@/shared/constants/navigation';
 import { ProfileButton } from '@/shared/layouts/ProfileButton';
@@ -12,6 +15,18 @@ import { cn } from '@/shared/lib';
 // Figma Composite > Header. 탭은 양옆 열의 폭을 같게 두어 가운데에 놓는다.
 const Header = () => {
   const pathname = usePathname();
+  const notificationPanelId = useId();
+  // TODO(mock): 알림 API가 생기면 React Query 로 받아 읽음 처리를 useMutation 으로 바꾼다.
+  const [notifications, setNotifications] = useState(MOCK_NOTIFICATIONS);
+  const unreadCount = notifications.filter((notification) => !notification.read).length;
+
+  const handleRead = (id: number) => {
+    setNotifications((prev) => prev.map((item) => (item.id === id ? { ...item, read: true } : item)));
+  };
+
+  const handleReadAll = () => {
+    setNotifications((prev) => prev.map((item) => ({ ...item, read: true })));
+  };
 
   return (
     <header className='sticky top-0 z-10 grid grid-cols-[1fr_auto] items-center gap-x-3 border-b border-default bg-surface-card px-5 md:h-16 md:grid-cols-[1fr_auto_1fr] md:px-10'>
@@ -49,7 +64,17 @@ const Header = () => {
       </nav>
 
       <div className='flex items-center justify-end gap-3'>
-        <NotificationBell count={MOCK_USER.unreadNotificationCount} />
+        <NotificationBell
+          count={unreadCount}
+          popoverTarget={notificationPanelId}
+          className='[anchor-name:--notification-bell]'
+        />
+        <NotificationPanel
+          id={notificationPanelId}
+          notifications={notifications}
+          onRead={handleRead}
+          onReadAll={handleReadAll}
+        />
         <div className='h-5 border-l border-default' />
         <ProfileButton name={MOCK_USER.name} email={MOCK_USER.email} />
       </div>

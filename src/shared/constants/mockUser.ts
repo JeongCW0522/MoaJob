@@ -2,5 +2,4 @@
 export const MOCK_USER = {
   name: '김개발',
   email: 'dev.kim@kakao.com',
-  unreadNotificationCount: 3,
 };

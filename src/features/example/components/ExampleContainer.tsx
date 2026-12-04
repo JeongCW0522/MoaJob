@@ -11,7 +11,7 @@ import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { EmptyState } from '@/shared/components/EmptyState/EmptyState';
 import { FilterTab } from '@/shared/components/FilterTab/FilterTab';
 import { Input } from '@/shared/components/Input/Input';
-import { NotificationItem } from '@/shared/components/NotificationItem/NotificationItem';
+import { NotificationItem } from '@/shared/components/Notification/NotificationItem';
 import { NotificationBell } from '@/shared/components/NotificationBell/NotificationBell';
 import { Pagination } from '@/shared/components/Pagination/Pagination';
 import { Select } from '@/shared/components/Select/Select';
