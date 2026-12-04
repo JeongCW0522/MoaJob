@@ -1,6 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
 import { Download, Plus } from 'lucide-react';
 import { DetailCard } from '@/features/job-detail/components/DetailCard';
 import { ImportFromBankModal } from '@/features/job-detail/components/bank/ImportFromBankModal';
@@ -23,6 +39,17 @@ const NEW_QUESTION: Omit<JobQuestion, 'id'> = { category: 'tech', question: '', 
 
 let nextQuestionId = 1000;
 
+// dnd-kit 의 기본 화면 낭독기 안내는 영어라 한국어로 바꾼다.
+const SCREEN_READER_INSTRUCTIONS = {
+  draggable: '스페이스바로 질문을 들고 위아래 방향키로 옮긴 뒤 스페이스바로 내려놓아요.',
+};
+const ANNOUNCEMENTS: Announcements = {
+  onDragStart: () => '질문을 들었어요.',
+  onDragOver: () => '질문을 옮기고 있어요.',
+  onDragEnd: ({ over }) => (over ? '질문을 내려놓았어요.' : '질문을 제자리에 두었어요.'),
+  onDragCancel: () => '옮기기를 취소했어요.',
+};
+
 interface QuestionsCardProps {
   initialQuestions: JobQuestion[];
   editingId: EditingQuestionId;
@@ -39,10 +66,15 @@ export const QuestionsCard = ({
   const [questions, setQuestions] = useState(initialQuestions);
   const [filter, setFilter] = useState<QuestionCategory>();
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
-  const [dragId, setDragId] = useState<number>();
   const [deleteTarget, setDeleteTarget] = useState<JobQuestion>();
   const [saveTarget, setSaveTarget] = useState<JobQuestion>();
   const [isImportOpen, setIsImportOpen] = useState(false);
+  // 서버와 브라우저의 접근성 id 가 달라 생기는 hydration 경고를 막는다.
+  const dndId = useId();
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
 
   const visibleQuestions = questions.filter((question) => !filter || question.category === filter);
   const filters = [
@@ -58,21 +90,15 @@ export const QuestionsCard = ({
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
 
-  const updateOrder = (targetId: number) => {
-    if (dragId === undefined || dragId === targetId) return;
-    setQuestions((prev) => {
-      const next = [...prev];
-      const [dragged] = next.splice(
-        prev.findIndex((question) => question.id === dragId),
-        1,
-      );
-      next.splice(
-        prev.findIndex((question) => question.id === targetId),
-        0,
-        dragged,
-      );
-      return next;
-    });
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    setQuestions((prev) =>
+      arrayMove(
+        prev,
+        prev.findIndex((question) => question.id === active.id),
+        prev.findIndex((question) => question.id === over.id),
+      ),
+    );
   };
 
   const handleSave = (id: EditingQuestionId, draft: Omit<JobQuestion, 'id'>) => {
@@ -150,39 +176,53 @@ export const QuestionsCard = ({
               </FilterTab>
             ))}
           </div>
-          <ul className='flex flex-col gap-3'>
-            {editingId === 'new' && (
-              <QuestionEditor
-                initialQuestion={{ ...NEW_QUESTION, category: filter ?? NEW_QUESTION.category }}
-                onCancel={() => onEditingIdChange(null)}
-                onSave={(draft) => handleSave('new', draft)}
-              />
-            )}
-            {visibleQuestions.map((question) =>
-              editingId === question.id ? (
-                <QuestionEditor
-                  key={question.id}
-                  initialQuestion={question}
-                  onCancel={() => onEditingIdChange(null)}
-                  onSave={(draft) => handleSave(question.id, draft)}
-                />
-              ) : (
-                <QuestionItem
-                  key={question.id}
-                  question={question}
-                  isExpanded={expandedIds.includes(question.id)}
-                  isDragging={dragId === question.id}
-                  onToggle={() => updateExpanded(question.id)}
-                  onEdit={() => onEditingIdChange(question.id)}
-                  onSaveToBank={() => setSaveTarget(question)}
-                  onDelete={() => setDeleteTarget(question)}
-                  onDragStart={() => setDragId(question.id)}
-                  onDragEnter={() => updateOrder(question.id)}
-                  onDragEnd={() => setDragId(undefined)}
-                />
-              ),
-            )}
-          </ul>
+          <DndContext
+            id={dndId}
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            accessibility={{
+              screenReaderInstructions: SCREEN_READER_INSTRUCTIONS,
+              announcements: ANNOUNCEMENTS,
+            }}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={visibleQuestions
+                .filter((question) => question.id !== editingId)
+                .map((question) => question.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              <ul className='flex flex-col gap-3'>
+                {editingId === 'new' && (
+                  <QuestionEditor
+                    initialQuestion={{ ...NEW_QUESTION, category: filter ?? NEW_QUESTION.category }}
+                    onCancel={() => onEditingIdChange(null)}
+                    onSave={(draft) => handleSave('new', draft)}
+                  />
+                )}
+                {visibleQuestions.map((question) =>
+                  editingId === question.id ? (
+                    <QuestionEditor
+                      key={question.id}
+                      initialQuestion={question}
+                      onCancel={() => onEditingIdChange(null)}
+                      onSave={(draft) => handleSave(question.id, draft)}
+                    />
+                  ) : (
+                    <QuestionItem
+                      key={question.id}
+                      question={question}
+                      isExpanded={expandedIds.includes(question.id)}
+                      onToggle={() => updateExpanded(question.id)}
+                      onEdit={() => onEditingIdChange(question.id)}
+                      onSaveToBank={() => setSaveTarget(question)}
+                      onDelete={() => setDeleteTarget(question)}
+                    />
+                  ),
+                )}
+              </ul>
+            </SortableContext>
+          </DndContext>
         </>
       )}
 

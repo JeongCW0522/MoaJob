@@ -1,4 +1,4 @@
-import { useState, type DragEvent } from 'react';
+import { useSortable } from '@dnd-kit/sortable';
 import { ChevronDown, ChevronUp, GripVertical, Pencil, Upload } from 'lucide-react';
 import { QuestionMenu } from '@/features/job-detail/components/questions/QuestionMenu';
 import type { JobQuestion } from '@/features/job-detail/types/jobDetail';
@@ -10,59 +10,58 @@ import { cn } from '@/shared/lib';
 interface QuestionItemProps {
   question: JobQuestion;
   isExpanded: boolean;
-  isDragging: boolean;
   onToggle: () => void;
   onEdit: () => void;
   onSaveToBank: () => void;
   onDelete: () => void;
-  onDragStart: () => void;
-  onDragEnter: () => void;
-  onDragEnd: () => void;
 }
 
 // Figma Components > QuestionItem. 손잡이를 잡았을 때만 끌 수 있어 답변 글자를 선택해도 끌리지 않는다.
 export const QuestionItem = ({
   question,
   isExpanded,
-  isDragging,
   onToggle,
   onEdit,
   onSaveToBank,
   onDelete,
-  onDragStart,
-  onDragEnter,
-  onDragEnd,
 }: QuestionItemProps) => {
-  const [isDraggable, setIsDraggable] = useState(false);
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: question.id });
   const category = QUESTION_CATEGORIES.find((item) => item.value === question.category);
   const hasAnswer = !!question.answer.trim();
 
-  const handleDragEnd = () => {
-    setIsDraggable(false);
-    onDragEnd();
-  };
-
   return (
     <li
-      draggable={isDraggable}
-      onDragStart={onDragStart}
-      onDragEnter={onDragEnter}
-      onDragOver={(event: DragEvent) => event.preventDefault()}
-      onDragEnd={handleDragEnd}
+      ref={setNodeRef}
+      // 목록 안에서 위아래로만 움직이도록 가로 이동은 버린다.
+      style={{
+        transform: transform ? `translate3d(0, ${transform.y}px, 0)` : undefined,
+        transition,
+      }}
       className={cn(
         'flex flex-col gap-3 rounded-xl border border-subtle bg-surface-card p-4',
-        isDragging && 'opacity-40',
+        isDragging && 'relative z-10 opacity-40',
+        'motion-reduce:transition-none!',
       )}
     >
       <div className='flex items-center gap-3'>
-        <span
-          aria-hidden='true'
-          onPointerDown={() => setIsDraggable(true)}
-          onPointerUp={() => setIsDraggable(false)}
-          className='cursor-grab text-neutral-disabled active:cursor-grabbing'
+        <button
+          type='button'
+          ref={setActivatorNodeRef}
+          aria-label='질문 순서 바꾸기'
+          {...attributes}
+          {...listeners}
+          className='flex cursor-grab touch-none rounded-sm text-neutral-disabled outline-none focus-visible:shadow-focus-ring active:cursor-grabbing'
         >
-          <GripVertical className='size-5' />
-        </span>
+          <GripVertical aria-hidden='true' className='size-5' />
+        </button>
         <Badge color={category?.color}>{category?.label}</Badge>
         <button
           type='button'
