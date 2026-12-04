@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { cva } from 'class-variance-authority';
 import { Info, Trash2 } from 'lucide-react';
@@ -22,6 +22,7 @@ interface ConfirmModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   type?: 'Default' | 'Danger';
+  icon?: ReactNode;
   title: string;
   description: string;
   confirmLabel: string;
@@ -34,6 +35,7 @@ export const ConfirmModal = ({
   open,
   onOpenChange,
   type = 'Default',
+  icon,
   title,
   description,
   confirmLabel,
@@ -59,7 +61,7 @@ export const ConfirmModal = ({
         >
           <div className='flex flex-col gap-3'>
             <span className={iconWrapVariants({ type })}>
-              {type === 'Danger' ? <Trash2 aria-hidden='true' /> : <Info aria-hidden='true' />}
+              {icon ?? (type === 'Danger' ? <Trash2 aria-hidden='true' /> : <Info aria-hidden='true' />)}
             </span>
             <Dialog.Title className='typo-subtitle-medium text-neutral-default'>
               {title}
