@@ -55,6 +55,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   - 글자는 `typo-{headline|title|subtitle|body|caption|small}-{bold|medium|regular}` 클래스로 쓴다. `text-body font-medium` 처럼 나눠 쓰면 행간이 빠진다.
   - Figma 변수는 그룹 이름에 맞는 접두사를 붙여 클래스로 쓴다. `action/*` → `bg-action-*`, `text/*` → `text-*`(`text-primary-default`), `border/*` → `border-*`(`border-input-focus`), `status/*` → `bg-status-*`·`text-status-*`, `surface/*` → `bg-surface-*`. `bg-[var(--action-primary-default)]` 처럼 CSS 변수로 쓰지 않는다. 이 변수는 CSS에 없어 색이 적용되지 않는다.
   - Tailwind 기본 색(`slate`, `gray`, `blue` 등)은 쓰지 않는다. 기존 코드에 남은 것은 그 화면을 고칠 때 토큰으로 바꾼다.
+  - hover·pressed처럼 상호작용으로 색이나 배경이 바뀌는 요소에는 `transition` 클래스를 함께 붙인다.
   - 시안이 원색 변수(`Primary/500` 등)를 직접 쓰고 맞는 용도별 토큰이 없으면, 그 원색 토큰(`text-primary-500`)을 쓰고 사용자에게 알린다.
 - **상태**. 서버 데이터는 React Query, 입력값은 `useState`, 한 컴포넌트 트리 안에서 나누는 상태는 jotai, 화면을 넘나드는 전역 상태는 zustand로 다룬다.
 
@@ -83,7 +84,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **아이콘과 이미지**. 시안의 아이콘은 lucide-react에서 같은 것을 찾고, 없으면 Figma에서 SVG를 받아 `src/assets` 에 넣는다. 로고와 마스코트도 SVG 에셋으로 쓴다. 이모지와 유니코드 기호는 아이콘 자리에 쓰지 않는다.
 - **기업 로고 금지**. 공고 목록·상세 어디에도 기업 로고나 이니셜 마크를 넣지 않는다.
 - **문구**. Figma 문구를 글자 그대로 쓴다. 시안에 없는 문구가 필요하면 짧은 평서문으로 쓰고 사용자에게 알린다.
-- **장식**. 그라데이션, 그림자, 테두리, 애니메이션은 시안에 있는 것만 넣는다.
+- **장식**. 그라데이션, 그림자, 테두리, 애니메이션은 시안에 있는 것만 넣는다. 상호작용 상태 사이의 `transition` 은 예외로 항상 넣는다.
 - **코드**. 쓰이는 컴포넌트와 옵션만 만든다. 주석은 이유를 적어야 하는 곳에 한 줄로 쓴다.
 
 화면을 만든 뒤에는 시안과 나란히 놓고 1440px(로그인은 375px도) 폭에서 간격, 줄바꿈, 글자 굵기를 비교한다.
