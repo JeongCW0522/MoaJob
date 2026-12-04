@@ -1,6 +1,6 @@
 import type { BadgeColor } from '@/shared/components/Badge/Badge';
-import { SELECTION_STAGES } from '@/shared/constants/selectionStages';
-import type { StageResults } from '@/shared/types/selectionStage';
+import { SELECTION_STAGES } from '@/features/job-detail/constants/selectionStages';
+import type { StageResults } from '@/features/job-detail/types/selectionStage';
 
 // 떨어진 단계가 있으면 불합격, 아니면 가장 마지막으로 합격한 단계를 보여 준다.
 export const getStageSummary = (stages: StageResults): { label: string; color: BadgeColor } => {

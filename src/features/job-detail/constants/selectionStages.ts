@@ -1,5 +1,5 @@
 import type { Option } from '@/shared/types/option';
-import type { SelectionStage, StageResult } from '@/shared/types/selectionStage';
+import type { SelectionStage, StageResult } from '@/features/job-detail/types/selectionStage';
 
 export const SELECTION_STAGES: Option<SelectionStage>[] = [
   { value: 'document', label: '서류' },

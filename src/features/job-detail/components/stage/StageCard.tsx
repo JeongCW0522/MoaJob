@@ -3,9 +3,9 @@ import { ChevronRight } from 'lucide-react';
 import { DetailCard } from '@/features/job-detail/components/DetailCard';
 import { StageResultSelect } from '@/features/job-detail/components/stage/StageResultSelect';
 import { Badge } from '@/shared/components/Badge/Badge';
-import { SELECTION_STAGES } from '@/shared/constants/selectionStages';
-import type { SelectionStage, StageResult, StageResults } from '@/shared/types/selectionStage';
-import { getStageSummary } from '@/shared/utils/stage';
+import { SELECTION_STAGES } from '@/features/job-detail/constants/selectionStages';
+import type { SelectionStage, StageResult, StageResults } from '@/features/job-detail/types/selectionStage';
+import { getStageSummary } from '@/features/job-detail/utils/stage';
 
 interface StageCardProps {
   stages: StageResults;

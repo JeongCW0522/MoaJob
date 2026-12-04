@@ -3,7 +3,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { Button } from '@/shared/components/Button/Button';
-import type { Policy } from '@/shared/types/policy';
+import type { Policy } from '@/features/mypage/types/policy';
 
 interface PolicyModalProps {
   policy?: Policy;

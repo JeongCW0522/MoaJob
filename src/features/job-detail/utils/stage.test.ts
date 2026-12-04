@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { StageResults } from '@/shared/types/selectionStage';
+import type { StageResults } from '@/features/job-detail/types/selectionStage';
 import { getIsResultFinal, getStageSummary } from './stage';
 
 const createStages = (stages: Partial<StageResults>): StageResults => ({

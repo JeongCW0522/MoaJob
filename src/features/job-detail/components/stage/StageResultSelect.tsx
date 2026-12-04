@@ -2,8 +2,8 @@ import * as SelectPrimitive from '@radix-ui/react-select';
 import { DropdownMenu } from '@/shared/components/DropdownMenu/DropdownMenu';
 import { MenuItem } from '@/shared/components/DropdownMenu/MenuItem';
 import { StageStep } from '@/shared/components/StageStep/StageStep';
-import { STAGE_RESULT_OPTIONS } from '@/shared/constants/selectionStages';
-import type { StageResult } from '@/shared/types/selectionStage';
+import { STAGE_RESULT_OPTIONS } from '@/features/job-detail/constants/selectionStages';
+import type { StageResult } from '@/features/job-detail/types/selectionStage';
 
 interface StageResultSelectProps {
   stage: string;

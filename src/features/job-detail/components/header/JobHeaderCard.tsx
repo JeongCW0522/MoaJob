@@ -5,7 +5,7 @@ import { Badge } from '@/shared/components/Badge/Badge';
 import { Button } from '@/shared/components/Button/Button';
 import { getDateFromString, getDateLabel, getDday } from '@/shared/utils/date';
 import { getDdayBadge } from '@/shared/utils/dday';
-import { getStageSummary } from '@/shared/utils/stage';
+import { getStageSummary } from '@/features/job-detail/utils/stage';
 
 const getDueBadge = (job: JobDetail) => {
   if (job.isClosed) return getDdayBadge(-1);

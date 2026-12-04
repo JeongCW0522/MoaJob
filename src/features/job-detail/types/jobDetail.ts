@@ -1,4 +1,4 @@
-import type { StageResults } from '@/shared/types/selectionStage';
+import type { StageResults } from '@/features/job-detail/types/selectionStage';
 
 export type JobDetail = {
   id: number;

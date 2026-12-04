@@ -14,7 +14,7 @@ import { StageCard } from '@/features/job-detail/components/stage/StageCard';
 import { getMockJobDetail, getMockJobQuestions } from '@/features/job-detail/mocks/mockJobDetail';
 import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { createToast } from '@/shared/components/Toast/toastStore';
-import { getIsResultFinal } from '@/shared/utils/stage';
+import { getIsResultFinal } from '@/features/job-detail/utils/stage';
 
 interface JobDetailContainerProps {
   jobId: number;

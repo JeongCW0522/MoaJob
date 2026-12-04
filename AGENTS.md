@@ -22,7 +22,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 `src/app` 라우트. `(public)` 은 로그인 없이, `(protected)` 는 로그인 후 접근하는 화면이다. 전역 Provider는 `src/app/_providers` 에 둔다.
 
-`src/features` 에는 도메인 기능별 코드를 `dash`, `login`, `mypage` 처럼 도메인마다 폴더로 나눠 둔다. 각 도메인 폴더 안에는 최대 다음 여섯 폴더를 둔다.
+`src/features` 에는 도메인 기능별 코드를 `dash`, `login`, `mypage` 처럼 도메인마다 폴더로 나눠 둔다. 각 도메인 폴더 안에는 최소 다음 여덟 폴더를 둔다.
 
 - `api/`: axios로 서버를 호출하는 함수
 - `hooks/`: 그 함수를 감싼 React Query 훅(`useQuery`/`useMutation`)과 기능 전용 훅
@@ -30,6 +30,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - `store/`: 이 기능의 zustand store와 jotai atom
 - `types/`: 서버 요청·응답과 도메인 모델을 포함한 이 기능의 모든 타입
 - `mocks/`: 서버 API가 생기기 전까지 쓰는 이 기능의 목데이터
+- `constants/`: 이 기능에서만 쓰는 상수
+- `utils/`: 이 기능에서만 쓰는 함수
 
 `src/shared` 에는 여러 기능이 같이 쓰는 코드를 둔다.
 

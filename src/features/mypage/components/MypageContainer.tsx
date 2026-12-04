@@ -11,8 +11,8 @@ import { PolicyModal } from '@/features/mypage/components/PolicyModal';
 import { WithdrawModal } from '@/features/mypage/components/WithdrawModal';
 import { MOCK_PROFILE } from '@/features/mypage/mocks/mockProfile';
 import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
-import { PRIVACY_POLICY, SERVICE_TERMS } from '@/shared/constants/policies';
-import type { Policy } from '@/shared/types/policy';
+import { PRIVACY_POLICY, SERVICE_TERMS } from '@/features/mypage/constants/policies';
+import type { Policy } from '@/features/mypage/types/policy';
 
 const APP_VERSION = 'v1.0.0';
 
