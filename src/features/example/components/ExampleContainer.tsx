@@ -23,6 +23,7 @@ import { Tooltip } from '@/shared/components/Tooltip/Tooltip';
 import { StageStep } from '@/shared/components/StageStep/StageStep';
 import { Textarea } from '@/shared/components/Textarea/Textarea';
 import { jobUrlSchema } from '@/shared/lib';
+import type { SortOrder } from '@/shared/types/sortOrder';
 // 예제 페이지는 모든 컴포넌트를 모아 보는 곳이라 다른 기능의 컴포넌트도 가져온다.
 import { NotificationSettings } from '@/features/mypage/components/NotificationSettings';
 
@@ -40,10 +41,6 @@ const EMPLOYMENT_OPTIONS = [
   { label: '기타', value: 'etc' },
 ];
 const TOAST_TYPES = ['Success', 'Error', 'Info', 'Warning'] as const;
-const SORT_OPTIONS = [
-  { label: '최신순', value: 'latest' },
-  { label: '마감 임박순', value: 'deadline' },
-] as const;
 
 // 공통 컴포넌트를 만들면 맨 아래에 섹션을 하나씩 추가한다.
 export const ExampleContainer = () => {
@@ -52,7 +49,7 @@ export const ExampleContainer = () => {
   const [employment, setEmployment] = useState<string>();
   const [switchOn, setSwitchOn] = useState(true);
   const [modalType, setModalType] = useState<'Default' | 'Danger'>();
-  const [sort, setSort] = useState<(typeof SORT_OPTIONS)[number]['value']>('latest');
+  const [sort, setSort] = useState<SortOrder>('latest');
   const {
     register,
     handleSubmit,
@@ -243,7 +240,7 @@ export const ExampleContainer = () => {
 
       <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
         <h2 className='typo-title-bold text-neutral-default'>SortToggle</h2>
-        <SortToggle options={[...SORT_OPTIONS]} value={sort} onChange={setSort} />
+        <SortToggle value={sort} onChange={setSort} />
       </section>
 
       <section className='flex flex-col gap-3 rounded-2xl bg-surface-card p-8'>
