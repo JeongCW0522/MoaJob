@@ -4,13 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { Button } from './Button';
 
 describe('Button', () => {
-  it('텍스트 버튼은 기본 Primary·L 이고 type=button 이다', () => {
+  it('텍스트 버튼은 기본 Primary·M 이고 type=button 이다', () => {
     render(<Button>저장</Button>);
     const button = screen.getByRole('button', { name: '저장' });
 
     expect(button).toHaveAttribute('type', 'button');
-    expect(button).toHaveClass('bg-action-primary-default', 'enabled:active:bg-action-primary-pressed', 'h-11', 'px-5', 'typo-body-medium');
-    expect(button).not.toHaveClass('typo-caption-medium');
+    expect(button).toHaveClass('bg-action-primary-default', 'enabled:active:bg-action-primary-pressed', 'h-9', 'px-4', 'typo-caption-medium');
+    expect(button).not.toHaveClass('typo-body-medium');
   });
 
   it('아이콘 + 텍스트는 아이콘을 텍스트 앞에 그린다', () => {
