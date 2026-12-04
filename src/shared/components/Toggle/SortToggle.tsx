@@ -7,13 +7,13 @@ import type { SortOrder } from '@/shared/types/sortOrder';
 
 // Figma Components > SegmentedOption. 선택 배경은 아래 indicator 가 그린다.
 const segmentedOptionVariants = cva(
-  'relative flex h-8 items-center justify-center rounded-lg px-[14px]',
+  'relative flex h-8 items-center justify-center rounded-lg px-[14px] transition',
   {
     variants: {
       selected: {
         // Figma 에 Caption/Bold 글자 스타일이 없어 typo 클래스 대신 크기·굵기·행간을 따로 쓴다.
         true: 'text-caption leading-[1.5] font-bold text-primary-default',
-        false: 'typo-caption-regular text-neutral-subtle',
+        false: 'typo-caption-medium text-neutral-subtle hover:bg-action-ghost-hover',
       },
     },
   },
@@ -41,10 +41,10 @@ export const SortToggle = ({ value, onChange }: SortToggleProps) => {
   }, [value]);
 
   return (
-    <div className='relative flex w-fit gap-1 rounded-xl border border-default bg-surface-card p-0.75'>
+    <div className='relative flex w-fit gap-1 rounded-xl border border-default bg-surface-card p-1'>
       <span
         aria-hidden='true'
-        className='absolute top-0.75 h-8 rounded-lg bg-primary-100 transition-[left,width] duration-200 motion-reduce:transition-none'
+        className='absolute top-1 h-8 rounded-lg bg-primary-100 transition-[left,width] duration-200 motion-reduce:transition-none'
         style={indicator}
       />
       {SORT_OPTIONS.map((option) => (

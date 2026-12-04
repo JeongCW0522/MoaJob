@@ -11,3 +11,4 @@ export { default as KakaoIcon } from '@/assets/icon/kakao.svg';
 export { default as GoogleIcon } from '@/assets/icon/google.svg';
 export { default as LoginIllustration } from '@/assets/icon/login-illustration.svg';
 export { default as LoginBgCircle } from '@/assets/icon/login-bg-circle.svg';
+export { default as DashboardHeroDeco } from '@/assets/icon/dashboard-hero-deco.svg';

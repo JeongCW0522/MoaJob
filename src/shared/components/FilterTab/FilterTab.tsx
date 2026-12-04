@@ -9,7 +9,8 @@ const filterTabVariants = cva(
     variants: {
       selected: {
         true: 'bg-primary-500 font-bold text-on-primary-default shadow-sm',
-        false: 'border border-default bg-surface-card font-medium text-neutral-default',
+        false:
+          'border border-default bg-surface-card font-medium text-neutral-default transition hover:brightness-95',
       },
     },
     defaultVariants: {
@@ -18,23 +19,33 @@ const filterTabVariants = cva(
   },
 );
 
-const countVariants = cva('flex h-5 items-center rounded-full px-2 text-small leading-[1.5] font-bold', {
-  variants: {
-    selected: {
-      true: 'bg-[rgba(255,255,255,0.22)]',
-      false: 'bg-status-neutral-bg text-neutral-subtle',
+const countVariants = cva(
+  'flex h-5 items-center rounded-full px-2 text-small leading-[1.5] font-bold',
+  {
+    variants: {
+      selected: {
+        true: 'bg-[rgba(255,255,255,0.22)]',
+        false: 'bg-status-neutral-bg text-neutral-subtle',
+      },
+    },
+    defaultVariants: {
+      selected: false,
     },
   },
-  defaultVariants: {
-    selected: false,
-  },
-});
+);
 
 interface FilterTabProps extends ComponentProps<'button'>, VariantProps<typeof filterTabVariants> {
   count: number;
 }
 
-export const FilterTab = ({ selected, count, children, className, type = 'button', ...props }: FilterTabProps) => {
+export const FilterTab = ({
+  selected,
+  count,
+  children,
+  className,
+  type = 'button',
+  ...props
+}: FilterTabProps) => {
   const filterTabClassName = cn(filterTabVariants({ selected }), className);
 
   return (
