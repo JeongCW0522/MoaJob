@@ -9,9 +9,10 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* 모달·셀렉트가 스크롤을 잠글 때 Radix 가 스크롤바 폭만큼 margin 을 더해 두 번 밀리는 것을 막는다. */
-html body[data-scroll-locked] {
-  margin-right: 0 !important;
+/* 모달·셀렉트가 스크롤을 잠그면 비워 둔 자리가 딤 밖에 하얗게 남는다.
+   잠긴 동안은 자리를 풀고, Radix 가 스크롤바 폭만큼 body 에 margin 을 줘서 위치를 지킨다. */
+html:has(body[data-scroll-locked]) {
+  scrollbar-gutter: auto;
 }
 
 body {
