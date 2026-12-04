@@ -41,7 +41,7 @@ const buttonVariants = cva(
     ],
     defaultVariants: {
       variant: 'Primary',
-      size: 'l',
+      size: 'm',
       iconOnly: false,
     },
   },

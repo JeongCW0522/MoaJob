@@ -46,6 +46,7 @@ export const MypageContainer = () => {
           />
           <MenuRow icon={<Info aria-hidden='true' />} label='버전 정보' value={APP_VERSION} />
         </MenuCard>
+
         <MenuCard title='계정'>
           <MenuRow
             icon={<LogOut aria-hidden='true' />}
@@ -63,6 +64,7 @@ export const MypageContainer = () => {
       <NotificationSettings />
 
       <PolicyModal policy={policy} onClose={() => setPolicy(undefined)} />
+
       <ConfirmModal
         open={isLogoutOpen}
         onOpenChange={setIsLogoutOpen}
