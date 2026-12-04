@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useState, type KeyboardEvent, type SubmitEvent } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Link as LinkIcon } from 'lucide-react';
 import { JobPreviewBanner } from '@/features/job-create/components/JobPreviewBanner';
@@ -97,7 +97,7 @@ export const AddJobForm = ({ onClose }: AddJobFormProps) => {
     handleFetch();
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextUrlError = getUrlError(url);
     setUrlError(nextUrlError);
