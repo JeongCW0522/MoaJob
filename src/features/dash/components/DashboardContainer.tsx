@@ -10,6 +10,7 @@ import { MOCK_JOBS } from '@/features/dash/mocks/mockJobs';
 import { MOCK_TODOS } from '@/features/dash/mocks/mockTodos';
 import { TodoPanel } from '@/features/dash/components/TodoPanel';
 import type { Job, JobFilter, JobStatus } from '@/features/dash/types/job';
+import { AddJobModal } from '@/features/job-create/components/AddJobModal';
 import { Button } from '@/shared/components/Button/Button';
 import { FilterTab } from '@/shared/components/FilterTab/FilterTab';
 import { Input } from '@/shared/components/Input/Input';
@@ -36,6 +37,7 @@ export const DashboardContainer = () => {
   // TODO(mock): 공고 삭제 API가 생기면 useMutation 으로 지우고 목록 쿼리를 invalidate 한다.
   const [jobs, setJobs] = useState(MOCK_JOBS);
   const [deleteTarget, setDeleteTarget] = useState<Job>();
+  const [isAddOpen, setIsAddOpen] = useState(false);
   // TODO(mock): 공고 목록 API가 생기면 useQuery 의 isPending 으로 바꾼다. 지금은 스켈레톤을 보려고 1초 늦춘다.
   const [isLoading, setIsLoading] = useState(true);
 
@@ -155,13 +157,15 @@ export const DashboardContainer = () => {
         </div>
 
         <aside className='flex w-68 shrink-0 flex-col gap-6.5'>
-          <Button size='m' icon={<Plus />} className='w-full'>
+          <Button size='m' icon={<Plus />} className='w-full' onClick={() => setIsAddOpen(true)}>
             공고 추가
           </Button>
           {/* TODO(mock): 할 일 API 가 생기면 서버가 빈 목록을 준다. 지금은 공고가 없으면 비운다. */}
           <TodoPanel todos={isEmpty ? [] : MOCK_TODOS} />
         </aside>
       </div>
+
+      <AddJobModal open={isAddOpen} onOpenChange={setIsAddOpen} />
 
       <ConfirmModal
         open={!!deleteTarget}
