@@ -1,9 +1,6 @@
-import { Suspense } from 'react';
 import { LoginBgCircle, LoginIllustration, LogoFullIcon } from '@/assets';
-import { LoginErrorToast } from '@/features/login/components/LoginErrorToast';
 import { SocialLoginButton } from '@/features/login/components/SocialLoginButton';
 
-// Figma Screens > 01 로그인. 1024px 이상은 데스크톱, 미만은 모바일 시안을 따른다.
 export const LoginScreen = () => {
   return (
     <>
@@ -73,10 +70,6 @@ export const LoginScreen = () => {
           </p>
         </div>
       </div>
-
-      <Suspense>
-        <LoginErrorToast />
-      </Suspense>
     </>
   );
 };
