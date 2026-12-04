@@ -10,7 +10,8 @@ const fieldVariants = cva(
     variants: {
       error: {
         true: 'border-input-error',
-        false: 'border-input-default focus-within:border-[1.5px] focus-within:border-input-focus focus-within:shadow-focus-ring',
+        false:
+          'border-input-default focus-within:border-[1.5px] focus-within:border-input-focus focus-within:shadow-focus-ring',
       },
     },
     defaultVariants: { error: false },
@@ -19,7 +20,10 @@ const fieldVariants = cva(
 
 const helperVariants = cva('typo-small-regular', {
   variants: {
-    error: { true: 'text-danger-default', false: 'text-neutral-subtle peer-has-disabled:text-neutral-disabled' },
+    error: {
+      true: 'text-danger-default',
+      false: 'text-neutral-subtle peer-has-disabled:text-neutral-disabled',
+    },
   },
   defaultVariants: { error: false },
 });
@@ -50,7 +54,7 @@ export const Input = ({ label, helper, error, icon, id, className, ...props }: I
           id={inputId}
           aria-invalid={!!error}
           aria-describedby={message ? helperId : undefined}
-          className='min-w-0 flex-1 truncate bg-transparent typo-body-regular text-neutral-default outline-none placeholder:text-neutral-disabled disabled:text-neutral-disabled'
+          className='min-w-0 flex-1 truncate bg-transparent typo-caption-regular text-neutral-default outline-none placeholder:text-neutral-disabled disabled:text-neutral-disabled'
           {...props}
         />
         {error && <CircleAlert aria-hidden='true' className='text-danger-default' />}
