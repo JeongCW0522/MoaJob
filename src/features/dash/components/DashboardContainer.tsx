@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { DashboardHeroDeco } from '@/assets';
 import { JobList } from '@/features/dash/components/JobList';
 import { JobListEmpty } from '@/features/dash/components/JobListEmpty';
+import { JobListSkeleton } from '@/features/dash/components/JobListSkeleton';
 import { MOCK_JOBS } from '@/features/dash/mocks/mockJobs';
 import { MOCK_TODOS } from '@/features/dash/mocks/mockTodos';
 import { TodoPanel } from '@/features/dash/components/TodoPanel';
@@ -35,6 +36,13 @@ export const DashboardContainer = () => {
   // TODO(mock): 공고 삭제 API가 생기면 useMutation 으로 지우고 목록 쿼리를 invalidate 한다.
   const [jobs, setJobs] = useState(MOCK_JOBS);
   const [deleteTarget, setDeleteTarget] = useState<Job>();
+  // TODO(mock): 공고 목록 API가 생기면 useQuery 의 isPending 으로 바꾼다. 지금은 스켈레톤을 보려고 1초 늦춘다.
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 1000);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleDeleteConfirm = () => {
     if (!deleteTarget) return;
@@ -69,28 +77,43 @@ export const DashboardContainer = () => {
   const dueThisWeek = jobs.filter((job) => job.dday !== null && job.dday >= 0 && job.dday <= 7);
   const isEmpty = jobs.length === 0;
 
+  const getHero = () => {
+    if (isLoading) {
+      return {
+        title: '공고를 불러오는 중이에요',
+        description: '잠시만 기다려주세요. 마감일과 진행 상태를 정리하고 있어요.',
+      };
+    }
+    if (isEmpty) {
+      return {
+        chip: '시작하기',
+        title: `${MOCK_USER.name}님, 첫 공고를 추가해보세요`,
+        description: '채용 공고 링크만 붙여넣으면 출처와 마감일을 자동으로 채워드려요.',
+      };
+    }
+    return {
+      chip: `이번 주 마감 ${dueThisWeek.length}건`,
+      title: `${MOCK_USER.name}님, 마감이 다가오는 공고가 있어요`,
+      // 시안처럼 한 줄에 들어가게 포지션 끝의 괄호 설명은 뺀다.
+      description: dueThisWeek
+        .map((job) => `${job.company} ${job.position.replace(/\s*\(.*\)$/, '')} D-${job.dday}`)
+        .join('  ·  '),
+    };
+  };
+  const hero = getHero();
+
   return (
     <div className='flex flex-col gap-6 pb-6'>
       <section className='relative flex h-30 items-center overflow-hidden rounded-[16px] bg-linear-to-r from-primary-100 to-primary-200 px-7 py-4.5'>
         <div className='flex flex-col items-start gap-1.5'>
-          <span className='rounded-full bg-surface-card px-2.5 py-0.5 text-small leading-normal font-bold text-primary-default'>
-            {isEmpty ? '시작하기' : `이번 주 마감 ${dueThisWeek.length}건`}
-          </span>
-          <h1 className='typo-title-bold text-neutral-default'>
-            {isEmpty
-              ? `${MOCK_USER.name}님, 첫 공고를 추가해보세요`
-              : `${MOCK_USER.name}님, 마감이 다가오는 공고가 있어요`}
-          </h1>
+          {hero.chip && (
+            <span className='rounded-full bg-surface-card px-2.5 py-0.5 text-small leading-normal font-bold text-primary-default'>
+              {hero.chip}
+            </span>
+          )}
+          <h1 className='typo-title-bold text-neutral-default'>{hero.title}</h1>
           <p className='typo-caption-regular whitespace-pre text-neutral-subtle'>
-            {/* 시안처럼 한 줄에 들어가게 포지션 끝의 괄호 설명은 뺀다. */}
-            {isEmpty
-              ? '채용 공고 링크만 붙여넣으면 출처와 마감일을 자동으로 채워드려요.'
-              : dueThisWeek
-                  .map(
-                    (job) =>
-                      `${job.company} ${job.position.replace(/\s*\(.*\)$/, '')} D-${job.dday}`,
-                  )
-                  .join('  ·  ')}
+            {hero.description}
           </p>
         </div>
         <DashboardHeroDeco aria-hidden='true' className='absolute -top-17.5 -right-2.5' />
@@ -104,7 +127,7 @@ export const DashboardContainer = () => {
                 <FilterTab
                   key={value}
                   selected={filter === value}
-                  count={getFilterCount(status)}
+                  count={isLoading ? '–' : getFilterCount(status)}
                   onClick={() => setFilter(value)}
                 >
                   {label}
@@ -122,7 +145,9 @@ export const DashboardContainer = () => {
             />
             <SortToggle value={sortOrder} onChange={setSortOrder} />
           </div>
-          {visibleJobs.length > 0 ? (
+          {isLoading ? (
+            <JobListSkeleton />
+          ) : visibleJobs.length > 0 ? (
             <JobList jobs={visibleJobs} onDelete={setDeleteTarget} />
           ) : (
             <JobListEmpty isEmpty={isEmpty} filter={filter} hasQuery={!!keyword} />

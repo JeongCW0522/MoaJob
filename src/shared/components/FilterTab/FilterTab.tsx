@@ -35,7 +35,8 @@ const countVariants = cva(
 );
 
 interface FilterTabProps extends ComponentProps<'button'>, VariantProps<typeof filterTabVariants> {
-  count: number;
+  // 불러오는 중에는 '–' 를 넣는다.
+  count: number | string;
 }
 
 export const FilterTab = ({
