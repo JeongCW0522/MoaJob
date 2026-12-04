@@ -12,6 +12,8 @@ interface SelectProps<T extends string> {
   value?: T;
   onValueChange?: (value: T) => void;
   label?: string;
+  // 보이는 label 이 없을 때 트리거의 이름
+  'aria-label'?: string;
   placeholder?: string;
   icon?: ReactNode;
   name?: string;
@@ -25,6 +27,7 @@ export const Select = <T extends string>({
   value,
   onValueChange,
   label,
+  'aria-label': ariaLabel,
   placeholder = '선택해주세요',
   icon,
   name,
@@ -49,6 +52,7 @@ export const Select = <T extends string>({
           )}
           <SelectPrimitive.Trigger
             id={triggerId}
+            aria-label={ariaLabel}
             className='group flex h-11 w-full items-center gap-2 overflow-hidden rounded-lg border border-input-default bg-surface-card px-3 text-left typo-body-regular text-neutral-default outline-none focus-visible:shadow-focus-ring disabled:border-input-disabled disabled:bg-neutral-100 disabled:text-neutral-disabled data-placeholder:text-neutral-disabled data-[state=open]:border-[1.5px] data-[state=open]:border-input-focus [&_svg]:size-4.5 [&_svg]:shrink-0'
           >
             {icon && <span className='flex text-neutral-subtle'>{icon}</span>}

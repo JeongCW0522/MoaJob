@@ -7,5 +7,6 @@ export const NAVIGATION = [
 ];
 
 export const getIsActivePath = (pathname: string, href: string) => {
-  return href === '/' ? pathname === '/' : pathname.startsWith(href);
+  // 공고 상세(/jobs/...)도 공고 관리 메뉴에 속한다.
+  return href === '/' ? pathname === '/' || pathname.startsWith('/jobs') : pathname.startsWith(href);
 };

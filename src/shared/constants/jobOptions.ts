@@ -20,3 +20,8 @@ export const EMPLOYMENT_TYPE_OPTIONS = toOptions([
   '전환형 인턴',
   '기타',
 ]);
+
+export const JOB_CLOSED_OPTIONS: Option<'open' | 'closed'>[] = [
+  { value: 'open', label: '진행 중' },
+  { value: 'closed', label: '마감' },
+];

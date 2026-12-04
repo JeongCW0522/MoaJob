@@ -13,3 +13,4 @@ export { default as LoginIllustration } from '@/assets/icon/login-illustration.s
 export { default as LoginBgCircle } from '@/assets/icon/login-bg-circle.svg';
 export { default as DashboardHeroDeco } from '@/assets/icon/dashboard-hero-deco.svg';
 export { default as MypageAccountDeco } from '@/assets/icon/mypage-account-deco.svg';
+export { default as JobDetailDeco } from '@/assets/icon/job-detail-deco.svg';

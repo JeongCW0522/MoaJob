@@ -14,3 +14,11 @@ export const getDateString = (date: Date) => getDateParts(date).join('-');
 
 // 화면에 보일 2026.12.06 (일)
 export const getDateLabel = (date: Date) => `${getDateParts(date).join('.')} (${WEEKDAYS[date.getDay()]})`;
+
+const DAY = 24 * 60 * 60 * 1000;
+
+// 오늘부터 마감일까지 남은 날 수. 지난 날짜는 음수다.
+export const getDday = (date: Date, today = new Date()) => {
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((date.getTime() - start.getTime()) / DAY);
+};

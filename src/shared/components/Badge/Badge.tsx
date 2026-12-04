@@ -23,6 +23,8 @@ const badgeVariants = cva('inline-flex shrink-0 items-center gap-1 whitespace-no
   },
 });
 
+export type BadgeColor = NonNullable<VariantProps<typeof badgeVariants>['color']>;
+
 interface BadgeProps extends Omit<ComponentProps<'span'>, 'color'>, VariantProps<typeof badgeVariants> {
   dot?: boolean;
 }

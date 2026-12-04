@@ -1,9 +1,11 @@
 import type { ComponentProps } from 'react';
+import Link from 'next/link';
 import { ExternalLink, Trash2 } from 'lucide-react';
 import type { Job, JobStatus } from '@/features/dash/types/job';
 import { Badge } from '@/shared/components/Badge/Badge';
 import { Button } from '@/shared/components/Button/Button';
 import { cn } from '@/shared/lib';
+import { getDdayBadge } from '@/shared/utils/dday';
 
 type BadgeColor = ComponentProps<typeof Badge>['color'];
 
@@ -16,15 +18,6 @@ const JOB_STATUS: Record<JobStatus, { label: string; color: BadgeColor }> = {
   final: { label: '최종 합격', color: 'Success' },
   rejected: { label: '불합격', color: 'Danger' },
   closed: { label: '마감', color: 'Neutral' },
-};
-
-// Figma Badge 설명: D-3 이내 Danger, D-7 이내 Warning, 그 밖은 Neutral.
-const getDdayBadge = (dday: Job['dday']): { label: string; color: BadgeColor } => {
-  if (dday === null) return { label: '상시', color: 'Primary' };
-  if (dday < 0) return { label: '마감', color: 'Neutral' };
-  if (dday <= 3) return { label: `D-${dday}`, color: 'Danger' };
-  if (dday <= 7) return { label: `D-${dday}`, color: 'Warning' };
-  return { label: `D-${dday}`, color: 'Neutral' };
 };
 
 interface JobListProps {
@@ -61,18 +54,20 @@ export const JobList = ({ jobs, onDelete }: JobListProps) => {
           return (
             <li
               key={job.id}
-              className='flex h-16 items-center gap-3 border-b border-subtle bg-surface-card px-4 transition hover:bg-action-ghost-hover'
+              className='relative flex h-16 items-center gap-3 border-b border-subtle bg-surface-card px-4 transition hover:bg-action-ghost-hover'
             >
               <div className='flex min-w-0 flex-1 flex-col gap-0.5'>
                 <p className='typo-small-regular text-neutral-subtle'>{job.company}</p>
-                <p
+                {/* 행 전체를 누르면 상세로 가도록 링크 영역을 행 크기로 넓힌다. */}
+                <Link
+                  href={`/jobs/${job.id}`}
                   className={cn(
-                    'truncate typo-body-medium',
+                    'truncate typo-body-medium outline-none after:absolute after:inset-0 focus-visible:underline',
                     isExpired ? 'text-neutral-disabled' : 'text-neutral-default',
                   )}
                 >
                   {job.position}
-                </p>
+                </Link>
               </div>
               <div className='w-24 shrink-0'>
                 <Badge>{job.source}</Badge>
@@ -104,7 +99,7 @@ export const JobList = ({ jobs, onDelete }: JobListProps) => {
                 rel='noreferrer'
                 aria-label={`${job.company} 공고 열기`}
                 className={cn(
-                  'flex w-8 shrink-0 justify-center transition',
+                  'relative flex w-8 shrink-0 justify-center transition',
                   isExpired
                     ? 'text-neutral-disabled'
                     : 'text-primary-default hover:text-primary-hover',
@@ -117,6 +112,7 @@ export const JobList = ({ jobs, onDelete }: JobListProps) => {
                 size='m'
                 icon={<Trash2 />}
                 aria-label={`${job.company} 공고 삭제`}
+                className='relative'
                 onClick={() => onDelete(job)}
               />
             </li>
