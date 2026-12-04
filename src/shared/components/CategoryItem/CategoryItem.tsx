@@ -1,7 +1,7 @@
 import { Folder } from 'lucide-react';
 import { cn } from '@/shared/lib';
 
-interface BankCategoryItemProps {
+interface CategoryItemProps {
   label: string;
   count: number;
   isActive: boolean;
@@ -9,14 +9,14 @@ interface BankCategoryItemProps {
 }
 
 // Figma Components > CategoryItem (질문 은행 카테고리 목록 항목)
-export const BankCategoryItem = ({ label, count, isActive, onClick }: BankCategoryItemProps) => {
+export const CategoryItem = ({ label, count, isActive, onClick }: CategoryItemProps) => {
   return (
     <button
       type='button'
       aria-pressed={isActive}
       onClick={onClick}
       className={cn(
-        'flex h-10 w-55 shrink-0 items-center gap-2 rounded-lg px-3 text-left outline-none transition-colors focus-visible:shadow-focus-ring',
+        'flex h-10 w-full items-center gap-2 rounded-lg px-3 text-left outline-none transition-colors focus-visible:shadow-focus-ring',
         isActive ? 'bg-action-ghost-selected' : 'hover:bg-action-ghost-hover',
       )}
     >

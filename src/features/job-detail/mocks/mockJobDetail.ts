@@ -1,4 +1,5 @@
-import type { JobDetail, JobQuestion } from '@/features/job-detail/types/jobDetail';
+import type { JobDetail } from '@/features/job-detail/types/jobDetail';
+import type { JobQuestion } from '@/shared/types/question';
 import type { StageResults } from '@/shared/types/selectionStage';
 
 // TODO(mock): 공고 상세 API가 생기면 서버 데이터로 바꾼다. 대시보드 목데이터와 같은 공고다.

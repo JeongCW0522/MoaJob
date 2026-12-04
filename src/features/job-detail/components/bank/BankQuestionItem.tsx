@@ -1,4 +1,4 @@
-import type { BankQuestion } from '@/features/job-detail/types/jobDetail';
+import type { BankQuestion } from '@/shared/types/questionBank';
 import { Checkbox } from '@/shared/components/Checkbox/Checkbox';
 import { cn } from '@/shared/lib';
 

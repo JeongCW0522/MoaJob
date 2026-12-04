@@ -32,10 +32,13 @@ export const JobHeaderCard = ({ job, onDelete }: JobHeaderCardProps) => {
       <div className='relative flex min-w-0 flex-1 flex-col gap-1.5'>
         <p className='typo-body-medium text-neutral-subtle'>{job.company}</p>
         <h1 className='truncate typo-headline-bold text-neutral-default'>{job.position}</h1>
+        {/* 카드 배경이 연보라 그라데이션이라 배지 배경을 흰색으로 띄운다. */}
         <div className='flex gap-1.5 pt-1.5'>
-          <Badge>{job.source}</Badge>
+          <Badge className='bg-surface-card'>{job.source}</Badge>
           <Badge color='Primary'>{job.employmentType}</Badge>
-          <Badge color={due.color}>{due.label}</Badge>
+          <Badge color={due.color} className='border border-gray-200'>
+            {due.label}
+          </Badge>
           <Badge dot color={summary.color}>
             {summary.label}
           </Badge>

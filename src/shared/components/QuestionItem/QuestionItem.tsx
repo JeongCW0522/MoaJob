@@ -1,28 +1,35 @@
+'use client';
+
 import { useSortable } from '@dnd-kit/sortable';
 import { ChevronDown, ChevronUp, GripVertical, Pencil, Upload } from 'lucide-react';
-import { QuestionMenu } from '@/features/job-detail/components/questions/QuestionMenu';
-import type { JobQuestion } from '@/features/job-detail/types/jobDetail';
-import { Badge } from '@/shared/components/Badge/Badge';
+import { ActionMenu } from '@/shared/components/ActionMenu/ActionMenu';
+import { Badge, type BadgeColor } from '@/shared/components/Badge/Badge';
 import { Button } from '@/shared/components/Button/Button';
-import { QUESTION_CATEGORIES } from '@/shared/constants/questionCategories';
 import { cn } from '@/shared/lib';
 
 interface QuestionItemProps {
-  question: JobQuestion;
+  id: number;
+  question: string;
+  answer: string;
+  category: { label: string; color: BadgeColor };
+  // 공고 상세의 '질문 은행에 저장', 면접 질문의 '공고로 보내기'
+  transfer: { label: string; onClick: () => void };
   isExpanded: boolean;
   onToggle: () => void;
   onEdit: () => void;
-  onSaveToBank: () => void;
   onDelete: () => void;
 }
 
 // Figma Components > QuestionItem. 손잡이를 잡았을 때만 끌 수 있어 답변 글자를 선택해도 끌리지 않는다.
 export const QuestionItem = ({
+  id,
   question,
+  answer,
+  category,
+  transfer,
   isExpanded,
   onToggle,
   onEdit,
-  onSaveToBank,
   onDelete,
 }: QuestionItemProps) => {
   const {
@@ -33,9 +40,8 @@ export const QuestionItem = ({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: question.id });
-  const category = QUESTION_CATEGORIES.find((item) => item.value === question.category);
-  const hasAnswer = !!question.answer.trim();
+  } = useSortable({ id });
+  const hasAnswer = !!answer.trim();
 
   return (
     <li
@@ -62,7 +68,7 @@ export const QuestionItem = ({
         >
           <GripVertical aria-hidden='true' className='size-5' />
         </button>
-        <Badge color={category?.color}>{category?.label}</Badge>
+        <Badge color={category.color}>{category.label}</Badge>
         <button
           type='button'
           aria-expanded={isExpanded}
@@ -70,7 +76,7 @@ export const QuestionItem = ({
           className='flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left outline-none focus-visible:underline'
         >
           <span className='min-w-0 flex-1 typo-body-medium text-neutral-default'>
-            Q. {question.question}
+            Q. {question}
           </span>
           {!hasAnswer && (
             <Badge size='s' color='Warning'>
@@ -83,20 +89,25 @@ export const QuestionItem = ({
             <ChevronDown aria-hidden='true' className='size-5 shrink-0 text-neutral-subtle' />
           )}
         </button>
-        <QuestionMenu onEdit={onEdit} onSaveToBank={onSaveToBank} onDelete={onDelete} />
+        <ActionMenu
+          label='질문 더보기'
+          items={[
+            { label: '수정', onSelect: onEdit },
+            { label: transfer.label, onSelect: transfer.onClick },
+            { label: '삭제', onSelect: onDelete, isDanger: true },
+          ]}
+        />
       </div>
 
       {isExpanded && hasAnswer && (
         <>
           <div className='flex flex-col gap-2 rounded-lg bg-neutral-100 p-4'>
             <p className='typo-caption-medium text-primary-default'>A.</p>
-            <p className='typo-body-regular whitespace-pre-line text-neutral-700'>
-              {question.answer}
-            </p>
+            <p className='typo-body-regular whitespace-pre-line text-neutral-700'>{answer}</p>
           </div>
           <div className='flex justify-end gap-2'>
-            <Button variant='Ghost' size='s' icon={<Upload />} onClick={onSaveToBank}>
-              질문 은행에 저장
+            <Button variant='Ghost' size='s' icon={<Upload />} onClick={transfer.onClick}>
+              {transfer.label}
             </Button>
             <Button variant='Ghost' size='s' icon={<Pencil />} onClick={onEdit}>
               수정

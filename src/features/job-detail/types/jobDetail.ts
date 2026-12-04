@@ -1,4 +1,3 @@
-import type { QuestionCategory } from '@/shared/types/question';
 import type { StageResults } from '@/shared/types/selectionStage';
 
 export type JobDetail = {
@@ -14,23 +13,4 @@ export type JobDetail = {
   isClosed: boolean;
   stages: StageResults;
   retrospect: string;
-};
-
-export type JobQuestion = {
-  id: number;
-  category: QuestionCategory;
-  question: string;
-  answer: string;
-};
-
-export type BankCategory = {
-  id: number;
-  name: string;
-};
-
-export type BankQuestion = {
-  id: number;
-  categoryId: number;
-  question: string;
-  answer: string;
 };

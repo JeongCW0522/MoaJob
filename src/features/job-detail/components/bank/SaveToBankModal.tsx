@@ -1,7 +1,7 @@
 'use client';
 
 import { SaveToBankForm } from '@/features/job-detail/components/bank/SaveToBankForm';
-import type { JobQuestion } from '@/features/job-detail/types/jobDetail';
+import type { JobQuestion } from '@/shared/types/question';
 import { Modal } from '@/shared/components/Modal/Modal';
 
 interface SaveToBankModalProps {

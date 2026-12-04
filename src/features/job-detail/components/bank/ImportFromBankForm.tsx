@@ -3,18 +3,17 @@
 import { useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Search } from 'lucide-react';
-import { BankCategoryItem } from '@/features/job-detail/components/bank/BankCategoryItem';
 import { BankQuestionItem } from '@/features/job-detail/components/bank/BankQuestionItem';
 import {
   MOCK_BANK_CATEGORIES,
   MOCK_BANK_QUESTIONS,
 } from '@/features/job-detail/mocks/mockQuestionBank';
-import type { JobQuestion } from '@/features/job-detail/types/jobDetail';
 import { Button } from '@/shared/components/Button/Button';
+import { CategoryItem } from '@/shared/components/CategoryItem/CategoryItem';
 import { Input } from '@/shared/components/Input/Input';
 import { Select } from '@/shared/components/Select/Select';
 import { QUESTION_CATEGORIES } from '@/shared/constants/questionCategories';
-import type { QuestionCategory } from '@/shared/types/question';
+import type { JobQuestion, QuestionCategory } from '@/shared/types/question';
 
 interface ImportFromBankFormProps {
   onImport: (questions: Omit<JobQuestion, 'id'>[]) => void;
@@ -47,10 +46,10 @@ export const ImportFromBankForm = ({ onImport }: ImportFromBankFormProps) => {
 
   return (
     <>
-      <div className='flex h-[359px] pt-3'>
-        <ul className='flex shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-subtle pt-3 pr-3 pb-4 pl-4'>
+      <div className='flex h-89.75 pt-3'>
+        <ul className='flex w-62 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-subtle pt-3 pr-3 pb-4 pl-4'>
           <li>
-            <BankCategoryItem
+            <CategoryItem
               label='전체'
               count={MOCK_BANK_QUESTIONS.length}
               isActive={categoryId === undefined}
@@ -59,7 +58,7 @@ export const ImportFromBankForm = ({ onImport }: ImportFromBankFormProps) => {
           </li>
           {MOCK_BANK_CATEGORIES.map((item) => (
             <li key={item.id}>
-              <BankCategoryItem
+              <CategoryItem
                 label={item.name}
                 count={
                   MOCK_BANK_QUESTIONS.filter((question) => question.categoryId === item.id).length

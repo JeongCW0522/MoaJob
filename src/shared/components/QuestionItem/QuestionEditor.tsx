@@ -1,31 +1,39 @@
-import { useState } from 'react';
+'use client';
+
+import { useState, type ReactNode } from 'react';
 import { GripVertical } from 'lucide-react';
-import { CategorySelect } from '@/features/job-detail/components/questions/CategorySelect';
-import type { JobQuestion } from '@/features/job-detail/types/jobDetail';
 import { Button } from '@/shared/components/Button/Button';
 import { Textarea } from '@/shared/components/Textarea/Textarea';
 
+type QuestionDraft = {
+  question: string;
+  answer: string;
+};
+
 interface QuestionEditorProps {
-  initialQuestion: Omit<JobQuestion, 'id'>;
+  initialQuestion?: QuestionDraft;
+  // 카테고리 배지 자리. 화면마다 고정 배지나 카테고리 선택을 넣는다.
+  category: ReactNode;
   onCancel: () => void;
-  onSave: (question: Omit<JobQuestion, 'id'>) => void;
+  onSave: (draft: QuestionDraft) => void;
 }
 
-// Figma 공고 상세 > 질문 추가·수정. 질문을 먼저 입력하고 답변을 입력한다.
-export const QuestionEditor = ({ initialQuestion, onCancel, onSave }: QuestionEditorProps) => {
+// Figma Components > QuestionItem 의 작성 상태. 질문을 먼저 입력하고 답변을 입력한다.
+export const QuestionEditor = ({
+  initialQuestion = { question: '', answer: '' },
+  category,
+  onCancel,
+  onSave,
+}: QuestionEditorProps) => {
   const [draft, setDraft] = useState(initialQuestion);
 
-  const handleSave = () =>
-    onSave({ ...draft, question: draft.question.trim(), answer: draft.answer.trim() });
+  const handleSave = () => onSave({ question: draft.question.trim(), answer: draft.answer.trim() });
 
   return (
     <li className='flex flex-col gap-3 rounded-xl border-[1.5px] border-input-focus bg-surface-card p-4'>
       <div className='flex items-center gap-3'>
         <GripVertical aria-hidden='true' className='size-5 shrink-0 text-neutral-disabled' />
-        <CategorySelect
-          value={draft.category}
-          onChange={(category) => setDraft((prev) => ({ ...prev, category }))}
-        />
+        {category}
         <input
           aria-label='질문'
           autoFocus

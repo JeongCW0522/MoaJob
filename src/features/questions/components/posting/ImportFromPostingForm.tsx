@@ -1,0 +1,93 @@
+'use client';
+
+import { useState } from 'react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { PostingItem } from '@/features/questions/components/posting/PostingItem';
+import { PostingQuestionItem } from '@/features/questions/components/posting/PostingQuestionItem';
+import { MOCK_POSTINGS } from '@/features/questions/mocks/mockPostings';
+import { Button } from '@/shared/components/Button/Button';
+import { Select } from '@/shared/components/Select/Select';
+import type { BankCategory, BankQuestion } from '@/shared/types/questionBank';
+
+const ALL_POSTING_QUESTIONS = MOCK_POSTINGS.flatMap((posting) => posting.questions);
+
+interface ImportFromPostingFormProps {
+  categories: BankCategory[];
+  defaultCategoryId: number;
+  onImport: (categoryId: number, questions: Omit<BankQuestion, 'id' | 'categoryId'>[]) => void;
+}
+
+// 모달이 닫히면 함께 사라져 선택한 질문이 처음 상태로 돌아간다.
+export const ImportFromPostingForm = ({
+  categories,
+  defaultCategoryId,
+  onImport,
+}: ImportFromPostingFormProps) => {
+  const [postingId, setPostingId] = useState(MOCK_POSTINGS[0]?.id);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [categoryId, setCategoryId] = useState(String(defaultCategoryId));
+  const posting = MOCK_POSTINGS.find((item) => item.id === postingId);
+
+  const updateSelected = (id: number, checked: boolean) =>
+    setSelectedIds((prev) => (checked ? [...prev, id] : prev.filter((item) => item !== id)));
+
+  const handleImport = () =>
+    onImport(
+      Number(categoryId),
+      ALL_POSTING_QUESTIONS.filter((question) => selectedIds.includes(question.id)).map(
+        ({ question, answer }) => ({ question, answer }),
+      ),
+    );
+
+  return (
+    <>
+      <div className='flex h-72.5 pt-3'>
+        <ul className='flex w-65 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-subtle pt-3 pr-3 pb-4 pl-4'>
+          {MOCK_POSTINGS.map((item) => (
+            <li key={item.id}>
+              <PostingItem
+                posting={item}
+                isActive={item.id === postingId}
+                onClick={() => setPostingId(item.id)}
+              />
+            </li>
+          ))}
+        </ul>
+        <ul className='flex min-w-0 flex-1 flex-col gap-2 overflow-y-auto pt-3 pr-6 pb-4 pl-4'>
+          {posting?.questions.map((question) => (
+            <PostingQuestionItem
+              key={question.id}
+              question={question}
+              checked={selectedIds.includes(question.id)}
+              onCheckedChange={(checked) => updateSelected(question.id, checked)}
+            />
+          ))}
+        </ul>
+      </div>
+      <div className='flex items-center gap-2 border-t border-subtle px-6 py-4'>
+        <div className='flex flex-1 items-center gap-2'>
+          <span className='typo-caption-medium text-neutral-subtle'>저장할 카테고리</span>
+          <Select
+            aria-label='저장할 카테고리'
+            options={categories.map((category) => ({
+              value: String(category.id),
+              label: category.name,
+            }))}
+            value={categoryId}
+            onValueChange={setCategoryId}
+            className='w-40'
+          />
+          <span className='typo-caption-medium text-primary-default'>
+            {selectedIds.length}개 선택됨
+          </span>
+        </div>
+        <Dialog.Close asChild>
+          <Button variant='Outline'>취소</Button>
+        </Dialog.Close>
+        <Button disabled={selectedIds.length === 0} onClick={handleImport}>
+          {selectedIds.length}개 가져오기
+        </Button>
+      </div>
+    </>
+  );
+};

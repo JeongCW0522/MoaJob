@@ -1,4 +1,4 @@
-import type { BankCategory, BankQuestion } from '@/features/job-detail/types/jobDetail';
+import type { BankCategory, BankQuestion } from '@/shared/types/questionBank';
 
 // TODO(mock): 질문 은행 API가 생기면 서버 데이터로 바꾼다.
 export const MOCK_BANK_CATEGORIES: BankCategory[] = [

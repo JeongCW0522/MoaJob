@@ -5,7 +5,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { useRouter } from 'next/navigation';
 import { Folder } from 'lucide-react';
 import { MOCK_BANK_CATEGORIES } from '@/features/job-detail/mocks/mockQuestionBank';
-import type { JobQuestion } from '@/features/job-detail/types/jobDetail';
+import type { JobQuestion } from '@/shared/types/question';
 import { Button } from '@/shared/components/Button/Button';
 import { Checkbox } from '@/shared/components/Checkbox/Checkbox';
 import { Input } from '@/shared/components/Input/Input';
