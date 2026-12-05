@@ -48,7 +48,7 @@ export const LoginScreen = () => {
       <div className='relative flex min-h-dvh flex-col gap-3 overflow-hidden bg-surface-card px-6 pt-4 pb-10 lg:hidden'>
         <LoginBgCircle aria-hidden='true' className='pointer-events-none absolute top-0 left-0' />
         <div className='h-47.5 shrink-0' />
-        <LogoFullIcon aria-label='모아잡' width={100} height={27} className='relative mb-1' />
+        <LogoFullIcon aria-label='모아잡' width={105} height={27} className='relative mb-1' />
         <div className='relative flex flex-col gap-2.5'>
           <h1 className='text-[28px] leading-[1.35] font-bold text-neutral-default'>
             흩어진 채용 공고,
