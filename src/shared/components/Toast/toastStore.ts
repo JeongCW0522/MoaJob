@@ -17,7 +17,13 @@ export const useToastStore = create<ToastStore>((set, get) => ({
   createToast: (toast) => {
     const id = nextId++;
     set((state) => ({ toasts: [...state.toasts, { ...toast, id }] }));
-    setTimeout(() => get().deleteToast(id), TOAST_DURATION);
+    setTimeout(() => {
+      // 액션을 눌러 이미 닫힌 토스트면 onExpire 를 부르지 않는다.
+      const expired = get().toasts.find((item) => item.id === id);
+      if (!expired) return;
+      expired.onExpire?.();
+      get().deleteToast(id);
+    }, TOAST_DURATION);
   },
   deleteToast: (id) => set((state) => ({ toasts: state.toasts.filter((toast) => toast.id !== id) })),
 }));

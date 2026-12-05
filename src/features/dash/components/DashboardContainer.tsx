@@ -56,11 +56,13 @@ export const DashboardContainer = () => {
     createToast({
       type: 'Success',
       message: '공고를 삭제했어요',
-      // TODO(mock): API 가 생기면 토스트가 사라질 때까지 삭제 요청을 미루거나 복구 API 를 부른다.
       action: {
         label: '실행 취소',
         onClick: () => setJobs((prev) => prev.toSpliced(index, 0, target)),
       },
+      // 실행 취소는 프론트에서만 하므로 토스트가 사라진 뒤에 삭제 요청을 보낸다.
+      // TODO(mock): 공고 삭제 API 가 생기면 여기서 삭제 mutation 을 부른다.
+      onExpire: () => {},
     });
   };
 
