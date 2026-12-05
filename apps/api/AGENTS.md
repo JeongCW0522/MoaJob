@@ -30,6 +30,11 @@ In this project, `src/main.ts` creates the app and listens on `PORT` (4000 by de
 
 When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
 
+## 기능 명세
+
+- 만들 API, 모듈 구성, 데이터 모델, `status`·`dday`·할 일 계산 규칙은 저장소 맨 위의 `docs/api-spec.md` 를 따른다. 새 기능을 만들기 전에 해당 절을 먼저 읽는다.
+- 요청·응답 모양은 웹의 타입(`apps/web/src/features/*/types`)과 맞춘다.
+- 명세와 다르게 만들거나 "정하지 않은 것"을 정하게 되면 사용자에게 알리고 `docs/api-spec.md` 도 같이 고친다.
 
 ## 데이터베이스: Prisma + Supabase
 
