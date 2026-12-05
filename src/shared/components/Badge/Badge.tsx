@@ -14,7 +14,7 @@ const badgeVariants = cva('inline-flex shrink-0 items-center gap-1 whitespace-no
     },
     size: {
       m: 'h-6 px-2 typo-small-medium',
-      s: 'h-5 px-[6px] text-[11px] leading-[1.5] font-medium',
+      s: 'h-5 px-[6px] text-[11px] leading-5 font-medium',
     },
   },
   defaultVariants: {
