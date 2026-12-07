@@ -51,7 +51,7 @@ API는 총 **34개**다.
 
 | 기능 | API | 비고 |
 |---|---|---|
-| 공고 목록 | `GET /jobs?filter=all\|passed\|rejected\|closed&q=` | 검색·필터 |
+| 공고 목록 | `GET /jobs?filter=all\|passed\|rejected\|closed&q=` | 검색·필터. 각 공고에 `createdAt`(등록일)을 담는다. |
 | 할 일 목록 | `GET /todos` | 아래 규칙으로 서버가 계산한다. 테이블은 두지 않는다. |
 
 **`status` 는 저장하지 않고 계산한다.**
@@ -69,6 +69,14 @@ API는 총 **34개**다.
 - `deadline`: 마감이 다가오는데 아직 지원하지 않은 공고 (예: "마감 D-9 · 아직 지원하지 않았어요")
 - `result`: 지원 후 N일(목데이터 기준 14일)이 지났는데 결과가 아직 대기인 공고
 - `retro`: 최종 합격 또는 불합격인데 회고가 비어 있는 공고
+
+**타임라인 캘린더**
+
+대시보드 상단에 날짜를 가로로 놓고 공고를 막대로 그린다. 새 API는 두지 않고 `GET /jobs?filter=all` 결과를 웹에서 그린다. 기간 이동(이전·다음·오늘)도 웹에서만 처리한다.
+
+- 막대는 등록일(`createdAt`)에서 시작해 마감일(`dueDate`)에 끝난다.
+- 색: 진행 중, 마감 임박, 마감(마감 처리됐거나 합격·불합격으로 끝난 공고, 점선 막대) 세 가지로 나눈다.
+- 막대를 누르면 공고 상세로 간다.
 
 ## 4. 공고 상세 (12)
 
@@ -120,7 +128,7 @@ API는 총 **34개**다.
 ```
 User(id, provider, providerId, name, email, joinedAt, notifyDeadline, notifyClosed)
 Job(id, userId, url, company, position, source, employmentType, dueDate, appliedDate,
-    isClosed, retrospect)                  -- (userId, url) unique
+    isClosed, retrospect, createdAt)       -- (userId, url) unique. createdAt 은 등록할 때 서버가 넣는다.
 JobStage(jobId, stage, result)             -- 공고마다 5행
 JobQuestion(id, jobId, category, question, answer, sortOrder)
 BankCategory(id, userId, name)
@@ -148,3 +156,5 @@ Notification(id, userId, type, jobId, readAt, createdAt)
 - 카테고리를 지울 때 안의 질문 처리(같이 삭제 / 미분류로 이동)
 - 알림 전달 방식
 - `result` 할 일의 기준 일수(목데이터는 14일)와 `deadline` 할 일의 기준(목데이터는 D-9)
+- 타임라인의 마감 임박 기준(`deadline` 할 일과 같은 값을 쓸지)
+- 타임라인에서 상시 채용(`dueDate: null`) 공고를 그리는 방법
