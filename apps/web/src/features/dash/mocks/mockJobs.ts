@@ -12,6 +12,7 @@ export const MOCK_JOBS: Job[] = [
     dday: 3,
     status: 'document',
     url: 'https://www.wanted.co.kr',
+    createdAt: '2026-11-24',
   },
   {
     id: 2,
@@ -23,6 +24,7 @@ export const MOCK_JOBS: Job[] = [
     dday: 5,
     status: 'applied',
     url: 'https://careers.kakao.com',
+    createdAt: '2026-11-28',
   },
   {
     id: 3,
@@ -34,6 +36,7 @@ export const MOCK_JOBS: Job[] = [
     dday: 9,
     status: 'planned',
     url: 'https://www.saramin.co.kr',
+    createdAt: '2026-12-01',
   },
   {
     id: 4,
@@ -45,6 +48,7 @@ export const MOCK_JOBS: Job[] = [
     dday: null,
     status: 'first',
     url: 'https://about.daangn.com',
+    createdAt: '2026-11-20',
   },
   {
     id: 5,
@@ -56,6 +60,7 @@ export const MOCK_JOBS: Job[] = [
     dday: 17,
     status: 'assignment',
     url: 'https://www.jobkorea.co.kr',
+    createdAt: '2026-12-05',
   },
   {
     id: 6,
@@ -67,6 +72,7 @@ export const MOCK_JOBS: Job[] = [
     dday: 19,
     status: 'planned',
     url: 'https://www.wanted.co.kr',
+    createdAt: '2026-12-09',
   },
   {
     id: 7,
@@ -78,6 +84,7 @@ export const MOCK_JOBS: Job[] = [
     dday: 28,
     status: 'applied',
     url: 'https://corp.musinsa.com',
+    createdAt: '2026-12-03',
   },
   {
     id: 8,
@@ -89,6 +96,7 @@ export const MOCK_JOBS: Job[] = [
     dday: -3,
     status: 'final',
     url: 'https://www.wanted.co.kr',
+    createdAt: '2026-11-10',
   },
   {
     id: 9,
@@ -100,6 +108,7 @@ export const MOCK_JOBS: Job[] = [
     dday: -8,
     status: 'rejected',
     url: 'https://career.woowahan.com',
+    createdAt: '2026-11-05',
   },
   {
     id: 10,
@@ -111,5 +120,6 @@ export const MOCK_JOBS: Job[] = [
     dday: -5,
     status: 'closed',
     url: 'https://www.saramin.co.kr',
+    createdAt: '2026-11-12',
   },
 ];

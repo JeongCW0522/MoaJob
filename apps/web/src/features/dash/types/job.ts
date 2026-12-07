@@ -21,4 +21,6 @@ export type Job = {
   dday: number | null;
   status: JobStatus;
   url: string;
+  // 등록일(YYYY-MM-DD). 타임라인 막대의 시작일이다.
+  createdAt: string;
 };

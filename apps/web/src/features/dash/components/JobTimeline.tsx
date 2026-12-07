@@ -1,0 +1,171 @@
+import { useState } from 'react';
+import Link from 'next/link';
+import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import type { Job } from '@/features/dash/types/job';
+import type { TimelineTone } from '@/features/dash/types/timeline';
+import { getTimelineBars } from '@/features/dash/utils/getTimelineBars';
+import { Button } from '@/shared/components/Button/Button';
+import { cn } from '@/shared/lib';
+import { getDday } from '@/shared/utils/date';
+
+const DAYS = 21;
+const WEEKDAYS = '일월화수목금토';
+
+// 시안이 막대에 원색 변수(Primary/200·800, Warning/200·700)를 직접 쓴다.
+const TONE: Record<TimelineTone, { label: string; bar: string; swatch: string }> = {
+  progress: {
+    label: '진행 중',
+    bar: 'bg-primary-200 text-primary-800',
+    swatch: 'bg-primary-200',
+  },
+  soon: {
+    label: '마감 임박',
+    bar: 'bg-warning-200 text-warning-700',
+    swatch: 'bg-warning-200',
+  },
+  done: {
+    label: '마감',
+    bar: 'border border-dashed border-default bg-surface-card text-neutral-subtle',
+    swatch: 'border border-dashed border-default',
+  },
+};
+
+const getWeekdayClassName = (day: number) =>
+  cn(
+    'typo-small-regular',
+    day === 0 ? 'text-danger-default' : day === 6 ? 'text-status-info-text' : 'text-neutral-subtle',
+  );
+
+const getShiftedDate = (date: Date, days: number) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+
+// 오늘이 일곱 번째 칸에 오도록 기간을 잡는다.
+const getInitialStart = (today: Date) => getShiftedDate(today, -6);
+
+const getShortLabel = (date: Date) => `${date.getMonth() + 1}.${date.getDate()}`;
+
+interface JobTimelineProps {
+  jobs: Job[];
+}
+
+// Figma Screens > 02 대시보드 > "Dashboard – 타임라인 캘린더" WeekCalendar
+export const JobTimeline = ({ jobs }: JobTimelineProps) => {
+  const [today] = useState(() => new Date());
+  const [windowStart, setWindowStart] = useState(() => getInitialStart(today));
+
+  const dates = Array.from({ length: DAYS }, (_, index) => getShiftedDate(windowStart, index));
+  const todayIndex = -getDday(windowStart, today);
+  const bars = getTimelineBars(jobs, windowStart, DAYS, today);
+  const middle = dates[Math.floor(DAYS / 2)];
+
+  return (
+    <section className='flex flex-col gap-4 rounded-[16px] bg-surface-card px-6 py-5 shadow-sm'>
+      <div className='flex items-center justify-between'>
+        <div className='flex items-center gap-2'>
+          <Calendar aria-hidden='true' className='size-4 text-primary-default' />
+          <h2 className='text-body leading-normal font-bold text-neutral-default'>
+            {`${middle.getFullYear()}년 ${middle.getMonth() + 1}월`}
+          </h2>
+          <span className='typo-small-regular text-neutral-subtle'>
+            {`${getShortLabel(dates[0])} – ${getShortLabel(dates[DAYS - 1])}`}
+          </span>
+          <ul className='flex items-center gap-3 pl-3'>
+            {Object.values(TONE).map(({ label, swatch }) => (
+              <li
+                key={label}
+                className='flex items-center gap-1 typo-small-regular text-neutral-subtle'
+              >
+                <span aria-hidden='true' className={cn('size-2.5 rounded-[3px]', swatch)} />
+                {label}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className='flex items-center gap-1'>
+          <Button variant='Outline' size='s' onClick={() => setWindowStart(getInitialStart(today))}>
+            오늘
+          </Button>
+          <Button
+            variant='Outline'
+            size='s'
+            aria-label='이전 주'
+            icon={<ChevronLeft aria-hidden='true' />}
+            onClick={() => setWindowStart((prev) => getShiftedDate(prev, -7))}
+          />
+          <Button
+            variant='Outline'
+            size='s'
+            aria-label='다음 주'
+            icon={<ChevronRight aria-hidden='true' />}
+            onClick={() => setWindowStart((prev) => getShiftedDate(prev, 7))}
+          />
+        </div>
+      </div>
+
+      <div className='overflow-hidden rounded-xl border border-subtle'>
+        <div className='grid grid-cols-21 border-b border-subtle'>
+          {dates.map((date, index) => {
+            const day = date.getDay();
+            const isToday = index === todayIndex;
+
+            return (
+              <div
+                key={date.getTime()}
+                className={cn(
+                  'flex flex-col items-center gap-0.5 py-2',
+                  (day === 0 || day === 6) && 'bg-surface-page',
+                )}
+              >
+                <span className={getWeekdayClassName(day)}>{WEEKDAYS[day]}</span>
+                <span
+                  className={cn(
+                    'flex size-6 items-center justify-center rounded-full text-small leading-normal font-bold text-neutral-default',
+                    isToday && 'bg-action-primary-default text-on-primary-default',
+                  )}
+                >
+                  {date.getDate()}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className='relative grid auto-rows-9 grid-cols-21 py-2'>
+          <div aria-hidden='true' className='absolute inset-0 grid grid-cols-21'>
+            {dates.map((date, index) => (
+              <div
+                key={date.getTime()}
+                className={cn(
+                  'flex justify-center',
+                  (date.getDay() === 0 || date.getDay() === 6) && 'bg-surface-page',
+                )}
+              >
+                {index === todayIndex && <span className='w-0.5 bg-action-primary-default' />}
+              </div>
+            ))}
+          </div>
+
+          {bars.length === 0 ? (
+            <p className='relative col-span-full py-2 text-center typo-small-regular text-neutral-subtle'>
+              이 기간에 걸친 공고가 없어요
+            </p>
+          ) : (
+            bars.map(({ job, startIndex, endIndex, tone }, row) => (
+              <Link
+                key={job.id}
+                href={`/jobs/${job.id}`}
+                style={{ gridColumn: `${startIndex + 1} / ${endIndex + 2}`, gridRow: row + 1 }}
+                className={cn(
+                  'relative mx-0.5 my-1 flex items-center rounded-md px-2 outline-none focus-visible:shadow-focus-ring',
+                  TONE[tone].bar,
+                )}
+              >
+                <span className='truncate typo-small-medium'>{`${job.company} · ${job.position}`}</span>
+              </Link>
+            ))
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};

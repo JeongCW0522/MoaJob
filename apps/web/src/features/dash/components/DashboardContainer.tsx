@@ -6,6 +6,8 @@ import { DashboardHeroDeco } from '@/assets';
 import { JobList } from '@/features/dash/components/JobList';
 import { JobListEmpty } from '@/features/dash/components/JobListEmpty';
 import { JobListSkeleton } from '@/features/dash/components/JobListSkeleton';
+import { JobTimeline } from '@/features/dash/components/JobTimeline';
+import { JobTimelineSkeleton } from '@/features/dash/components/JobTimelineSkeleton';
 import { MOCK_JOBS } from '@/features/dash/mocks/mockJobs';
 import { MOCK_TODOS } from '@/features/dash/mocks/mockTodos';
 import { TodoPanel } from '@/features/dash/components/TodoPanel';
@@ -122,6 +124,9 @@ export const DashboardContainer = () => {
         </div>
         <DashboardHeroDeco aria-hidden='true' className='absolute -top-17.5 -right-2.5' />
       </section>
+
+      {/* 오늘 날짜를 서버와 브라우저가 다르게 볼 수 있어 불러온 뒤에만 그린다. */}
+      {isLoading ? <JobTimelineSkeleton /> : !isEmpty && <JobTimeline jobs={jobs} />}
 
       <div className='flex items-start gap-5'>
         <div className='flex min-w-0 flex-1 flex-col gap-6'>
