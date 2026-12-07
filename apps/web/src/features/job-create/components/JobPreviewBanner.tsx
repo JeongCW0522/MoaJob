@@ -7,10 +7,10 @@ const bannerVariants = cva(
   {
     variants: {
       type: {
-        Success: 'bg-status-success-bg text-status-success-text',
-        Warning: 'bg-status-warning-bg text-status-warning-text',
-        Danger: 'bg-status-danger-bg text-status-danger-text',
-        Info: 'bg-status-info-bg text-status-info-text',
+        Success: 'bg-status-success-bg-subtle text-status-success-text',
+        Warning: 'bg-status-warning-bg-subtle text-status-warning-text',
+        Danger: 'bg-status-danger-bg-subtle text-status-danger-text',
+        Info: 'bg-status-info-bg-subtle text-status-info-text',
       },
     },
   },

@@ -32,9 +32,11 @@
   --color-neutral-900: #14171f;
 
   --color-success-100: #e6f7ee;
+  --color-success-200: #c9eed8;
   --color-success-700: #0b7a3b;
 
   --color-warning-100: #fff3e0;
+  --color-warning-200: #ffe4b8;
   --color-warning-500: #f08c00;
   --color-warning-700: #b45f00;
 }
@@ -46,14 +48,14 @@
   --background-color-action-primary-pressed: var(--color-primary-800);
   --background-color-action-primary-focus: var(--color-primary-600);
   --background-color-action-primary-disabled: var(--color-neutral-300);
-  --background-color-action-secondary-default: var(--color-primary-100);
-  --background-color-action-secondary-hover: var(--color-primary-200);
-  --background-color-action-secondary-pressed: var(--color-primary-300);
-  --background-color-action-secondary-focus: var(--color-primary-100);
+  --background-color-action-secondary-default: var(--color-primary-200);
+  --background-color-action-secondary-hover: var(--color-primary-300);
+  --background-color-action-secondary-pressed: var(--color-primary-400);
+  --background-color-action-secondary-focus: var(--color-primary-200);
   --background-color-action-secondary-disabled: var(--color-neutral-100);
   --background-color-action-ghost-default: var(--color-neutral-0);
-  --background-color-action-ghost-hover: var(--color-neutral-100);
-  --background-color-action-ghost-pressed: var(--color-neutral-200);
+  --background-color-action-ghost-hover: var(--color-neutral-200);
+  --background-color-action-ghost-pressed: var(--color-neutral-300);
   --background-color-action-ghost-selected: var(--color-primary-100);
   --background-color-action-ghost-disabled: var(--color-neutral-0);
   --background-color-action-danger-default: var(--color-semantic-600);
@@ -86,16 +88,20 @@
   --border-color-focus-ring-default: var(--color-primary-300);
   --border-color-focus-ring-danger: var(--color-semantic-300);
 
-  --color-status-success-bg: var(--color-success-100);
+  --color-status-success-bg: var(--color-success-200);
   --color-status-success-text: var(--color-success-700);
-  --color-status-warning-bg: var(--color-warning-100);
+  --color-status-warning-bg: var(--color-warning-200);
   --color-status-warning-text: var(--color-warning-700);
-  --color-status-danger-bg: var(--color-semantic-100);
+  --color-status-danger-bg: var(--color-semantic-200);
   --color-status-danger-text: var(--color-semantic-700);
-  --color-status-info-bg: var(--color-primary-100);
+  --color-status-info-bg: var(--color-primary-200);
   --color-status-info-text: var(--color-primary-700);
-  --color-status-neutral-bg: var(--color-neutral-200);
+  --color-status-neutral-bg: var(--color-neutral-300);
   --color-status-neutral-text: var(--color-neutral-700);
+  --color-status-success-bg-subtle: var(--color-success-100);
+  --color-status-warning-bg-subtle: var(--color-warning-100);
+  --color-status-danger-bg-subtle: var(--color-semantic-100);
+  --color-status-info-bg-subtle: var(--color-primary-100);
 
   --background-color-surface-page: var(--color-neutral-100);
   --background-color-surface-card: var(--color-neutral-0);

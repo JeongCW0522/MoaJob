@@ -4,14 +4,14 @@ import { cn } from '@/shared/lib';
 
 // Figma Components > Button(텍스트, 아이콘+텍스트), IconButton(아이콘만)
 const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl outline-none transition-colors focus-visible:shadow-focus-ring',
+  'inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl outline-none transition focus-visible:shadow-focus-ring',
   {
     variants: {
       variant: {
         Primary:
           'bg-action-primary-default text-on-primary-default enabled:hover:bg-action-primary-hover enabled:active:bg-action-primary-pressed disabled:bg-action-primary-disabled disabled:text-on-primary-disabled',
         Secondary:
-          'bg-action-secondary-default text-primary-default enabled:hover:bg-action-secondary-hover enabled:active:bg-action-secondary-pressed disabled:bg-action-secondary-disabled disabled:text-neutral-disabled',
+          'bg-action-secondary-default text-primary-default enabled:hover:brightness-95 enabled:active:brightness-90 disabled:bg-action-secondary-disabled disabled:text-neutral-disabled',
         Outline:
           'border border-default bg-action-ghost-default text-neutral-default enabled:hover:bg-action-ghost-hover enabled:active:bg-action-ghost-pressed disabled:border-input-disabled disabled:text-neutral-disabled',
         Ghost:

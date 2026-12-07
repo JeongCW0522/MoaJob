@@ -31,13 +31,7 @@ export const PostingQuestionItem = ({
         className='min-w-0 flex-1 gap-3'
       >
         <span className='flex items-center gap-3'>
-          {/* 선택된 항목 배경이 Primary 배지 배경과 같은 색이라 배지를 흰 배경으로 띄운다. */}
-          <Badge
-            color={category?.color}
-            className={cn(checked && category?.color === 'Primary' && 'bg-surface-card')}
-          >
-            {category?.label}
-          </Badge>
+          <Badge color={category?.color}>{category?.label}</Badge>
           <span className='typo-caption-medium'>{question.question}</span>
         </span>
       </Checkbox>

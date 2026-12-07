@@ -54,7 +54,7 @@ export const JobList = ({ jobs, onDelete }: JobListProps) => {
           return (
             <li
               key={job.id}
-              className='relative flex h-16 items-center gap-3 border-b border-subtle bg-surface-card px-4 transition hover:bg-action-ghost-hover'
+              className='relative flex h-16 items-center gap-3 border-b border-subtle bg-surface-card px-4 transition hover:bg-neutral-100'
             >
               <div className='flex min-w-0 flex-1 flex-col gap-0.5'>
                 <p className='typo-small-regular text-neutral-subtle'>{job.company}</p>

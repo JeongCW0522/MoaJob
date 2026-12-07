@@ -163,7 +163,7 @@ export const AddJobForm = ({ onClose }: AddJobFormProps) => {
             variant='Secondary'
             disabled={!url.trim() || isFetching}
             onClick={handleFetch}
-            className='mt-7'
+            className='mt-7 h-11'
           >
             {isFetching ? '불러오는 중' : '불러오기'}
           </Button>
