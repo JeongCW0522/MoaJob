@@ -1,0 +1,307 @@
+# 공고 API
+
+공고 등록(미리보기·추가), 대시보드(목록·할 일), 공고 상세(조회·수정·삭제)를 다룬다. 공고에 딸린 면접 질문은 [job-questions.md](job-questions.md)에 있다. `status`·`dday`·할 일을 계산하는 규칙은 [`../api-spec.md`](../api-spec.md#3-대시보드-2)를 따른다.
+
+## 링크로 공고 미리보기
+
+| 항목 | 내용 |
+|---|---|
+| 메서드 | `POST` |
+| 엔드포인트 | `/jobs/preview` |
+| 인증 | 필요 |
+| 화면 | 공고 추가 모달 "불러오기" |
+| 웹 타입 | `JobPreview` |
+
+**Request Body**
+
+```json
+{ "url": "https://www.wanted.co.kr/wd/231544" }
+```
+
+**Response 200**: `result` 에 따라 세 가지 중 하나다. 크롤링에 실패해도 에러가 아니라 `failed` 로 답한다.
+
+`success`: 공고 정보를 읽었다.
+
+```json
+{
+  "data": {
+    "result": "success",
+    "job": {
+      "company": "토스",
+      "position": "Frontend Developer (Web Platform)",
+      "source": "원티드",
+      "employmentType": "정규직",
+      "dueDate": "2026-12-10"
+    }
+  }
+}
+```
+
+`failed`: 출처만 알아냈다. 웹은 나머지를 직접 입력하게 한다.
+
+```json
+{ "data": { "result": "failed", "source": "사람인" } }
+```
+
+`duplicate`: 이미 등록한 URL이다.
+
+```json
+{
+  "data": {
+    "result": "duplicate",
+    "jobId": 1,
+    "company": "토스",
+    "position": "Frontend Developer (Web Platform)"
+  }
+}
+```
+
+- 출처는 도메인으로 정한다: wanted → 원티드, saramin → 사람인, jobkorea → 잡코리아, 그 밖 → 자사 홈페이지.
+- 처음에는 원티드만 크롤링하고 나머지는 `failed` 를 준다.
+- `job.employmentType`, `job.dueDate` 는 공고에 없으면 `null` 이다.
+
+| HTTP | code | 언제 |
+|---|---|---|
+| 400 | `VALIDATION_ERROR` | URL 형식이 아니다. |
+
+## 공고 추가
+
+| 항목 | 내용 |
+|---|---|
+| 메서드 | `POST` |
+| 엔드포인트 | `/jobs` |
+| 인증 | 필요 |
+| 화면 | 공고 추가 모달 "추가하기" |
+| 웹 타입 | `CreateJobRequest` |
+
+**Request Body**
+
+```json
+{
+  "url": "https://www.wanted.co.kr/wd/231544",
+  "company": "토스",
+  "position": "Frontend Developer (Web Platform)",
+  "source": "원티드",
+  "employmentType": "정규직",
+  "dueDate": "2026-12-10"
+}
+```
+
+| 필드 | 필수 | 설명 |
+|---|---|---|
+| `url` | O | 공고 링크 |
+| `company` | O | 회사명 |
+| `position` | O | 포지션 |
+| `source` | O | 출처 |
+| `employmentType` | O | 고용 형태 |
+| `dueDate` | O | `YYYY-MM-DD`, 상시 채용이면 `null` |
+
+**Response 201**
+
+```json
+{ "data": { "id": 11 } }
+```
+
+등록일(`createdAt`)은 서버가 오늘 날짜로 넣는다.
+
+| HTTP | code | 언제 |
+|---|---|---|
+| 400 | `VALIDATION_ERROR` | 필수 값이 비었다. |
+| 409 | `DUPLICATE_JOB` | 같은 URL을 이미 등록했다. |
+
+## 공고 목록
+
+| 항목 | 내용 |
+|---|---|
+| 메서드 | `GET` |
+| 엔드포인트 | `/jobs` |
+| 인증 | 필요 |
+| 화면 | 대시보드(Hero, 타임라인, 필터 탭, 목록), 질문 "공고로 보내기" 모달 |
+| 웹 타입 | `Job[]` |
+
+**Query**
+
+| 이름 | 타입 | 필수 | 설명 |
+|---|---|---|---|
+| `filter` | `all` \| `passed` \| `rejected` \| `closed` | X | 기본 `all`. `passed` 는 `status=final`. |
+| `q` | string | X | 회사명·포지션 검색어 |
+
+**Response 200**: 최근 등록한 순서.
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "company": "토스",
+      "position": "Frontend Developer (Web Platform)",
+      "source": "원티드",
+      "employmentType": "정규직",
+      "dueDate": "2026-12-10",
+      "dday": 3,
+      "status": "document",
+      "url": "https://www.wanted.co.kr/wd/231544",
+      "createdAt": "2026-11-24"
+    }
+  ]
+}
+```
+
+| 필드 | 설명 |
+|---|---|
+| `dday` | 마감일 − 오늘. 상시 채용이면 `null`, 지났으면 음수 |
+| `status` | `planned`, `applied`, `document`, `assignment`, `first`, `final`, `rejected`, `closed` 중 하나. 저장하지 않고 계산한다. |
+| `createdAt` | 등록일. 타임라인 막대의 시작일 |
+
+## 이번 주 할 일
+
+| 항목 | 내용 |
+|---|---|
+| 메서드 | `GET` |
+| 엔드포인트 | `/todos` |
+| 인증 | 필요 |
+| 화면 | 대시보드 "이번 주 할 일" |
+| 웹 타입 | `Todo[]` |
+
+**Response 200**
+
+```json
+{
+  "data": [
+    {
+      "id": 3,
+      "type": "deadline",
+      "title": "네이버 · FE 체험형 인턴",
+      "description": "마감 D-9 · 아직 지원하지 않았어요"
+    },
+    {
+      "id": 2,
+      "type": "result",
+      "title": "카카오 · 웹 프론트엔드 개발자",
+      "description": "지원 후 14일 지남 · 결과를 입력해 주세요"
+    }
+  ]
+}
+```
+
+- `id` 는 공고 id 다. 세 종류의 조건이 서로 겹치지 않아 공고 하나에 할 일은 많아야 하나다. 누르면 `/jobs/{id}` 로 간다.
+- `type`: `deadline`(마감 임박, 미지원), `result`(지원 후 결과 대기), `retro`(결과가 났는데 회고 없음).
+- 공고가 없으면 빈 배열을 준다.
+
+## 공고 상세
+
+| 항목 | 내용 |
+|---|---|
+| 메서드 | `GET` |
+| 엔드포인트 | `/jobs/{jobId}` |
+| 인증 | 필요 |
+| 화면 | 공고 상세 |
+| 웹 타입 | `JobDetail` (+ `updatedAt`) |
+
+**Response 200**
+
+```json
+{
+  "data": {
+    "id": 1,
+    "url": "https://www.wanted.co.kr/wd/231544",
+    "company": "토스",
+    "position": "Frontend Developer (Web Platform)",
+    "source": "원티드",
+    "employmentType": "정규직",
+    "dueDate": "2026-12-10",
+    "appliedDate": "2026-11-26",
+    "isClosed": false,
+    "stages": {
+      "document": "Pass",
+      "assignment": "Pending",
+      "first": "None",
+      "second": "None",
+      "final": "None"
+    },
+    "retrospect": "",
+    "updatedAt": "2026-12-07T09:30:00+09:00"
+  }
+}
+```
+
+| 필드 | 설명 |
+|---|---|
+| `appliedDate` | 지원일. 아직 지원하지 않았으면 `null` |
+| `isClosed` | 마감 처리됐는지 |
+| `stages` | 5단계 결과. 값은 `Pending`(대기), `Pass`, `Fail`, `None`(해당 없음) |
+| `updatedAt` | 마지막으로 바뀐 시각. "자동 저장됨 · 방금 전" 표시에 쓴다. |
+
+면접 질문은 담지 않는다. `GET /jobs/{jobId}/questions` 로 따로 받는다.
+
+| HTTP | code | 언제 |
+|---|---|---|
+| 404 | `NOT_FOUND` | 없거나 남의 공고다. |
+
+## 기본 정보 수정
+
+| 항목 | 내용 |
+|---|---|
+| 메서드 | `PATCH` |
+| 엔드포인트 | `/jobs/{jobId}` |
+| 인증 | 필요 |
+| 화면 | 공고 상세 기본 정보 카드, 마감 처리 |
+
+**Request Body**: 바꿀 필드만 보낸다.
+
+```json
+{ "appliedDate": "2026-11-26" }
+```
+
+바꿀 수 있는 필드: `company`, `position`, `source`, `employmentType`, `dueDate`, `appliedDate`, `isClosed`. `url` 은 바꿀 수 없다.
+
+**Response 200**: 바뀐 공고 상세 전체(`GET /jobs/{jobId}` 와 같은 모양).
+
+## 전형 결과 수정
+
+| 항목 | 내용 |
+|---|---|
+| 메서드 | `PATCH` |
+| 엔드포인트 | `/jobs/{jobId}/stages` |
+| 인증 | 필요 |
+| 화면 | 공고 상세 전형 단계 카드 |
+
+**Request Body**: 바꾼 단계만 보낸다.
+
+```json
+{ "assignment": "Pass" }
+```
+
+단계 이름은 `document`, `assignment`, `first`, `second`, `final`, 값은 `Pending`, `Pass`, `Fail`, `None`.
+
+**Response 200**: 바뀐 공고 상세 전체. 목록의 `status` 도 바뀌므로 웹은 `GET /jobs`·`GET /todos` 를 invalidate 한다.
+
+## 회고 저장
+
+| 항목 | 내용 |
+|---|---|
+| 메서드 | `PUT` |
+| 엔드포인트 | `/jobs/{jobId}/retrospect` |
+| 인증 | 필요 |
+| 화면 | 공고 상세 회고 카드 |
+
+**Request Body**
+
+```json
+{ "retrospect": "과제 전형에서 테스트 코드를 더 챙겼어야 했다." }
+```
+
+빈 문자열이면 회고를 지운다. 언제 저장할지(입력을 멈췄을 때, 카드를 벗어날 때)는 웹이 정한다.
+
+**Response 200**: 바뀐 공고 상세 전체.
+
+## 공고 삭제
+
+| 항목 | 내용 |
+|---|---|
+| 메서드 | `DELETE` |
+| 엔드포인트 | `/jobs/{jobId}` |
+| 인증 | 필요 |
+| 화면 | 대시보드 목록의 삭제, 공고 상세의 삭제 |
+
+공고와 그 공고의 면접 질문, 회고, 알림을 지우고 `204` 를 준다. 복구 API는 없다. 대시보드의 "실행 취소" 는 웹에서만 처리하므로, 웹은 토스트가 사라진 뒤에 이 API를 부른다.

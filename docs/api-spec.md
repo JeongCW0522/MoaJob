@@ -1,8 +1,8 @@
 # 모아잡 백엔드 기능 명세서
 
-웹(`apps/web`)의 화면·타입·목데이터(`features/*/types`, `features/*/mocks`)에서 뽑은 서버 기능 목록이다. 웹의 `// TODO(mock)` 자리를 이 API로 바꾸는 것이 목표다.
+웹(`apps/web`)의 화면·타입·목데이터(`features/*/types`, `features/*/mocks`)에서 뽑은 서버 기능 목록이다. 웹의 `// TODO(mock)` 자리를 이 API로 바꾸는 것이 목표다. API마다 요청·응답 모양과 화면별 호출 위치는 [`docs/api/`](api/README.md)에 있다.
 
-API는 총 **34개**다.
+API는 총 **37개**다.
 
 | 영역 | 개수 |
 |---|---|
@@ -10,8 +10,8 @@ API는 총 **34개**다.
 | 2. 공고 등록 | 2 |
 | 3. 대시보드 | 2 |
 | 4. 공고 상세 | 12 |
-| 5. 면접 질문 은행 | 9 |
-| 6. 알림 | 1 |
+| 5. 면접 질문 은행 | 10 |
+| 6. 알림 | 3 |
 
 ## 0. 공통
 
@@ -82,7 +82,7 @@ API는 총 **34개**다.
 
 | 기능 | API | 비고 |
 |---|---|---|
-| 상세 조회 | `GET /jobs/{id}` | `JobDetail`. 면접 질문은 포함하지 않는다. |
+| 상세 조회 | `GET /jobs/{id}` | `JobDetail` 과 `updatedAt`("자동 저장됨" 표시용). 면접 질문은 포함하지 않는다. |
 | 기본 정보 수정 | `PATCH /jobs/{id}` | 회사명, 포지션, 출처, 고용 형태, 마감일, 지원 일자, 마감 여부 |
 | 전형 결과 수정 | `PATCH /jobs/{id}/stages` | 5단계(서류, 과제·코테, 1차, 2차, 최종) × `Pending/Pass/Fail/None` |
 | 회고 저장 | `PUT /jobs/{id}/retrospect` | |
@@ -92,12 +92,12 @@ API는 총 **34개**다.
 | 면접 질문 수정 | `PATCH /jobs/{id}/questions/{qid}` | |
 | 면접 질문 삭제 | `DELETE /jobs/{id}/questions/{qid}` | |
 | 면접 질문 순서 변경 | `PUT /jobs/{id}/questions/order { ids[] }` | 웹의 dnd-kit 순서 바꾸기 |
-| 질문 은행에서 가져오기 | `POST /jobs/{id}/questions/import { bankQuestionIds[] }` | 질문을 복사해 넣는다. 질문 은행의 "공고로 보내기"도 이 API를 쓴다. |
-| 질문 은행에 저장 | `POST /bank/questions/import { jobQuestionIds[], categoryId }` | |
+| 질문 은행에서 가져오기 | `POST /jobs/{id}/questions/import { bankQuestionIds[], category }` | 질문을 복사해 넣는다. 질문 은행의 "공고로 보내기"도 이 API를 쓴다. |
+| 질문 은행에 저장 | `POST /bank/questions/import { jobQuestionIds[], categoryId \| categoryName, withAnswer }` | 새 카테고리를 만들며 저장할 수 있다. |
 
 - 공고 삭제의 "실행 취소"는 웹에서만 처리한다. 웹은 토스트가 사라진 뒤에 `DELETE` 를 보낸다.
 
-## 5. 면접 질문 은행 (9)
+## 5. 면접 질문 은행 (10)
 
 | 기능 | API | 비고 |
 |---|---|---|
@@ -109,13 +109,16 @@ API는 총 **34개**다.
 | 질문 추가 | `POST /bank/questions` | |
 | 질문 수정 | `PATCH /bank/questions/{id}` | |
 | 질문 삭제 | `DELETE /bank/questions/{id}` | |
+| 질문 순서 변경 | `PUT /bank/questions/order { ids[] }` | 웹의 dnd-kit 순서 바꾸기 |
 | 공고별 질문 묶음 | `GET /jobs/questions` | "공고에서 가져오기"용. `{ id, company, position, questions[] }[]` |
 
-## 6. 알림 (1)
+## 6. 알림 (3)
 
 | 기능 | API | 비고 |
 |---|---|---|
-| 알림 내역 | `GET /notifications` | |
+| 알림 내역 | `GET /notifications` | 누르면 이동할 `jobId` 를 담는다. |
+| 알림 하나 읽음 | `PATCH /notifications/{id}/read` | |
+| 모두 읽음 | `PATCH /notifications/read-all` | |
 
 **배치(크론, API 개수에 넣지 않음)**
 
@@ -128,11 +131,11 @@ API는 총 **34개**다.
 ```
 User(id, provider, providerId, name, email, joinedAt, notifyDeadline, notifyClosed)
 Job(id, userId, url, company, position, source, employmentType, dueDate, appliedDate,
-    isClosed, retrospect, createdAt)       -- (userId, url) unique. createdAt 은 등록할 때 서버가 넣는다.
+    isClosed, retrospect, createdAt, updatedAt)  -- (userId, url) unique. createdAt 은 등록할 때 서버가 넣는다.
 JobStage(jobId, stage, result)             -- 공고마다 5행
 JobQuestion(id, jobId, category, question, answer, sortOrder)
 BankCategory(id, userId, name)
-BankQuestion(id, categoryId, question, answer)
+BankQuestion(id, categoryId, question, answer, sortOrder)
 Notification(id, userId, type, jobId, readAt, createdAt)
 ```
 
@@ -158,3 +161,4 @@ Notification(id, userId, type, jobId, readAt, createdAt)
 - `result` 할 일의 기준 일수(목데이터는 14일)와 `deadline` 할 일의 기준(목데이터는 D-9)
 - 타임라인의 마감 임박 기준(`deadline` 할 일과 같은 값을 쓸지)
 - 타임라인에서 상시 채용(`dueDate: null`) 공고를 그리는 방법
+- 2차 면접(`second`)까지 합격했을 때의 `status`. 웹의 `JobStatus` 에 `second` 가 없다.
