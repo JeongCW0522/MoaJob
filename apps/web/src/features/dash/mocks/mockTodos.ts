@@ -6,7 +6,7 @@ export const MOCK_TODOS: Todo[] = [
     id: 3,
     type: 'deadline',
     title: '네이버 · FE 체험형 인턴',
-    description: '마감 D-9 · 아직 지원하지 않았어요',
+    description: '마감 D-6 · 아직 지원하지 않았어요',
   },
   {
     id: 2,

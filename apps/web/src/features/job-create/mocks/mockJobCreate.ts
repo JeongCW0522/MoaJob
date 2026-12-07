@@ -16,6 +16,7 @@ const getSource = (hostname: string) => {
   if (hostname.endsWith('wanted.co.kr')) return '원티드';
   if (hostname.endsWith('saramin.co.kr')) return '사람인';
   if (hostname.endsWith('jobkorea.co.kr')) return '잡코리아';
+  if (hostname.endsWith('linkareer.com')) return '링커리어';
   return '자사 홈페이지';
 };
 

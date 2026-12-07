@@ -18,7 +18,7 @@ API는 총 **37개**다.
 | 항목 | 내용 |
 |---|---|
 | 인증 | 카카오·구글 OAuth2. 웹은 `/oauth2/authorization/{kakao\|google}` 으로 보낸다. |
-| 세션 | 액세스·리프레시 토큰을 HttpOnly 쿠키로 주고받는다. |
+| 세션 | 액세스 토큰(JWT, 15분)은 응답 본문으로 주고 웹이 localStorage 에 두고 `Authorization: Bearer` 로 보낸다. 리프레시 토큰(14일)은 HttpOnly 쿠키로만 주고받는다. 웹과 API는 같은 도메인의 서브도메인(예: `moajob.com`, `api.moajob.com`)에 두어 쿠키를 `SameSite=Lax` 로 쓴다. |
 | 권한 | 모든 데이터는 본인 것만 읽고 쓴다. 남의 id면 404를 준다. |
 | 응답 형식 | 성공은 `{ data }`, 실패는 `{ code, message }`. 웹은 실패 시 `message` 를 에러 토스트로 보여 준다. |
 | 날짜 | `YYYY-MM-DD` 문자열. `dueDate: null` 은 상시 채용이다. |
@@ -43,22 +43,23 @@ API는 총 **37개**다.
 | 링크로 공고 미리보기 | `POST /jobs/preview { url }` | 결과는 `success`(크롤링 결과), `failed`(출처만), `duplicate`(이미 등록한 URL, `jobId`) 중 하나 |
 | 공고 추가 | `POST /jobs` | `url, company, position, source, employmentType, dueDate` |
 
-- 출처는 도메인으로 정한다: wanted → 원티드, saramin → 사람인, jobkorea → 잡코리아, 그 밖 → 자사 홈페이지.
-- 크롤러는 사이트마다 따로 만든다. 처음에는 원티드만 지원하고, 나머지는 `failed` 를 돌려 사용자가 직접 입력하게 한다.
+- 출처는 도메인으로 정한다: wanted → 원티드, saramin → 사람인, jobkorea → 잡코리아, linkareer → 링커리어, 그 밖 → 자사 홈페이지. `인턴십`·`기타` 는 도메인으로 정하지 않고 사용자가 출처를 직접 고른다.
+- 크롤러는 원티드, 사람인, 잡코리아, 링커리어마다 따로 만든다. 자사 홈페이지는 사이트마다 구조가 달라 공통 크롤러 하나로 페이지의 구조화 데이터(JSON-LD `JobPosting`)와 메타 태그(`og:title` 등)에서 읽는다.
+- 읽지 못한 칸만 `null` 로 두고, 회사명·포지션도 못 읽으면 `failed` 를 돌려 사용자가 직접 입력하게 한다.
 - 같은 사용자가 같은 URL을 두 번 등록할 수 없다(`(userId, url)` unique).
 
 ## 3. 대시보드 (2)
 
 | 기능 | API | 비고 |
 |---|---|---|
-| 공고 목록 | `GET /jobs?filter=all\|passed\|rejected\|closed&q=` | 검색·필터. 각 공고에 `createdAt`(등록일)을 담는다. |
+| 공고 목록 | `GET /jobs?filter=all\|passed\|rejected\|closed&q=` | 검색·필터. 각 공고에 `createdAt`(등록일), `appliedDate`(지원일)를 담는다. |
 | 할 일 목록 | `GET /todos` | 아래 규칙으로 서버가 계산한다. 테이블은 두지 않는다. |
 
 **`status` 는 저장하지 않고 계산한다.**
 
 - `planned`: 지원 일자가 없다.
 - `applied`: 지원했고 아직 합격한 단계가 없다.
-- `document` / `assignment` / `first` / `final`: 마지막으로 합격한 단계.
+- `document` / `assignment` / `first` / `second` / `final`: 마지막으로 합격한 단계.
 - `rejected`: 어느 단계든 불합격.
 - `closed`: 마감 처리됨.
 
@@ -66,8 +67,8 @@ API는 총 **37개**다.
 
 **할 일 생성 규칙**
 
-- `deadline`: 마감이 다가오는데 아직 지원하지 않은 공고 (예: "마감 D-9 · 아직 지원하지 않았어요")
-- `result`: 지원 후 N일(목데이터 기준 14일)이 지났는데 결과가 아직 대기인 공고
+- `deadline`: 마감이 7일 이내(D-7 ~ D-0)인데 아직 지원하지 않은 공고 (예: "마감 D-6 · 아직 지원하지 않았어요")
+- `result`: 지원 후 14일이 지났는데 결과가 아직 대기인 공고
 - `retro`: 최종 합격 또는 불합격인데 회고가 비어 있는 공고
 
 **타임라인 캘린더**
@@ -75,7 +76,8 @@ API는 총 **37개**다.
 대시보드 상단에 날짜를 가로로 놓고 공고를 막대로 그린다. 새 API는 두지 않고 `GET /jobs?filter=all` 결과를 웹에서 그린다. 기간 이동(이전·다음·오늘)도 웹에서만 처리한다.
 
 - 막대는 등록일(`createdAt`)에서 시작해 마감일(`dueDate`)에 끝난다.
-- 색: 진행 중, 마감 임박, 마감(마감 처리됐거나 합격·불합격으로 끝난 공고, 점선 막대) 세 가지로 나눈다.
+- 상시 채용(`dueDate: null`)은 지원일(`appliedDate`)에 끝난다. 아직 지원하지 않았으면 보이는 기간 끝까지 그린다.
+- 색: 진행 중, 마감 임박(D-3 이내, 할 일의 D-7 과 따로 둔다), 마감(마감 처리됐거나 합격·불합격으로 끝난 공고, 점선 막대) 세 가지로 나눈다.
 - 막대를 누르면 공고 상세로 간다.
 
 ## 4. 공고 상세 (12)
@@ -104,7 +106,7 @@ API는 총 **37개**다.
 | 카테고리 목록 | `GET /bank/categories` | |
 | 카테고리 추가 | `POST /bank/categories` | |
 | 카테고리 이름 변경 | `PATCH /bank/categories/{id}` | |
-| 카테고리 삭제 | `DELETE /bank/categories/{id}` | 안의 질문을 어떻게 할지 정해야 한다. |
+| 카테고리 삭제 | `DELETE /bank/categories/{id}` | 안의 질문도 같이 지운다. 공고로 가져간 질문은 복사본이라 남는다. |
 | 질문 목록 | `GET /bank/questions?categoryId=&q=` | 검색 |
 | 질문 추가 | `POST /bank/questions` | |
 | 질문 수정 | `PATCH /bank/questions/{id}` | |
@@ -124,7 +126,7 @@ API는 총 **37개**다.
 
 - 자동 마감 처리: 매일 마감일이 지난 공고를 마감하고, "마감 처리 알림"을 켠 사용자에게 알린다.
 - 마감 하루 전 알림: 아직 지원하지 않은 공고가 대상이다.
-- 알림을 보내는 방식(이메일, 웹 푸시, 인앱)은 정하지 않았다.
+- 알림은 인앱으로만 보낸다(헤더 종 아이콘·알림 패널). 이메일·웹 푸시는 두지 않는다.
 
 ## 7. 데이터 모델
 
@@ -137,13 +139,14 @@ JobQuestion(id, jobId, category, question, answer, sortOrder)
 BankCategory(id, userId, name)
 BankQuestion(id, categoryId, question, answer, sortOrder)
 Notification(id, userId, type, jobId, readAt, createdAt)
+RefreshToken(id, userId, tokenHash, expiresAt, usedAt)  -- 원문 대신 해시만 저장. 14일 뒤 만료. 로그아웃·탈퇴·재사용 감지 때 지운다.
 ```
 
 ## 8. NestJS 모듈
 
 | 모듈 | 담당 |
 |---|---|
-| `auth` | 카카오·구글 OAuth, JWT 쿠키 발급·재발급·로그아웃 |
+| `auth` | 카카오·구글 OAuth, JWT 발급(액세스는 응답 본문, 리프레시는 HttpOnly 쿠키)·재발급(rotation)·로그아웃 |
 | `users` | `/me`, 알림 설정, 탈퇴 |
 | `jobs` | 공고 CRUD, 전형 결과, 회고, `status`·`dday` 계산 |
 | `job-preview` | 링크 미리보기, 사이트별 크롤러, 중복 URL 확인 |
@@ -153,12 +156,3 @@ Notification(id, userId, type, jobId, readAt, createdAt)
 | `notifications` | `@nestjs/schedule` 크론(마감 처리, 하루 전 알림), 알림 내역 |
 
 구현 순서: `auth` → `jobs` → `job-preview` → `job-questions` → `bank` → `todos` → `notifications`. 하나를 마칠 때마다 웹의 해당 목데이터를 axios 호출로 바꾼다.
-
-## 정하지 않은 것
-
-- 카테고리를 지울 때 안의 질문 처리(같이 삭제 / 미분류로 이동)
-- 알림 전달 방식
-- `result` 할 일의 기준 일수(목데이터는 14일)와 `deadline` 할 일의 기준(목데이터는 D-9)
-- 타임라인의 마감 임박 기준(`deadline` 할 일과 같은 값을 쓸지)
-- 타임라인에서 상시 채용(`dueDate: null`) 공고를 그리는 방법
-- 2차 면접(`second`)까지 합격했을 때의 `status`. 웹의 `JobStatus` 에 `second` 가 없다.

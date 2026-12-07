@@ -15,13 +15,26 @@
 | 항목 | 내용 |
 |---|---|
 | 주소 | 개발 서버 `http://localhost:4000`. 경로 앞에 접두사를 붙이지 않는다(`GET /jobs`). |
-| 인증 | 로그인하면 서버가 액세스·리프레시 토큰을 HttpOnly 쿠키로 심는다. 웹은 axios 에 `withCredentials: true` 만 켜고 토큰을 직접 다루지 않는다. |
-| 토큰 만료 | 401 `UNAUTHORIZED` 를 받으면 `POST /auth/refresh` 를 한 번 부르고 원래 요청을 다시 보낸다. 재발급도 401이면 `/login` 으로 보낸다. |
+| 인증 | `Authorization: Bearer {accessToken}` 헤더. 액세스 토큰(JWT)은 `POST /auth/refresh` 응답 본문으로 받아 웹이 localStorage 에 둔다. 리프레시 토큰은 HttpOnly 쿠키라 웹이 읽지 못한다. `withCredentials: true` 는 `/auth/*` 요청에만 켠다. |
+| 토큰 만료 | 401 `UNAUTHORIZED` 를 받으면 `POST /auth/refresh` 를 한 번 부르고 원래 요청을 다시 보낸다. 재발급도 401이면 localStorage 의 토큰을 지우고 `/login` 으로 보낸다. 401이 동시에 여러 개 와도 재발급은 한 번만 부른다. |
 | 권한 | 모든 데이터는 본인 것만 읽고 쓴다. 남의 id 는 404 `NOT_FOUND` 로 답한다(있는지조차 알리지 않는다). |
 | 성공 응답 | `{ "data": ... }`. 돌려줄 것이 없으면 `204 No Content`(본문 없음). |
 | 실패 응답 | `{ "code": "NOT_FOUND", "message": "공고를 찾을 수 없어요" }`. 웹은 `message` 를 에러 토스트로 그대로 보여 주므로 사용자가 읽을 문장으로 쓴다. |
 | 날짜 | 날짜는 `YYYY-MM-DD`, 시각은 ISO 8601(`2026-12-07T09:30:00+09:00`). 화면용 문구(`12.06 (토)`, `방금 전`)는 웹이 만든다. |
 | 상시 채용 | `dueDate: null` |
+
+### 토큰 보관
+
+XSS 와 CSRF 를 한쪽씩 막도록 두 토큰을 다른 곳에 둔다.
+
+| 토큰 | 보관 | 보내는 법 | 막는 것 |
+|---|---|---|---|
+| 액세스(JWT, 15분) | 웹 localStorage | `Authorization: Bearer` 헤더 | 쿠키가 아니라 다른 사이트가 요청에 실어 보낼 수 없다(CSRF). |
+| 리프레시(14일) | HttpOnly·Secure·`SameSite=Lax`·`Path=/auth` 쿠키 | 브라우저가 `/auth/*` 에만 자동으로 | 스크립트가 읽지 못한다(XSS). 다른 사이트가 `/auth/refresh` 를 부르게 해도 응답 본문의 새 토큰은 CORS 때문에 읽지 못한다. |
+
+웹(`moajob.com`)과 API(`api.moajob.com`)는 같은 사이트라 `SameSite=Lax` 쿠키가 오간다. 사이트가 달라지면 `SameSite=None` 과 Origin 검사를 더해야 한다.
+
+XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서 액세스 토큰 수명을 짧게 두고, 리프레시 토큰은 쓸 때마다 바꾼다([auth.md](auth.md#토큰-재발급)).
 
 ### 에러 코드
 
@@ -93,7 +106,8 @@
 | 알림 하나를 누를 때 | `PATCH /notifications/{id}/read` 후 `/jobs/{jobId}` 로 이동 | `shared/layouts/Header.tsx`, `shared/components/Notification/NotificationPanel.tsx` |
 | "모두 읽음" 을 누를 때 | `PATCH /notifications/read-all` | `shared/layouts/Header.tsx` |
 | 프로필 메뉴 "로그아웃" | `POST /auth/logout` 후 `/login` | `shared/layouts/ProfileMenu.tsx` |
-| 아무 요청이 401일 때 | `POST /auth/refresh` 후 다시 요청 | axios 인스턴스(아직 없음. `shared/lib` 에 만든다) |
+| 앱을 열었는데 localStorage 에 토큰이 없을 때 | `POST /auth/refresh` → 받은 `accessToken` 저장 | axios 인스턴스(아직 없음. `shared/lib` 에 만든다) |
+| 아무 요청이 401일 때 | `POST /auth/refresh` 후 다시 요청 | axios 인스턴스 |
 
 ### 로그인 `/login`
 

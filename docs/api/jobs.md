@@ -56,8 +56,9 @@
 }
 ```
 
-- 출처는 도메인으로 정한다: wanted → 원티드, saramin → 사람인, jobkorea → 잡코리아, 그 밖 → 자사 홈페이지.
-- 처음에는 원티드만 크롤링하고 나머지는 `failed` 를 준다.
+- 출처는 도메인으로 정한다: wanted → 원티드, saramin → 사람인, jobkorea → 잡코리아, linkareer → 링커리어, 그 밖 → 자사 홈페이지. `인턴십`·`기타` 는 도메인으로 정하지 않고 사용자가 출처를 직접 고른다.
+- 원티드, 사람인, 잡코리아, 링커리어, 자사 홈페이지 모두 크롤링한다. 자사 홈페이지는 공통 크롤러가 구조화 데이터(JSON-LD `JobPosting`)와 메타 태그에서 읽는다.
+- 회사명·포지션을 못 읽으면 `failed` 를 준다(로그인이 필요한 페이지, 이미지로만 된 공고, 사이트가 막은 경우).
 - `job.employmentType`, `job.dueDate` 는 공고에 없으면 `null` 이다.
 
 | HTTP | code | 언제 |
@@ -141,7 +142,8 @@
       "dday": 3,
       "status": "document",
       "url": "https://www.wanted.co.kr/wd/231544",
-      "createdAt": "2026-11-24"
+      "createdAt": "2026-11-24",
+      "appliedDate": "2026-11-26"
     }
   ]
 }
@@ -150,8 +152,9 @@
 | 필드 | 설명 |
 |---|---|
 | `dday` | 마감일 − 오늘. 상시 채용이면 `null`, 지났으면 음수 |
-| `status` | `planned`, `applied`, `document`, `assignment`, `first`, `final`, `rejected`, `closed` 중 하나. 저장하지 않고 계산한다. |
+| `status` | `planned`, `applied`, `document`, `assignment`, `first`, `second`, `final`, `rejected`, `closed` 중 하나. 저장하지 않고 계산한다. |
 | `createdAt` | 등록일. 타임라인 막대의 시작일 |
+| `appliedDate` | 지원일. 아직 지원하지 않았으면 `null`. 상시 채용 막대의 끝 |
 
 ## 이번 주 할 일
 
@@ -172,7 +175,7 @@
       "id": 3,
       "type": "deadline",
       "title": "네이버 · FE 체험형 인턴",
-      "description": "마감 D-9 · 아직 지원하지 않았어요"
+      "description": "마감 D-6 · 아직 지원하지 않았어요"
     },
     {
       "id": 2,
@@ -185,7 +188,7 @@
 ```
 
 - `id` 는 공고 id 다. 세 종류의 조건이 서로 겹치지 않아 공고 하나에 할 일은 많아야 하나다. 누르면 `/jobs/{id}` 로 간다.
-- `type`: `deadline`(마감 임박, 미지원), `result`(지원 후 결과 대기), `retro`(결과가 났는데 회고 없음).
+- `type`: `deadline`(마감 D-7 이내, 미지원), `result`(지원 후 14일 넘게 결과 대기), `retro`(결과가 났는데 회고 없음).
 - 공고가 없으면 빈 배열을 준다.
 
 ## 공고 상세
