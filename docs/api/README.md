@@ -14,7 +14,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 주소 | 개발 서버 `http://localhost:4000`. 경로 앞에 접두사를 붙이지 않는다(`GET /jobs`). |
+| 주소 | 웹은 API를 직접 부르지 않고 웹 주소의 `/api` 로 부른다(`GET /api/jobs`). Next.js `rewrites` 가 `/api` 를 떼고 API로 넘긴다: 개발은 `http://localhost:4000`, 배포는 AWS 주소. 그래서 API 서버 경로에는 접두사가 없고(`GET /jobs`), 이 문서의 엔드포인트도 서버 경로로 적는다. |
 | 인증 | `Authorization: Bearer {accessToken}` 헤더. 액세스 토큰(JWT)은 `POST /auth/refresh` 응답 본문으로 받아 웹이 localStorage 에 둔다. 리프레시 토큰은 HttpOnly 쿠키라 웹이 읽지 못한다. `withCredentials: true` 는 `/auth/*` 요청에만 켠다. |
 | 토큰 만료 | 401 `UNAUTHORIZED` 를 받으면 `POST /auth/refresh` 를 한 번 부르고 원래 요청을 다시 보낸다. 재발급도 401이면 localStorage 의 토큰을 지우고 `/login` 으로 보낸다. 401이 동시에 여러 개 와도 재발급은 한 번만 부른다. |
 | 권한 | 모든 데이터는 본인 것만 읽고 쓴다. 남의 id 는 404 `NOT_FOUND` 로 답한다(있는지조차 알리지 않는다). |
@@ -30,9 +30,9 @@ XSS 와 CSRF 를 한쪽씩 막도록 두 토큰을 다른 곳에 둔다.
 | 토큰 | 보관 | 보내는 법 | 막는 것 |
 |---|---|---|---|
 | 액세스(JWT, 15분) | 웹 localStorage | `Authorization: Bearer` 헤더 | 쿠키가 아니라 다른 사이트가 요청에 실어 보낼 수 없다(CSRF). |
-| 리프레시(14일) | HttpOnly·Secure·`SameSite=Lax`·`Path=/auth` 쿠키 | 브라우저가 `/auth/*` 에만 자동으로 | 스크립트가 읽지 못한다(XSS). 다른 사이트가 `/auth/refresh` 를 부르게 해도 응답 본문의 새 토큰은 CORS 때문에 읽지 못한다. |
+| 리프레시(14일) | HttpOnly·Secure·`SameSite=Lax`·`Path=/api/auth` 쿠키 | 브라우저가 `/api/auth/*` 에만 자동으로 | 스크립트가 읽지 못한다(XSS). 다른 사이트가 `/auth/refresh` 를 부르게 해도 응답 본문의 새 토큰은 CORS 때문에 읽지 못한다. |
 
-웹(`moajob.com`)과 API(`api.moajob.com`)는 같은 사이트라 `SameSite=Lax` 쿠키가 오간다. 사이트가 달라지면 `SameSite=None` 과 Origin 검사를 더해야 한다.
+브라우저는 웹 주소(`moajob.vercel.app`, 개발은 `localhost:3000`)만 보고, API로 넘기는 일은 Vercel 이 한다. 그래서 쿠키는 웹 주소에 붙는 같은 사이트 쿠키라 `SameSite=Lax` 로 오가고, CORS 설정도 필요 없다. 쿠키 `Path` 는 브라우저가 보는 경로라 `/api/auth` 다. 웹이 API 주소(AWS)를 직접 부르면 다른 사이트라 쿠키가 막히므로 그렇게 부르지 않는다.
 
 XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서 액세스 토큰 수명을 짧게 두고, 리프레시 토큰은 쓸 때마다 바꾼다([auth.md](auth.md#토큰-재발급)).
 
@@ -113,7 +113,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 
 | 언제 | API | 웹 파일 |
 |---|---|---|
-| 카카오·구글 버튼 | 브라우저를 `GET /oauth2/authorization/{kakao\|google}` 로 보낸다(axios 아님). 로그인이 끝나면 서버가 `/` 로 돌려보낸다. | `features/login/api/getOAuthLoginUrl.ts` |
+| 카카오·구글 버튼 | 브라우저를 `GET /api/oauth2/authorization/{kakao\|google}` 로 보낸다(axios 아님). 로그인이 끝나면 서버가 `/` 로 돌려보낸다. | `features/login/api/getOAuthLoginUrl.ts` |
 
 ### 대시보드 `/`
 
