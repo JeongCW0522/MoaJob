@@ -113,7 +113,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 
 | 언제 | API | 웹 파일 |
 |---|---|---|
-| 카카오·구글 버튼 | 브라우저를 `GET /oauth2/authorization/{kakao\|google}` 로 보낸다(axios 아님). 로그인이 끝나면 서버가 `/` 로 돌려보낸다. | `features/login/api/getOAuthLoginUrl.ts` |
+| 카카오·구글 버튼 | 브라우저를 `GET /oauth2/authorization/{kakao\|google}` 로 보낸다(axios 아님). 로그인이 끝나면 서버가 `/login/callback` 으로 돌려보내고, 그 화면이 `POST /auth/refresh` 로 토큰을 받아 `/` 로 간다. | `features/login/api/getOAuthLoginUrl.ts`, `features/login/components/LoginCallbackContainer.tsx` |
 
 ### 대시보드 `/`
 

@@ -1,6 +1,6 @@
 import type { SocialProvider } from '@/features/login/types/socialProvider';
 
-// TODO(mock): 서버 OAuth 시작 주소가 정해지면 바꾼다.
+// next.config.ts 의 rewrites 가 /oauth2/* 를 API 서버로 넘긴다.
 export const getOAuthLoginUrl = (provider: SocialProvider) => {
   return `/oauth2/authorization/${provider.toLowerCase()}`;
 };

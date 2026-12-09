@@ -65,7 +65,7 @@ export class AuthController {
         ...refreshCookieOptions,
         maxAge: REFRESH_TOKEN_TTL_MS,
       });
-      res.redirect(`${this.webUrl}/`);
+      res.redirect(`${this.webUrl}/login/callback`);
     } catch (error) {
       this.logger.error(error);
       res.redirect(`${this.webUrl}/login?error=oauth`);
