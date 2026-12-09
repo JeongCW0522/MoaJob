@@ -1,0 +1,94 @@
+import { randomBytes } from 'node:crypto';
+import { Controller, Get, HttpCode, Logger, Post, Query, Req, Res } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { CookieOptions, Request, Response } from 'express';
+import { AuthService, REFRESH_TOKEN_TTL_MS } from './auth.service.js';
+import { KakaoService } from './kakao.service.js';
+
+const STATE_COOKIE = 'oauth_state';
+const REFRESH_COOKIE = 'refresh_token';
+
+// 브라우저는 웹 주소의 /api/auth/* 로 부르므로 Path 도 그 경로다(docs/api/README.md 토큰 보관).
+const refreshCookieOptions: CookieOptions = {
+  httpOnly: true,
+  secure: true,
+  sameSite: 'lax',
+  path: '/api/auth',
+};
+
+const stateCookieOptions: CookieOptions = {
+  httpOnly: true,
+  secure: true,
+  sameSite: 'lax',
+  path: '/oauth2',
+};
+
+@Controller()
+export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
+  private readonly webUrl: string;
+
+  constructor(
+    private readonly auth: AuthService,
+    private readonly kakao: KakaoService,
+    config: ConfigService,
+  ) {
+    this.webUrl = config.getOrThrow('WEB_URL');
+  }
+
+  @Get('oauth2/authorization/kakao')
+  startKakaoLogin(@Res() res: Response) {
+    // 콜백에서 같은 값인지 확인해, 남이 만든 로그인 콜백을 붙여 넣는 공격(CSRF)을 막는다.
+    const state = randomBytes(16).toString('base64url');
+    res.cookie(STATE_COOKIE, state, { ...stateCookieOptions, maxAge: 10 * 60 * 1000 });
+    res.redirect(this.kakao.getAuthorizeUrl(state));
+  }
+
+  @Get('oauth2/callback/kakao')
+  async handleKakaoCallback(
+    @Query('code') code: string | undefined,
+    @Query('state') state: string | undefined,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    const savedState = req.cookies[STATE_COOKIE] as string | undefined;
+    res.clearCookie(STATE_COOKIE, stateCookieOptions);
+
+    if (!code || !state || state !== savedState) {
+      return res.redirect(`${this.webUrl}/login?error=oauth`);
+    }
+
+    try {
+      const profile = await this.kakao.getProfile(code);
+      const refreshToken = await this.auth.login(profile);
+      res.cookie(REFRESH_COOKIE, refreshToken, {
+        ...refreshCookieOptions,
+        maxAge: REFRESH_TOKEN_TTL_MS,
+      });
+      res.redirect(`${this.webUrl}/`);
+    } catch (error) {
+      this.logger.error(error);
+      res.redirect(`${this.webUrl}/login?error=oauth`);
+    }
+  }
+
+  @Post('auth/refresh')
+  @HttpCode(200)
+  async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const { accessToken, refreshToken } = await this.auth.refresh(
+      req.cookies[REFRESH_COOKIE] as string | undefined,
+    );
+    res.cookie(REFRESH_COOKIE, refreshToken, {
+      ...refreshCookieOptions,
+      maxAge: REFRESH_TOKEN_TTL_MS,
+    });
+    return { data: { accessToken } };
+  }
+
+  @Post('auth/logout')
+  @HttpCode(204)
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    await this.auth.logout(req.cookies[REFRESH_COOKIE] as string | undefined);
+    res.clearCookie(REFRESH_COOKIE, refreshCookieOptions);
+  }
+}
