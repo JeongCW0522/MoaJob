@@ -53,10 +53,10 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 
 | 도메인 | 메서드 | 엔드포인트 | 설명 | 구현 |
 |---|---|---|---|---|
-| auth | GET | `/oauth2/authorization/{provider}` | 소셜 로그인 시작 | 미구현 |
-| auth | GET | `/oauth2/callback/{provider}` | 소셜 로그인 콜백 | 미구현 |
-| auth | POST | `/auth/refresh` | 토큰 재발급 | 미구현 |
-| auth | POST | `/auth/logout` | 로그아웃 | 미구현 |
+| auth | GET | `/oauth2/authorization/{provider}` | 소셜 로그인 시작 | 완료 |
+| auth | GET | `/oauth2/callback/{provider}` | 소셜 로그인 콜백 | 완료 |
+| auth | POST | `/auth/refresh` | 토큰 재발급 | 완료 |
+| auth | POST | `/auth/logout` | 로그아웃 | 완료 |
 | auth | GET | `/me` | 내 정보 | 미구현 |
 | auth | GET | `/me/notification-settings` | 알림 설정 조회 | 미구현 |
 | auth | PATCH | `/me/notification-settings` | 알림 설정 변경 | 미구현 |

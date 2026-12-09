@@ -11,13 +11,24 @@ export const LoginCallbackContainer = () => {
   const router = useRouter();
 
   useEffect(() => {
+    // 개발 모드(StrictMode)는 effect 를 두 번 실행한다. 재발급 요청은 updateAccessToken 이 하나로 합치지만
+    // 결과 처리는 effect 마다 붙으므로, 정리된 앞 effect 는 결과를 무시해 토스트가 한 번만 뜨게 한다.
+    let ignore = false;
+
     updateAccessToken()
       .then(() => {
+        if (ignore) return;
         router.replace('/');
         // Toaster 는 루트 layout 에 있어 화면이 바뀌어도 토스트가 남는다.
         createToast({ type: 'Success', message: '로그인에 성공했어요' });
       })
-      .catch(() => router.replace('/login?error=oauth'));
+      .catch(() => {
+        if (!ignore) router.replace('/login?error=oauth');
+      });
+
+    return () => {
+      ignore = true;
+    };
   }, [router]);
 
   return (

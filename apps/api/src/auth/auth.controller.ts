@@ -1,8 +1,20 @@
 import { randomBytes } from 'node:crypto';
-import { Controller, Get, HttpCode, Logger, Post, Query, Req, Res } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpCode,
+  Logger,
+  NotFoundException,
+  Param,
+  Post,
+  Query,
+  Req,
+  Res,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { CookieOptions, Request, Response } from 'express';
 import { AuthService, REFRESH_TOKEN_TTL_MS } from './auth.service.js';
+import { GoogleService } from './google.service.js';
 import { KakaoService } from './kakao.service.js';
 
 const STATE_COOKIE = 'oauth_state';
@@ -31,26 +43,36 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly kakao: KakaoService,
+    private readonly google: GoogleService,
     config: ConfigService,
   ) {
     this.webUrl = config.getOrThrow('WEB_URL');
   }
 
-  @Get('oauth2/authorization/kakao')
-  startKakaoLogin(@Res() res: Response) {
+  private getSocialService(provider: string) {
+    if (provider === 'kakao') return this.kakao;
+    if (provider === 'google') return this.google;
+    throw new NotFoundException({ code: 'NOT_FOUND', message: '지원하지 않는 로그인 방식이에요' });
+  }
+
+  @Get('oauth2/authorization/:provider')
+  startLogin(@Param('provider') provider: string, @Res() res: Response) {
+    const social = this.getSocialService(provider);
     // 콜백에서 같은 값인지 확인해, 남이 만든 로그인 콜백을 붙여 넣는 공격(CSRF)을 막는다.
     const state = randomBytes(16).toString('base64url');
     res.cookie(STATE_COOKIE, state, { ...stateCookieOptions, maxAge: 10 * 60 * 1000 });
-    res.redirect(this.kakao.getAuthorizeUrl(state));
+    res.redirect(social.getAuthorizeUrl(state));
   }
 
-  @Get('oauth2/callback/kakao')
-  async handleKakaoCallback(
+  @Get('oauth2/callback/:provider')
+  async handleCallback(
+    @Param('provider') provider: string,
     @Query('code') code: string | undefined,
     @Query('state') state: string | undefined,
     @Req() req: Request,
     @Res() res: Response,
   ) {
+    const social = this.getSocialService(provider);
     const savedState = req.cookies[STATE_COOKIE] as string | undefined;
     res.clearCookie(STATE_COOKIE, stateCookieOptions);
 
@@ -59,7 +81,7 @@ export class AuthController {
     }
 
     try {
-      const profile = await this.kakao.getProfile(code);
+      const profile = await social.getProfile(code);
       const refreshToken = await this.auth.login(profile);
       res.cookie(REFRESH_COOKIE, refreshToken, {
         ...refreshCookieOptions,
