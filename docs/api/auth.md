@@ -28,7 +28,7 @@
 | 인증 | 필요 없음 |
 | 화면 | 없음(카카오·구글이 부른다) |
 
-- 카카오·구글에 등록하는 Redirect URI 는 웹 주소를 거친 `https://moajob.vercel.app/api/oauth2/callback/{provider}` 다(개발은 `http://localhost:3000/api/...`). API 주소(AWS)로 등록하면 쿠키가 웹 주소에 붙지 않는다.
+- 카카오·구글에 등록하는 Redirect URI 는 웹 주소를 거친 `https://moajob.vercel.app/oauth2/callback/{provider}` 다(개발은 `http://localhost:3000/oauth2/callback/{provider}`). 웹의 `rewrites` 가 `/oauth2/*` 를 그대로 API로 넘긴다. API 주소(AWS)로 등록하면 쿠키가 웹 주소에 붙지 않는다.
 - 처음 로그인한 사람이면 회원을 만든다.
 - 리프레시 토큰만 HttpOnly 쿠키로 심고 웹의 `/` 로 리다이렉트한다. 액세스 토큰은 URL 에 싣지 않는다(브라우저 기록·Referer 로 샌다).
 - 웹은 localStorage 에 액세스 토큰이 없으면 `POST /auth/refresh` 를 불러 받아 온다.
