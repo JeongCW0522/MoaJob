@@ -7,6 +7,14 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  // 브라우저가 웹 주소 하나만 보게 해 리프레시 쿠키를 같은 사이트 쿠키로 쓴다(docs/api/README.md 토큰 보관).
+  async rewrites() {
+    const apiUrl = process.env.API_URL ?? 'http://localhost:8000';
+    return [
+      { source: '/api/:path*', destination: `${apiUrl}/:path*` },
+      { source: '/oauth2/:path*', destination: `${apiUrl}/oauth2/:path*` },
+    ];
+  },
   turbopack: {
     rules: {
       '*.css': {

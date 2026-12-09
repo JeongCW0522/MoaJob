@@ -10,3 +10,35 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// 나머지 모델(Job, BankQuestion 등)은 docs/api-spec.md 의 구현 순서대로 각 모듈을 만들 때 추가한다.
+
+enum Provider {
+  kakao
+  google
+}
+
+model User {
+  id             Int            @id @default(autoincrement())
+  provider       Provider
+  providerId     String // 카카오 회원번호·구글 sub. 이메일은 바뀔 수 있어 회원은 이 값으로 찾는다.
+  name           String
+  email          String
+  joinedAt       DateTime       @default(now())
+  notifyDeadline Boolean        @default(true)
+  notifyClosed   Boolean        @default(true)
+  refreshTokens  RefreshToken[]
+
+  @@unique([provider, providerId])
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique // 원문 대신 해시만 둔다.
+  expiresAt DateTime
+  usedAt    DateTime? // 값이 있는데 다시 오면 재사용(탈취)으로 본다.
+
+  @@index([userId])
+}
