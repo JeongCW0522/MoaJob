@@ -71,7 +71,7 @@
 | 엔드포인트 | `/jobs/{jobId}/questions/{questionId}` |
 | 인증 | 필요 |
 
-`204`.
+`200`(`data: null`).
 
 ## 질문 순서 변경
 
@@ -88,7 +88,7 @@
 { "ids": [33, 31, 32] }
 ```
 
-`204`. 빠지거나 남의 id 가 섞이면 `400 VALIDATION_ERROR`.
+`200`(`data: null`). 빠지거나 남의 id 가 섞이면 `400 VALIDATION_ERROR`.
 
 ## 질문 은행에서 가져오기
 

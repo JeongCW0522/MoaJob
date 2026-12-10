@@ -1,12 +1,9 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
 import { useLocalStorage } from '@/shared/hooks/useLocalStorage';
+import type { ResponseAccessToken } from '@/shared/types/auth';
 
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
-}
-
-interface RefreshResponse {
-  data: { accessToken: string };
 }
 
 // 웹 주소의 /api 로 부르면 next.config.ts 의 rewrites 가 API 서버로 넘긴다(docs/api/README.md 주소).
@@ -20,7 +17,7 @@ let refreshPromise: Promise<string> | null = null;
 // 그래서 진행 중인 재발급이 있으면 새로 부르지 않고 같이 기다린다.
 export const updateAccessToken = () => {
   refreshPromise ??= axios
-    .post<RefreshResponse>(`${baseURL}/auth/refresh`)
+    .post<ResponseAccessToken>(`${baseURL}/auth/refresh`)
     .then((response) => {
       const { accessToken } = response.data.data;
       useLocalStorage().updateAccessToken(accessToken);

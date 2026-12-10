@@ -1,3 +1,5 @@
+import type { CommonResponse } from '@/shared/types/commonResponse';
+
 export type LoginProvider = 'kakao' | 'google';
 
 export type MyProfile = {
@@ -9,6 +11,4 @@ export type MyProfile = {
   questionCount: number;
 };
 
-export type ResponseMyProfile = {
-  data: MyProfile;
-};
+export type ResponseMyProfile = CommonResponse<MyProfile>;

@@ -18,8 +18,8 @@
 | 인증 | `Authorization: Bearer {accessToken}` 헤더. 액세스 토큰(JWT)은 `POST /auth/refresh` 응답 본문으로 받아 웹이 localStorage 에 둔다. 리프레시 토큰은 HttpOnly 쿠키라 웹이 읽지 못한다. `withCredentials: true` 는 `/auth/*` 요청에만 켠다. |
 | 토큰 만료 | 401 `UNAUTHORIZED` 를 받으면 `POST /auth/refresh` 를 한 번 부르고 원래 요청을 다시 보낸다. 재발급도 401이면 localStorage 의 토큰을 지우고 `/login` 으로 보낸다. 401이 동시에 여러 개 와도 재발급은 한 번만 부른다. |
 | 권한 | 모든 데이터는 본인 것만 읽고 쓴다. 남의 id 는 404 `NOT_FOUND` 로 답한다(있는지조차 알리지 않는다). |
-| 성공 응답 | `{ "data": ... }`. 돌려줄 것이 없으면 `204 No Content`(본문 없음). |
-| 실패 응답 | `{ "code": "NOT_FOUND", "message": "공고를 찾을 수 없어요" }`. 웹은 `message` 를 에러 토스트로 그대로 보여 주므로 사용자가 읽을 문장으로 쓴다. |
+| 성공 응답 | `{ "isSuccess": true, "code": "OK", "message": "요청에 성공했어요", "data": ... }`. 돌려줄 것이 없으면 `"data": null` 이다(`204` 는 쓰지 않는다). 각 문서의 응답 예시는 `data` 만 적는다. 웹 타입은 `CommonResponse<T>`(`shared/types/commonResponse.ts`)다. |
+| 실패 응답 | `{ "isSuccess": false, "code": "NOT_FOUND", "message": "공고를 찾을 수 없어요", "data": null }`. HTTP 상태 코드도 아래 표대로 준다. 웹은 `message` 를 에러 토스트로 그대로 보여 주므로 사용자가 읽을 문장으로 쓴다. |
 | 날짜 | 날짜는 `YYYY-MM-DD`, 시각은 ISO 8601(`2026-12-07T09:30:00+09:00`). 화면용 문구(`12.06 (토)`, `방금 전`)는 웹이 만든다. |
 | 상시 채용 | `dueDate: null` |
 

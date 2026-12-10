@@ -99,11 +99,11 @@ export class AuthController {
       ...refreshCookieOptions,
       maxAge: REFRESH_TOKEN_TTL_MS,
     });
-    return { data: { accessToken } };
+    return { accessToken };
   }
 
   @Post('auth/logout')
-  @HttpCode(204)
+  @HttpCode(200)
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     await this.auth.logout(req.cookies[REFRESH_COOKIE] as string | undefined);
     res.clearCookie(REFRESH_COOKIE, refreshCookieOptions);

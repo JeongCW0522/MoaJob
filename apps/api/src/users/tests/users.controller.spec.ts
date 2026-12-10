@@ -59,14 +59,12 @@ describe('/me 와 JwtAuthGuard', () => {
 
     expect(findUnique).toHaveBeenCalledWith({ where: { id: 7 } });
     expect(res.body).toEqual({
-      data: {
-        name: '김개발',
-        email: 'dev@kakao.com',
-        provider: 'kakao',
-        joinedAt: '2026-03-02',
-        jobCount: 0,
-        questionCount: 0,
-      },
+      name: '김개발',
+      email: 'dev@kakao.com',
+      provider: 'kakao',
+      joinedAt: '2026-03-02',
+      jobCount: 0,
+      questionCount: 0,
     });
   });
 
@@ -90,7 +88,7 @@ describe('/me 와 JwtAuthGuard', () => {
     const res = await request(app.getHttpServer())
       .delete('/me')
       .set('Authorization', `Bearer ${jwt.sign({ sub: 7 })}`)
-      .expect(204);
+      .expect(200);
 
     expect(deleteMany).toHaveBeenCalledExactlyOnceWith({ where: { id: 7 } });
     expect(res.headers['set-cookie']?.[0]).toMatch(
