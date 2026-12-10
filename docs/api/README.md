@@ -113,7 +113,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 
 | 언제 | API | 웹 파일 |
 |---|---|---|
-| 카카오·구글 버튼 | 브라우저를 `GET /oauth2/authorization/{kakao\|google}` 로 보낸다(axios 아님). 로그인이 끝나면 서버가 `/login/callback` 으로 돌려보내고, 그 화면이 `POST /auth/refresh` 로 토큰을 받아 `/` 로 간다. | `features/login/api/getOAuthLoginUrl.ts`, `features/login/components/LoginCallbackContainer.tsx` |
+| 카카오·구글 버튼 | 이 브라우저에서 약관에 동의한 적이 없으면 `/login/agree` 에서 먼저 동의를 받는다(API 없음, localStorage `policyAgreed`). 그다음 브라우저를 `GET /oauth2/authorization/{kakao\|google}` 로 보낸다(axios 아님). 로그인이 끝나면 서버가 `/login/callback` 으로 돌려보내고, 그 화면이 `POST /auth/refresh` 로 토큰을 받아 `/` 로 간다. | `features/login/api/getOAuthLoginUrl.ts`, `features/login/components/PolicyAgreeContainer.tsx`, `features/login/components/LoginCallbackContainer.tsx` |
 
 ### 대시보드 `/`
 
@@ -170,7 +170,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | 알림 스위치를 바꿀 때 | `PATCH /me/notification-settings` | `components/notification/NotificationSettings.tsx` |
 | "로그아웃" | `POST /auth/logout` 후 `/login` | 연결 완료(`shared/hooks/useLogout.ts`) |
 | "회원 탈퇴" 확인 | `DELETE /me` 후 `/login` | 연결 완료(`hooks/useDeleteAccount.ts`) |
-| 약관·개인정보 처리방침 | 없음. 웹의 상수(`constants/policies.ts`) | |
+| 약관·개인정보 처리방침 | 없음. 웹의 상수(`shared/constants/policies.ts`) | |
 
 ## 웹 타입과 응답
 

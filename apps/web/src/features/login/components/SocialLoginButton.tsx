@@ -1,7 +1,12 @@
+'use client';
+
+import type { MouseEvent } from 'react';
+import Link from 'next/link';
 import { cva } from 'class-variance-authority';
 import { GoogleIcon, KakaoIcon } from '@/assets';
 import { getOAuthLoginUrl } from '@/features/login/api/getOAuthLoginUrl';
 import type { SocialProvider } from '@/features/login/types/socialProvider';
+import { useLocalStorage } from '@/shared/hooks/useLocalStorage';
 
 // Figma Components > SocialLoginButton. 카카오 색상은 카카오 브랜드 가이드 값이다.
 const socialLoginButtonVariants = cva(
@@ -27,11 +32,23 @@ interface SocialLoginButtonProps {
 
 export const SocialLoginButton = ({ provider }: SocialLoginButtonProps) => {
   const { label, icon: Icon } = PROVIDERS[provider];
+  const { getIsPolicyAgreed } = useLocalStorage();
+
+  // 이 브라우저에서 이미 동의했으면 동의 화면을 건너뛴다.
+  const handleClick = (event: MouseEvent) => {
+    if (!getIsPolicyAgreed()) return;
+    event.preventDefault();
+    window.location.assign(getOAuthLoginUrl(provider));
+  };
 
   return (
-    <a href={getOAuthLoginUrl(provider)} className={socialLoginButtonVariants({ provider })}>
+    <Link
+      href={`/login/agree?provider=${provider}`}
+      onClick={handleClick}
+      className={socialLoginButtonVariants({ provider })}
+    >
       <Icon aria-hidden='true' />
       {label}
-    </a>
+    </Link>
   );
 };

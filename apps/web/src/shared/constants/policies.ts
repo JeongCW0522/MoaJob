@@ -1,4 +1,4 @@
-import type { Policy } from '@/features/mypage/types/policy';
+import type { Policy } from '@/shared/types/policy';
 
 export const SERVICE_TERMS: Policy = {
   title: '서비스 이용약관',

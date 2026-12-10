@@ -71,6 +71,7 @@ describe('MypageContainer', () => {
   const agreeAndWithdraw = async () => {
     const user = userEvent.setup();
     localStorage.setItem('accessToken', 'token');
+    localStorage.setItem('policyAgreed', 'true');
     vi.spyOn(axiosInstance, 'get').mockResolvedValue(PROFILE_RESPONSE);
     renderMypage();
     await screen.findByRole('heading', { name: '홍길동' });
@@ -89,6 +90,7 @@ describe('MypageContainer', () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/login'));
     expect(del).toHaveBeenCalledExactlyOnceWith('/me');
     expect(localStorage.getItem('accessToken')).toBeNull();
+    expect(localStorage.getItem('policyAgreed')).toBeNull();
   });
 
   it('탈퇴에 실패하면 토큰을 남기고 모달을 닫지 않는다', async () => {

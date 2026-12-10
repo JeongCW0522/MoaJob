@@ -7,12 +7,12 @@ import { AccountCardSkeleton } from '@/features/mypage/components/account/Accoun
 import { MenuCard } from '@/features/mypage/components/menu/MenuCard';
 import { MenuRow } from '@/features/mypage/components/menu/MenuRow';
 import { NotificationSettings } from '@/features/mypage/components/notification/NotificationSettings';
-import { PolicyModal } from '@/features/mypage/components/menu/PolicyModal';
+import { PolicyModal } from '@/shared/components/Modal/PolicyModal';
 import { WithdrawModal } from '@/features/mypage/components/account/WithdrawModal';
 import { LogoutModal } from '@/shared/components/Modal/LogoutModal';
 import { useMyProfile } from '@/shared/hooks/useMyProfile';
-import { PRIVACY_POLICY, SERVICE_TERMS } from '@/features/mypage/constants/policies';
-import type { Policy } from '@/features/mypage/types/policy';
+import { PRIVACY_POLICY, SERVICE_TERMS } from '@/shared/constants/policies';
+import type { Policy } from '@/shared/types/policy';
 
 const APP_VERSION = 'v1.0.0';
 
