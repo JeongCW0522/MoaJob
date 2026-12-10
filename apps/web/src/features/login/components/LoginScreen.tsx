@@ -29,7 +29,7 @@ export const LoginScreen = () => {
               <SocialLoginButton provider='Kakao' />
               <SocialLoginButton provider='Google' />
             </div>
-            <div className='flex flex-col gap-1 rounded-xl bg-status-info-bg px-4 py-3.5'>
+            <div className='flex flex-col gap-1 rounded-xl bg-status-info-bg-subtle px-4 py-3.5'>
               <p className='text-caption leading-normal font-bold text-status-info-text'>
                 처음이신가요?
               </p>
