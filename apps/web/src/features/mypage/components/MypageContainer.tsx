@@ -10,8 +10,7 @@ import { MenuRow } from '@/features/mypage/components/MenuRow';
 import { NotificationSettings } from '@/features/mypage/components/NotificationSettings';
 import { PolicyModal } from '@/features/mypage/components/PolicyModal';
 import { WithdrawModal } from '@/features/mypage/components/WithdrawModal';
-import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
-import { useLogout } from '@/shared/hooks/useLogout';
+import { LogoutModal } from '@/shared/components/Modal/LogoutModal';
 import { useMyProfile } from '@/shared/hooks/useMyProfile';
 import { PRIVACY_POLICY, SERVICE_TERMS } from '@/features/mypage/constants/policies';
 import type { Policy } from '@/features/mypage/types/policy';
@@ -25,7 +24,6 @@ export const MypageContainer = () => {
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
   const { data: profile, isError, error } = useMyProfile();
-  const { mutate: logout, isPending: isLogoutPending } = useLogout();
 
   // 실패하면 app/error.tsx 의 500 화면을 보여 준다. 보던 정보가 있으면 그대로 둔다.
   if (isError && !profile) throw error;
@@ -71,16 +69,7 @@ export const MypageContainer = () => {
 
       <PolicyModal policy={policy} onClose={() => setPolicy(undefined)} />
 
-      <ConfirmModal
-        open={isLogoutOpen}
-        onOpenChange={setIsLogoutOpen}
-        icon={<LogOut aria-hidden='true' />}
-        title='로그아웃할까요?'
-        description='다시 로그인하면 저장된 공고와 질문을 그대로 볼 수 있어요.'
-        confirmLabel='로그아웃'
-        isPending={isLogoutPending}
-        onConfirm={() => logout()}
-      />
+      <LogoutModal open={isLogoutOpen} onOpenChange={setIsLogoutOpen} />
       {profile && (
         <WithdrawModal
           open={isWithdrawOpen}

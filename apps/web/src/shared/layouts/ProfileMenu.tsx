@@ -1,4 +1,5 @@
-import { useLogout } from '@/shared/hooks/useLogout';
+import { useState } from 'react';
+import { LogoutModal } from '@/shared/components/Modal/LogoutModal';
 
 interface ProfileMenuProps {
   id: string;
@@ -8,7 +9,7 @@ interface ProfileMenuProps {
 
 // Figma Composite > ProfileMenu. 헤더가 화면 위에 고정돼 있어서 프로필 버튼 바로 아래에 fixed 로 둔다.
 export const ProfileMenu = ({ id, name, email }: ProfileMenuProps) => {
-  const { mutate: logout, isPending } = useLogout();
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
 
   return (
     <div
@@ -25,14 +26,17 @@ export const ProfileMenu = ({ id, name, email }: ProfileMenuProps) => {
           <div className='border-t border-subtle' />
         </>
       )}
+      {/* popover 는 항상 모달보다 위에 그려지므로 모달을 열 때 메뉴를 닫는다. */}
       <button
         type='button'
-        disabled={isPending}
-        onClick={() => logout()}
-        className='transition flex h-10 items-center rounded-lg px-3 typo-caption-regular text-neutral-default hover:bg-status-danger-bg hover:text-danger-default'
+        popoverTarget={id}
+        popoverTargetAction='hide'
+        onClick={() => setIsLogoutOpen(true)}
+        className='transition flex h-10 items-center rounded-lg px-3 typo-caption-regular text-neutral-default hover:bg-status-danger-bg-subtle hover:text-danger-default'
       >
         로그아웃
       </button>
+      <LogoutModal open={isLogoutOpen} onOpenChange={setIsLogoutOpen} />
     </div>
   );
 };

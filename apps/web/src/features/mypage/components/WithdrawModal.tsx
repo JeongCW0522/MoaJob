@@ -40,7 +40,7 @@ export const WithdrawModal = ({ open, onOpenChange, profile, onConfirm }: Withdr
             </Dialog.Close>
           </div>
           <div className='flex flex-col gap-4 px-6 pt-4 pb-6'>
-            <div className='flex flex-col gap-2 rounded-lg bg-status-danger-bg px-4 py-3.5 typo-caption-regular text-neutral-700'>
+            <div className='flex flex-col gap-2 rounded-lg bg-status-danger-bg-subtle px-4 py-3.5 typo-caption-regular text-neutral-700'>
               <p className='typo-caption-medium text-status-danger-text'>
                 탈퇴 시 아래 데이터가 즉시 삭제되며 복구할 수 없어요.
               </p>
