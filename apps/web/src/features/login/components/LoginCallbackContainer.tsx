@@ -3,8 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { updateAccessToken } from '@/shared/lib/api';
-import { Spinner } from '@/shared/components/Spinner/Spinner';
 import { createToast } from '@/shared/components/Toast/toastStore';
+import { JumpingMascot } from './JumpingMascot';
 
 // 서버가 카카오 로그인을 마치고 리프레시 쿠키를 심은 뒤 이 화면으로 보낸다. 쿠키로 액세스 토큰을 받아 대시보드로 간다.
 export const LoginCallbackContainer = () => {
@@ -32,9 +32,18 @@ export const LoginCallbackContainer = () => {
   }, [router]);
 
   return (
-    <div className='flex min-h-dvh flex-col items-center justify-center gap-3'>
-      <Spinner className='size-8' />
-      <p className='typo-body-medium text-neutral-subtle'>로그인 중이에요</p>
+    <div className='flex min-h-dvh flex-col items-center justify-center gap-5'>
+      <JumpingMascot />
+      <div className='flex items-center gap-2'>
+        <p role='status' className='typo-body-medium text-neutral-subtle'>
+          로그인 중이에요
+        </p>
+        <div aria-hidden='true' className='flex gap-1 *:size-1.5 *:rounded-full'>
+          <span className='bg-primary-300 motion-safe:animate-dot-jump' />
+          <span className='bg-primary-400 motion-safe:animate-dot-jump motion-safe:[animation-delay:120ms]' />
+          <span className='bg-primary-500 motion-safe:animate-dot-jump motion-safe:[animation-delay:240ms]' />
+        </div>
+      </div>
     </div>
   );
 };
