@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { SocialProfile } from './social-profile.js';
+import type { SocialProfile } from '../types/social-profile.js';
 
 interface GoogleUser {
   sub: string;

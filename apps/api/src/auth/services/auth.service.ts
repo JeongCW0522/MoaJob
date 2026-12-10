@@ -1,15 +1,13 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { PrismaService } from '../prisma/prisma.service.js';
-import type { SocialProfile } from './social-profile.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import type { SocialProfile } from '../types/social-profile.js';
+import { unauthorized } from '../utils/unauthorized.js';
 
 export const REFRESH_TOKEN_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
-
-const unauthorized = () =>
-  new UnauthorizedException({ code: 'UNAUTHORIZED', message: '다시 로그인해주세요' });
 
 @Injectable()
 export class AuthService {

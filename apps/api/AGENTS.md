@@ -26,9 +26,15 @@ A route handler can return a web `Response`, a `ReadableStream` or an async gene
 
 Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
 
-In this project, `src/main.ts` creates the app and listens on `PORT` (8000 by default, because the web dev server uses 3000), `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`pnpm --filter api test:run`, `pnpm --filter api test:e2e`).
+In this project, `src/main.ts` creates the app and listens on `PORT` (8000 by default, because the web dev server uses 3000), `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests are `*.spec.ts` files in each feature's `tests/` folder and the e2e test is in `test/`; Vitest runs them (`pnpm --filter api test:run`, `pnpm --filter api test:e2e`).
 
 When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
+
+## 폴더 구조
+
+`src/{기능}/` 안의 파일은 종류별 폴더로 나눈다(`src/auth` 참고): `controllers/`, `services/`, `modules/`, `tests/`, 그리고 필요할 때만 `guards/`, `decorators/`, `types/`, `utils/`. `nest g` 는 이 구조로 만들지 않으므로 만든 파일을 옮긴다.
+
+`types/` 폴더 안의 타입은 웹과 같이 `interface` 가 아니라 `type` 으로 선언한다. 한 파일에서만 쓰는 타입은 그 파일에 `interface` 로 두어도 된다.
 
 ## 기능 명세
 

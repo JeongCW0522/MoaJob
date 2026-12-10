@@ -13,9 +13,10 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { CookieOptions, Request, Response } from 'express';
-import { AuthService, REFRESH_TOKEN_TTL_MS } from './auth.service.js';
-import { GoogleService } from './google.service.js';
-import { KakaoService } from './kakao.service.js';
+import { Public } from '../decorators/auth.decorators.js';
+import { AuthService, REFRESH_TOKEN_TTL_MS } from '../services/auth.service.js';
+import { GoogleService } from '../services/google.service.js';
+import { KakaoService } from '../services/kakao.service.js';
 
 const STATE_COOKIE = 'oauth_state';
 const REFRESH_COOKIE = 'refresh_token';
@@ -35,6 +36,8 @@ const stateCookieOptions: CookieOptions = {
   path: '/oauth2',
 };
 
+// 로그인 전이거나 액세스 토큰이 만료됐을 때 부르는 API 라 모두 공개다.
+@Public()
 @Controller()
 export class AuthController {
   private readonly logger = new Logger(AuthController.name);

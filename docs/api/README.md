@@ -57,7 +57,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | auth | GET | `/oauth2/callback/{provider}` | 소셜 로그인 콜백 | 완료 |
 | auth | POST | `/auth/refresh` | 토큰 재발급 | 완료 |
 | auth | POST | `/auth/logout` | 로그아웃 | 완료 |
-| auth | GET | `/me` | 내 정보 | 미구현 |
+| auth | GET | `/me` | 내 정보 | 완료 |
 | auth | GET | `/me/notification-settings` | 알림 설정 조회 | 미구현 |
 | auth | PATCH | `/me/notification-settings` | 알림 설정 변경 | 미구현 |
 | auth | DELETE | `/me` | 회원 탈퇴 | 미구현 |
