@@ -15,7 +15,7 @@ interface PolicyAgreeContainerProps {
   provider: SocialProvider;
 }
 
-// Figma 시안에 없어 로그인 카드와 같은 모양으로 만들었다.
+// Figma Screens > 01-1 약관 동의
 export const PolicyAgreeContainer = ({ provider }: PolicyAgreeContainerProps) => {
   const [isTermsAgreed, setIsTermsAgreed] = useState(false);
   const [isPrivacyAgreed, setIsPrivacyAgreed] = useState(false);
