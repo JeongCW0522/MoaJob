@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Bell, Calendar, Clock, Info } from 'lucide-react';
-import { SettingRow } from '@/features/mypage/components/SettingRow';
+import { SettingRow } from '@/features/mypage/components/notification/SettingRow';
 
 // Figma Components > NotificationSettings (마이페이지 알림 설정 카드)
 export const NotificationSettings = () => {

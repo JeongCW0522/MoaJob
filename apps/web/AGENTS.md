@@ -26,7 +26,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - `api/`: axios로 서버를 호출하는 함수
 - `hooks/`: 그 함수를 감싼 React Query 훅(`useQuery`/`useMutation`)과 기능 전용 훅
-- `components/`: 기능 화면과 그 하위 컴포넌트
+- `components/`: 기능 화면과 그 하위 컴포넌트. `{기능}Container` 는 바로 아래에 두고, 하위 컴포넌트가 많으면 `list/`, `timeline/` 처럼 화면 영역별 폴더로 나눈다(`features/dash` 참고).
 - `store/`: 이 기능의 zustand store와 jotai atom
 - `types/`: 서버 요청·응답과 도메인 모델을 포함한 이 기능의 모든 타입
 - `mocks/`: 서버 API가 생기기 전까지 쓰는 이 기능의 목데이터

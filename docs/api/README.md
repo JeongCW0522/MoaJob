@@ -121,7 +121,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 |---|---|---|
 | 화면을 열 때 | `GET /jobs` → Hero, 타임라인, 필터 탭 개수, 공고 목록 | `features/dash/mocks/mockJobs.ts`, `DashboardContainer.tsx` |
 | 화면을 열 때 | `GET /todos` → 이번 주 할 일 | `features/dash/mocks/mockTodos.ts` |
-| 할 일을 누를 때 | 없음. `/jobs/{id}` 로 이동 | `features/dash/components/TodoPanel.tsx` |
+| 할 일을 누를 때 | 없음. `/jobs/{id}` 로 이동 | `features/dash/components/todo/TodoPanel.tsx` |
 | 공고 삭제 토스트가 사라질 때 | `DELETE /jobs/{jobId}` (실행 취소를 누르면 부르지 않는다) | `DashboardContainer.tsx` |
 | "공고 추가" 모달 | 아래 "공고 추가 모달" | |
 
@@ -166,10 +166,10 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | 언제 | API | 웹 파일 |
 |---|---|---|
 | 화면을 열 때 | `GET /me` → 계정 카드 | 연결 완료(`shared/hooks/useMyProfile.ts`) |
-| 화면을 열 때 | `GET /me/notification-settings` | `components/NotificationSettings.tsx` |
-| 알림 스위치를 바꿀 때 | `PATCH /me/notification-settings` | `components/NotificationSettings.tsx` |
+| 화면을 열 때 | `GET /me/notification-settings` | `components/notification/NotificationSettings.tsx` |
+| 알림 스위치를 바꿀 때 | `PATCH /me/notification-settings` | `components/notification/NotificationSettings.tsx` |
 | "로그아웃" | `POST /auth/logout` 후 `/login` | 연결 완료(`shared/hooks/useLogout.ts`) |
-| "회원 탈퇴" 확인 | `DELETE /me` 후 `/login` | `components/MypageContainer.tsx`, `WithdrawModal.tsx` |
+| "회원 탈퇴" 확인 | `DELETE /me` 후 `/login` | `components/MypageContainer.tsx`, `components/account/WithdrawModal.tsx` |
 | 약관·개인정보 처리방침 | 없음. 웹의 상수(`constants/policies.ts`) | |
 
 ## 웹 타입과 응답
