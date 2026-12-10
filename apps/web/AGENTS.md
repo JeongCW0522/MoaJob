@@ -20,7 +20,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## 폴더 구조
 
-`src/app` 라우트. `(public)` 은 로그인 없이, `(protected)` 는 로그인 후 접근하는 화면이다. 전역 Provider는 `src/app/_providers` 에 둔다.
+`src/app` 라우트. `(public)` 은 로그인 없이, `(protected)` 는 로그인 후 접근하는 화면이다. 헤더가 있는 화면은 그 안의 `(main)` 에 둔다. 전역 Provider는 `src/app/_providers` 에 둔다.
 
 `src/features` 에는 도메인 기능별 코드를 `dash`, `login`, `mypage` 처럼 도메인마다 폴더로 나눠 둔다. 각 도메인 폴더 안에는 최소 다음 여덟 폴더를 둔다.
 

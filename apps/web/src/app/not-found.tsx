@@ -1,12 +1,17 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { LogoFullIcon, MascotLostIcon } from '@/assets';
+import { JobNotFound } from '@/features/job-detail/components/JobNotFound';
 import { Button } from '@/shared/components/Button/Button';
 
 // Figma Screens > 예외 > 404 – 페이지를 찾을 수 없음
 const NotFoundPage = () => {
   const router = useRouter();
+  const pathname = usePathname();
+
+  // jobs/[jobId] 에 not-found 를 따로 두면 (main) layout 의 헤더가 남아 시안과 달라서 여기서 나눈다.
+  if (/^\/jobs\/[^/]+$/.test(pathname)) return <JobNotFound />;
 
   return (
     <main className='relative flex min-h-dvh flex-col items-center justify-center gap-6 bg-surface-page px-5 text-center'>
