@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { CircleX, FileCheck, FileText, Info, LogOut } from 'lucide-react';
 import { AccountCard } from '@/features/mypage/components/account/AccountCard';
 import { AccountCardSkeleton } from '@/features/mypage/components/account/AccountCardSkeleton';
@@ -19,7 +18,6 @@ const APP_VERSION = 'v1.0.0';
 
 // Figma Screens > 06 마이페이지
 export const MypageContainer = () => {
-  const router = useRouter();
   const [policy, setPolicy] = useState<Policy>();
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
@@ -27,9 +25,6 @@ export const MypageContainer = () => {
 
   // 실패하면 app/error.tsx 의 500 화면을 보여 준다. 보던 정보가 있으면 그대로 둔다.
   if (isError && !profile) throw error;
-
-  // TODO(mock): 탈퇴 API가 생기면 요청이 성공한 뒤 이동한다.
-  const handleWithdraw = () => router.replace('/login');
 
   return (
     <div className='flex items-start gap-6 pb-6'>
@@ -75,7 +70,6 @@ export const MypageContainer = () => {
           open={isWithdrawOpen}
           onOpenChange={setIsWithdrawOpen}
           profile={profile}
-          onConfirm={handleWithdraw}
         />
       )}
     </div>

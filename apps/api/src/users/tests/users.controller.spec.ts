@@ -11,10 +11,11 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { UsersController } from '../controllers/users.controller.js';
 import { UsersService } from '../services/users.service.js';
 
-describe('GET /me 와 JwtAuthGuard', () => {
+describe('/me 와 JwtAuthGuard', () => {
   let app: INestApplication<App>;
   let jwt: JwtService;
   const findUnique = vi.fn();
+  const deleteMany = vi.fn();
 
   const getMe = (authorization?: string) => {
     const req = request(app.getHttpServer()).get('/me');
@@ -28,7 +29,7 @@ describe('GET /me 와 JwtAuthGuard', () => {
       providers: [
         AppService,
         UsersService,
-        { provide: PrismaService, useValue: { user: { findUnique } } },
+        { provide: PrismaService, useValue: { user: { findUnique, deleteMany } } },
         { provide: APP_GUARD, useClass: JwtAuthGuard },
       ],
     }).compile();
@@ -38,7 +39,10 @@ describe('GET /me 와 JwtAuthGuard', () => {
     await app.init();
   });
 
-  beforeEach(() => findUnique.mockReset());
+  beforeEach(() => {
+    findUnique.mockReset();
+    deleteMany.mockReset();
+  });
   afterAll(() => app.close());
 
   it('토큰의 회원 정보를 주고 가입일은 한국 날짜로 쓴다', async () => {
@@ -80,6 +84,23 @@ describe('GET /me 와 JwtAuthGuard', () => {
   it('탈퇴해서 없는 회원이면 401', async () => {
     findUnique.mockResolvedValue(null);
     await getMe(`Bearer ${jwt.sign({ sub: 7 })}`).expect(401);
+  });
+
+  it('DELETE /me 는 토큰의 회원만 지우고 리프레시 토큰 쿠키를 비운다', async () => {
+    const res = await request(app.getHttpServer())
+      .delete('/me')
+      .set('Authorization', `Bearer ${jwt.sign({ sub: 7 })}`)
+      .expect(204);
+
+    expect(deleteMany).toHaveBeenCalledExactlyOnceWith({ where: { id: 7 } });
+    expect(res.headers['set-cookie']?.[0]).toMatch(
+      /^refresh_token=; Path=\/api\/auth; Expires=Thu, 01 Jan 1970/,
+    );
+  });
+
+  it('DELETE /me 는 토큰이 없으면 401 이고 아무것도 지우지 않는다', async () => {
+    await request(app.getHttpServer()).delete('/me').expect(401);
+    expect(deleteMany).not.toHaveBeenCalled();
   });
 
   it('@Public() 라우트는 토큰 없이 통과한다', async () => {

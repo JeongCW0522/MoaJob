@@ -17,17 +17,9 @@ import { Public } from '../decorators/auth.decorators.js';
 import { AuthService, REFRESH_TOKEN_TTL_MS } from '../services/auth.service.js';
 import { GoogleService } from '../services/google.service.js';
 import { KakaoService } from '../services/kakao.service.js';
+import { REFRESH_COOKIE, refreshCookieOptions } from '../utils/refresh-cookie.js';
 
 const STATE_COOKIE = 'oauth_state';
-const REFRESH_COOKIE = 'refresh_token';
-
-// 브라우저는 웹 주소의 /api/auth/* 로 부르므로 Path 도 그 경로다(docs/api/README.md 토큰 보관).
-const refreshCookieOptions: CookieOptions = {
-  httpOnly: true,
-  secure: true,
-  sameSite: 'lax',
-  path: '/api/auth',
-};
 
 const stateCookieOptions: CookieOptions = {
   httpOnly: true,

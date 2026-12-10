@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
+import { useDeleteAccount } from '@/features/mypage/hooks/useDeleteAccount';
 import type { MyProfile } from '@/shared/types/myProfile';
 import { Button } from '@/shared/components/Button/Button';
 import { Checkbox } from '@/shared/components/Checkbox/Checkbox';
@@ -11,17 +12,19 @@ interface WithdrawModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   profile: MyProfile;
-  onConfirm: () => void;
 }
 
 // Figma 마이페이지 > 회원 탈퇴 확인. 동의 체크 전에는 탈퇴하기를 누를 수 없다.
-export const WithdrawModal = ({ open, onOpenChange, profile, onConfirm }: WithdrawModalProps) => {
+export const WithdrawModal = ({ open, onOpenChange, profile }: WithdrawModalProps) => {
   const [isAgreed, setIsAgreed] = useState(false);
+  const { mutate: deleteAccount, isPending } = useDeleteAccount();
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) setIsAgreed(false);
     onOpenChange(nextOpen);
   };
+
+  const handleWithdraw = () => deleteAccount(undefined, { onSuccess: () => handleOpenChange(false) });
 
   return (
     <Dialog.Root open={open} onOpenChange={handleOpenChange}>
@@ -57,7 +60,7 @@ export const WithdrawModal = ({ open, onOpenChange, profile, onConfirm }: Withdr
             <Dialog.Close asChild>
               <Button variant='Outline'>취소</Button>
             </Dialog.Close>
-            <Button variant='Danger' disabled={!isAgreed} onClick={onConfirm}>
+            <Button variant='Danger' disabled={!isAgreed || isPending} onClick={handleWithdraw}>
               탈퇴하기
             </Button>
           </div>

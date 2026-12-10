@@ -24,4 +24,10 @@ export class UsersService {
       questionCount: 0,
     };
   }
+
+  // 회원에 딸린 데이터는 DB 의 onDelete: Cascade 로 함께 지운다. 새 모델도 User 관계에 Cascade 를 건다.
+  // delete 는 없는 회원이면 에러라, 다시 눌러도 성공하도록 deleteMany 를 쓴다.
+  async deleteAccount(userId: number) {
+    await this.prisma.user.deleteMany({ where: { id: userId } });
+  }
 }

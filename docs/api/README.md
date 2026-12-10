@@ -60,7 +60,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | auth | GET | `/me` | 내 정보 | 완료 |
 | auth | GET | `/me/notification-settings` | 알림 설정 조회 | 미구현 |
 | auth | PATCH | `/me/notification-settings` | 알림 설정 변경 | 미구현 |
-| auth | DELETE | `/me` | 회원 탈퇴 | 미구현 |
+| auth | DELETE | `/me` | 회원 탈퇴 | 완료 |
 | jobs | POST | `/jobs/preview` | 링크로 공고 미리보기 | 미구현 |
 | jobs | POST | `/jobs` | 공고 추가 | 미구현 |
 | jobs | GET | `/jobs` | 공고 목록 | 미구현 |
@@ -169,7 +169,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | 화면을 열 때 | `GET /me/notification-settings` | `components/notification/NotificationSettings.tsx` |
 | 알림 스위치를 바꿀 때 | `PATCH /me/notification-settings` | `components/notification/NotificationSettings.tsx` |
 | "로그아웃" | `POST /auth/logout` 후 `/login` | 연결 완료(`shared/hooks/useLogout.ts`) |
-| "회원 탈퇴" 확인 | `DELETE /me` 후 `/login` | `components/MypageContainer.tsx`, `components/account/WithdrawModal.tsx` |
+| "회원 탈퇴" 확인 | `DELETE /me` 후 `/login` | 연결 완료(`hooks/useDeleteAccount.ts`) |
 | 약관·개인정보 처리방침 | 없음. 웹의 상수(`constants/policies.ts`) | |
 
 ## 웹 타입과 응답
