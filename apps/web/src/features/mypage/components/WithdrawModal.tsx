@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import type { MyProfile } from '@/features/mypage/types/mypage';
+import type { MyProfile } from '@/shared/types/myProfile';
 import { Button } from '@/shared/components/Button/Button';
 import { Checkbox } from '@/shared/components/Checkbox/Checkbox';
 

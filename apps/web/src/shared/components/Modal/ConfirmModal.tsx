@@ -27,6 +27,7 @@ interface ConfirmModalProps {
   description: string;
   confirmLabel: string;
   cancelLabel?: string;
+  isPending?: boolean;
   onConfirm: () => void;
 }
 
@@ -40,6 +41,7 @@ export const ConfirmModal = ({
   description,
   confirmLabel,
   cancelLabel = '취소',
+  isPending,
   onConfirm,
 }: ConfirmModalProps) => {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -79,6 +81,7 @@ export const ConfirmModal = ({
             <Button
               variant={type === 'Danger' ? 'Danger' : 'Primary'}
               className='flex-1'
+              disabled={isPending}
               onClick={onConfirm}
             >
               {confirmLabel}

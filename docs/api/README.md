@@ -101,11 +101,11 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 
 | 언제 | API | 웹 파일 |
 |---|---|---|
-| 화면을 열 때 | `GET /me` → 프로필 버튼의 이름 | `shared/constants/mockUser.ts` |
+| 화면을 열 때 | `GET /me` → 프로필 버튼의 이름 | 연결 완료(`shared/hooks/useMyProfile.ts`) |
 | 화면을 열 때 | `GET /notifications` → 종 아이콘의 안 읽은 수, 알림 패널 | `shared/layouts/Header.tsx`, `shared/constants/mockNotifications.ts` |
 | 알림 하나를 누를 때 | `PATCH /notifications/{id}/read` 후 `/jobs/{jobId}` 로 이동 | `shared/layouts/Header.tsx`, `shared/components/Notification/NotificationPanel.tsx` |
 | "모두 읽음" 을 누를 때 | `PATCH /notifications/read-all` | `shared/layouts/Header.tsx` |
-| 프로필 메뉴 "로그아웃" | `POST /auth/logout` 후 `/login` | `shared/layouts/ProfileMenu.tsx` |
+| 프로필 메뉴 "로그아웃" | `POST /auth/logout` 후 `/login` | 연결 완료(`shared/hooks/useLogout.ts`) |
 | 앱을 열었는데 localStorage 에 토큰이 없을 때 | `POST /auth/refresh` → 받은 `accessToken` 저장 | axios 인스턴스(아직 없음. `shared/lib` 에 만든다) |
 | 아무 요청이 401일 때 | `POST /auth/refresh` 후 다시 요청 | axios 인스턴스 |
 
@@ -165,10 +165,10 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 
 | 언제 | API | 웹 파일 |
 |---|---|---|
-| 화면을 열 때 | `GET /me` → 계정 카드 | `features/mypage/mocks/mockProfile.ts` |
+| 화면을 열 때 | `GET /me` → 계정 카드 | 연결 완료(`shared/hooks/useMyProfile.ts`) |
 | 화면을 열 때 | `GET /me/notification-settings` | `components/NotificationSettings.tsx` |
 | 알림 스위치를 바꿀 때 | `PATCH /me/notification-settings` | `components/NotificationSettings.tsx` |
-| "로그아웃" | `POST /auth/logout` 후 `/login` | `components/MypageContainer.tsx` |
+| "로그아웃" | `POST /auth/logout` 후 `/login` | 연결 완료(`shared/hooks/useLogout.ts`) |
 | "회원 탈퇴" 확인 | `DELETE /me` 후 `/login` | `components/MypageContainer.tsx`, `WithdrawModal.tsx` |
 | 약관·개인정보 처리방침 | 없음. 웹의 상수(`constants/policies.ts`) | |
 
@@ -186,7 +186,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | 공고 면접 질문 | `JobQuestion` (`shared/types/question.ts`) |
 | 질문 은행 | `BankCategory`, `BankQuestion` (`shared/types/questionBank.ts`) |
 | 공고별 질문 묶음 | `Posting` (`features/questions/types/questions.ts`) |
-| 내 정보 | `MyProfile` (`features/mypage/types/mypage.ts`) |
+| 내 정보 | `MyProfile` (`shared/types/myProfile.ts`) |
 | 알림 | `Notification` (`shared/types/notification.ts`), 단 `time` 대신 `createdAt`, `jobId` 추가 |
 
 웹 타입과 다른 곳:

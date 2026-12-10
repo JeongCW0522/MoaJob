@@ -7,8 +7,8 @@ import { LogoFullIcon } from '@/assets';
 import { NotificationPanel } from '@/shared/components/Notification/NotificationPanel';
 import { NotificationBell } from '@/shared/components/NotificationBell/NotificationBell';
 import { MOCK_NOTIFICATIONS } from '@/shared/constants/mockNotifications';
-import { MOCK_USER } from '@/shared/constants/mockUser';
 import { NAVIGATION, getIsActivePath } from '@/shared/constants/navigation';
+import { useMyProfile } from '@/shared/hooks/useMyProfile';
 import { ProfileButton } from '@/shared/layouts/ProfileButton';
 import { cn } from '@/shared/lib';
 
@@ -16,6 +16,7 @@ import { cn } from '@/shared/lib';
 const Header = () => {
   const pathname = usePathname();
   const notificationPanelId = useId();
+  const { data: profile } = useMyProfile();
   // TODO(mock): 알림 API가 생기면 React Query 로 받아 읽음 처리를 useMutation 으로 바꾼다.
   const [notifications, setNotifications] = useState(MOCK_NOTIFICATIONS);
   const unreadCount = notifications.filter((notification) => !notification.read).length;
@@ -76,7 +77,7 @@ const Header = () => {
           onReadAll={handleReadAll}
         />
         <div className='h-5 border-l border-default' />
-        <ProfileButton name={MOCK_USER.name} email={MOCK_USER.email} />
+        <ProfileButton name={profile?.name} email={profile?.email} />
       </div>
     </header>
   );

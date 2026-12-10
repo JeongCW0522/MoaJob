@@ -8,3 +8,7 @@ export type MyProfile = {
   jobCount: number;
   questionCount: number;
 };
+
+export type ResponseMyProfile = {
+  data: MyProfile;
+};

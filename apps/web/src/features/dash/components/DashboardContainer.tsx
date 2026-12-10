@@ -19,7 +19,7 @@ import { Input } from '@/shared/components/Input/Input';
 import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { SortToggle } from '@/shared/components/Toggle/SortToggle';
-import { MOCK_USER } from '@/shared/constants/mockUser';
+import { useMyProfile } from '@/shared/hooks/useMyProfile';
 import type { SortOrder } from '@/shared/types/sortOrder';
 
 const FILTERS: { label: string; value: JobFilter; status?: JobStatus }[] = [
@@ -33,6 +33,7 @@ const FILTERS: { label: string; value: JobFilter; status?: JobStatus }[] = [
 const getDeadlineRank = (dday: Job['dday']) => (dday === null || dday < 0 ? Infinity : dday);
 
 export const DashboardContainer = () => {
+  const { data: profile, isPending: isProfilePending } = useMyProfile();
   const [filter, setFilter] = useState<JobFilter>('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('latest');
   const [query, setQuery] = useState('');
@@ -83,8 +84,11 @@ export const DashboardContainer = () => {
   const dueThisWeek = jobs.filter((job) => job.dday !== null && job.dday >= 0 && job.dday <= 7);
   const isEmpty = jobs.length === 0;
 
+  // 이름을 못 받아도 공고는 볼 수 있으니 호칭만 뺀다.
+  const greeting = profile ? `${profile.name}님, ` : '';
+
   const getHero = () => {
-    if (isLoading) {
+    if (isLoading || isProfilePending) {
       return {
         title: '공고를 불러오는 중이에요',
         description: '잠시만 기다려주세요. 마감일과 진행 상태를 정리하고 있어요.',
@@ -93,13 +97,13 @@ export const DashboardContainer = () => {
     if (isEmpty) {
       return {
         chip: '시작하기',
-        title: `${MOCK_USER.name}님, 첫 공고를 추가해보세요`,
+        title: `${greeting}첫 공고를 추가해보세요`,
         description: '채용 공고 링크만 붙여넣으면 출처와 마감일을 자동으로 채워드려요.',
       };
     }
     return {
       chip: `이번 주 마감 ${dueThisWeek.length}건`,
-      title: `${MOCK_USER.name}님, 마감이 다가오는 공고가 있어요`,
+      title: `${greeting}마감이 다가오는 공고가 있어요`,
       // 시안처럼 한 줄에 들어가게 포지션 끝의 괄호 설명은 뺀다.
       description: dueThisWeek
         .map((job) => `${job.company} ${job.position.replace(/\s*\(.*\)$/, '')} D-${job.dday}`)

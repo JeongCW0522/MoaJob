@@ -37,7 +37,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - `components/`: 컴포넌트마다 `Button/`, `Modal/`, `Input/` 처럼 폴더를 만든다.
 - `layouts/`: Sidebar, AppHeader 같은 화면 틀
-- `hooks/`, `utils/`, `constants/`: 이름 그대로 쓴다.
+- `api/`, `hooks/`, `utils/`, `constants/`: 이름 그대로 쓴다. 여러 기능이 쓰는 조회(`getMyProfile`, `useMyProfile`)도 여기에 둔다.
 - `lib/`: axios 인스턴스와 `cn` 같은 라이브러리 설정
 - `types/`: 공통 응답 형식처럼 여러 기능이 쓰는 타입
 

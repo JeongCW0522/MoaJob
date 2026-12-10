@@ -1,6 +1,6 @@
 import { User } from 'lucide-react';
 import { MypageAccountDeco } from '@/assets';
-import type { MyProfile } from '@/features/mypage/types/mypage';
+import type { MyProfile } from '@/shared/types/myProfile';
 
 interface AccountCardProps {
   profile: MyProfile;

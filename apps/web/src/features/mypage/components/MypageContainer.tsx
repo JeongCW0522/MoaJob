@@ -4,13 +4,15 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CircleX, FileCheck, FileText, Info, LogOut } from 'lucide-react';
 import { AccountCard } from '@/features/mypage/components/AccountCard';
+import { AccountCardSkeleton } from '@/features/mypage/components/AccountCardSkeleton';
 import { MenuCard } from '@/features/mypage/components/MenuCard';
 import { MenuRow } from '@/features/mypage/components/MenuRow';
 import { NotificationSettings } from '@/features/mypage/components/NotificationSettings';
 import { PolicyModal } from '@/features/mypage/components/PolicyModal';
 import { WithdrawModal } from '@/features/mypage/components/WithdrawModal';
-import { MOCK_PROFILE } from '@/features/mypage/mocks/mockProfile';
 import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
+import { useLogout } from '@/shared/hooks/useLogout';
+import { useMyProfile } from '@/shared/hooks/useMyProfile';
 import { PRIVACY_POLICY, SERVICE_TERMS } from '@/features/mypage/constants/policies';
 import type { Policy } from '@/features/mypage/types/policy';
 
@@ -22,15 +24,19 @@ export const MypageContainer = () => {
   const [policy, setPolicy] = useState<Policy>();
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
-  const profile = MOCK_PROFILE;
+  const { data: profile, isError, error } = useMyProfile();
+  const { mutate: logout, isPending: isLogoutPending } = useLogout();
 
-  // TODO(mock): 로그아웃·탈퇴 API가 생기면 요청이 성공한 뒤 이동한다.
-  const handleLeave = () => router.replace('/login');
+  // 실패하면 app/error.tsx 의 500 화면을 보여 준다. 보던 정보가 있으면 그대로 둔다.
+  if (isError && !profile) throw error;
+
+  // TODO(mock): 탈퇴 API가 생기면 요청이 성공한 뒤 이동한다.
+  const handleWithdraw = () => router.replace('/login');
 
   return (
     <div className='flex items-start gap-6 pb-6'>
       <div className='flex min-w-0 flex-1 flex-col gap-5'>
-        <AccountCard profile={profile} />
+        {profile ? <AccountCard profile={profile} /> : <AccountCardSkeleton />}
         <MenuCard title='서비스'>
           <MenuRow
             icon={<FileText aria-hidden='true' />}
@@ -72,14 +78,17 @@ export const MypageContainer = () => {
         title='로그아웃할까요?'
         description='다시 로그인하면 저장된 공고와 질문을 그대로 볼 수 있어요.'
         confirmLabel='로그아웃'
-        onConfirm={handleLeave}
+        isPending={isLogoutPending}
+        onConfirm={() => logout()}
       />
-      <WithdrawModal
-        open={isWithdrawOpen}
-        onOpenChange={setIsWithdrawOpen}
-        profile={profile}
-        onConfirm={handleLeave}
-      />
+      {profile && (
+        <WithdrawModal
+          open={isWithdrawOpen}
+          onOpenChange={setIsWithdrawOpen}
+          profile={profile}
+          onConfirm={handleWithdraw}
+        />
+      )}
     </div>
   );
 };
