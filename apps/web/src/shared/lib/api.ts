@@ -1,4 +1,5 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
+import { useSessionExpiredStore } from '@/shared/components/Modal/sessionExpiredStore';
 import { useLocalStorage } from '@/shared/hooks/useLocalStorage';
 import type { ResponseAccessToken } from '@/shared/types/auth';
 
@@ -39,7 +40,7 @@ axiosInstance.interceptors.request.use((config) => {
   return config;
 });
 
-// 401 이면 액세스 토큰을 한 번 재발급하고 원래 요청을 다시 보낸다. 재발급도 실패하면 로그인 화면으로 보낸다.
+// 401 이면 액세스 토큰을 한 번 재발급하고 원래 요청을 다시 보낸다. 재발급도 401 이면 세션 만료 모달을 띄운다.
 axiosInstance.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -57,9 +58,13 @@ axiosInstance.interceptors.response.use(
       request.headers.Authorization = `Bearer ${accessToken}`;
       return axiosInstance(request);
     } catch (refreshError) {
-      useLocalStorage().deleteAccessToken();
-      // 인터셉터는 React 밖이라 router 를 못 쓴다. 쿼리 캐시까지 비우도록 새로 불러온다.
-      window.location.replace('/login');
+      if (!useLocalStorage().getAccessToken()) {
+        // 로그인한 적이 없으면 만료 안내 없이 보낸다. 인터셉터는 React 밖이라 router 를 못 쓴다.
+        window.location.replace('/login');
+      } else if (axios.isAxiosError(refreshError) && refreshError.response?.status === 401) {
+        // 토큰은 모달에서 지운다. 여기서 지우면 뒤따라 실패한 요청이 모달을 건너뛰고 로그인 화면으로 보낸다.
+        useSessionExpiredStore.setState({ isExpired: true });
+      }
       throw refreshError;
     }
   },
