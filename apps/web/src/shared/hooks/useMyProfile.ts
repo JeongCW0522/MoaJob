@@ -9,6 +9,8 @@ export const useMyProfile = () => {
     queryKey: ['me'],
     queryFn: getMyProfile,
     select: (response) => response.data,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
   });
 
   // 헤더가 먼저 hydration 되어 받은 정보를 아직 hydration 중인 페이지가 쓰면 서버 HTML(로딩)과 달라진다.
