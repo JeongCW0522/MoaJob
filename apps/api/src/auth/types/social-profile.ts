@@ -1,4 +1,4 @@
-import type { Provider } from '../../generated/prisma/enums.js';
+import type { Provider } from '@/generated/prisma/enums.js';
 
 export type SocialProfile = {
   provider: Provider;

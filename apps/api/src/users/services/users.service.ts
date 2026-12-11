@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { unauthorized } from '../../auth/utils/unauthorized.js';
-import { PrismaService } from '../../prisma/prisma.service.js';
+import { unauthorized } from '@/auth/utils/unauthorized.js';
+import { PrismaService } from '@/prisma/prisma.service.js';
 
 // sv-SE 는 날짜를 YYYY-MM-DD 로 쓴다. 서버 시간대와 상관없이 한국 날짜로 준다.
 const koreanDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });

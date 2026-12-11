@@ -4,12 +4,12 @@ import { JwtModule, JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { AppController } from '../../app.controller.js';
-import { AppService } from '../../app.service.js';
-import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard.js';
-import { PrismaService } from '../../prisma/prisma.service.js';
-import { UsersController } from '../controllers/users.controller.js';
-import { UsersService } from '../services/users.service.js';
+import { AppController } from '@/app.controller.js';
+import { AppService } from '@/app.service.js';
+import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard.js';
+import { PrismaService } from '@/prisma/prisma.service.js';
+import { UsersController } from '@/users/controllers/users.controller.js';
+import { UsersService } from '@/users/services/users.service.js';
 
 describe('/me 와 JwtAuthGuard', () => {
   let app: INestApplication<App>;

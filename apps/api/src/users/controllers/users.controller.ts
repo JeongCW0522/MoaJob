@@ -1,8 +1,8 @@
 import { BadRequestException, Body, Controller, Delete, Get, Patch, Res } from '@nestjs/common';
 import type { Response } from 'express';
-import { UserId } from '../../auth/decorators/auth.decorators.js';
-import { REFRESH_COOKIE, refreshCookieOptions } from '../../auth/utils/refresh-cookie.js';
-import { UsersService } from '../services/users.service.js';
+import { UserId } from '@/auth/decorators/auth.decorators.js';
+import { REFRESH_COOKIE, refreshCookieOptions } from '@/auth/utils/refresh-cookie.js';
+import { UsersService } from '@/users/services/users.service.js';
 
 const isOptionalBoolean = (value: unknown): value is boolean | undefined =>
   value === undefined || typeof value === 'boolean';

@@ -2,11 +2,11 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
-import { AuthController } from '../controllers/auth.controller.js';
-import { AuthService } from '../services/auth.service.js';
-import { GoogleService } from '../services/google.service.js';
-import { JwtAuthGuard } from '../guards/jwt-auth.guard.js';
-import { KakaoService } from '../services/kakao.service.js';
+import { AuthController } from '@/auth/controllers/auth.controller.js';
+import { AuthService } from '@/auth/services/auth.service.js';
+import { GoogleService } from '@/auth/services/google.service.js';
+import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard.js';
+import { KakaoService } from '@/auth/services/kakao.service.js';
 
 @Module({
   imports: [

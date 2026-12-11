@@ -1,5 +1,5 @@
 import { createParamDecorator, type ExecutionContext, SetMetadata } from '@nestjs/common';
-import type { AuthenticatedRequest } from '../guards/jwt-auth.guard.js';
+import type { AuthenticatedRequest } from '@/auth/guards/jwt-auth.guard.js';
 
 export const IS_PUBLIC_KEY = 'isPublic';
 

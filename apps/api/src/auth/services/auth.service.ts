@@ -1,9 +1,9 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { PrismaService } from '../../prisma/prisma.service.js';
-import type { SocialProfile } from '../types/social-profile.js';
-import { unauthorized } from '../utils/unauthorized.js';
+import { PrismaService } from '@/prisma/prisma.service.js';
+import type { SocialProfile } from '@/auth/types/social-profile.js';
+import { unauthorized } from '@/auth/utils/unauthorized.js';
 
 export const REFRESH_TOKEN_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 

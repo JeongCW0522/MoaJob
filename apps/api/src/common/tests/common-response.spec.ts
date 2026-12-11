@@ -4,8 +4,8 @@ import { Test } from '@nestjs/testing';
 import type { Response } from 'express';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { CommonExceptionFilter } from '../filters/common-exception.filter.js';
-import { CommonResponseInterceptor } from '../interceptors/common-response.interceptor.js';
+import { CommonExceptionFilter } from '@/common/filters/common-exception.filter.js';
+import { CommonResponseInterceptor } from '@/common/interceptors/common-response.interceptor.js';
 
 @Controller()
 class SampleController {

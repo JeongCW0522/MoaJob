@@ -2,8 +2,8 @@ import { type CanActivate, type ExecutionContext, Injectable } from '@nestjs/com
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
-import { IS_PUBLIC_KEY } from '../decorators/auth.decorators.js';
-import { unauthorized } from '../utils/unauthorized.js';
+import { IS_PUBLIC_KEY } from '@/auth/decorators/auth.decorators.js';
+import { unauthorized } from '@/auth/utils/unauthorized.js';
 
 export type AuthenticatedRequest = Request & { userId: number };
 

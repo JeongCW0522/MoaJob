@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import { UnauthorizedException } from '@nestjs/common';
 import type { JwtService } from '@nestjs/jwt';
-import type { PrismaService } from '../../prisma/prisma.service.js';
-import { AuthService } from '../services/auth.service.js';
+import type { PrismaService } from '@/prisma/prisma.service.js';
+import { AuthService } from '@/auth/services/auth.service.js';
 
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
 

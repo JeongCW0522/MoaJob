@@ -13,11 +13,11 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { CookieOptions, Request, Response } from 'express';
-import { Public } from '../decorators/auth.decorators.js';
-import { AuthService, REFRESH_TOKEN_TTL_MS } from '../services/auth.service.js';
-import { GoogleService } from '../services/google.service.js';
-import { KakaoService } from '../services/kakao.service.js';
-import { REFRESH_COOKIE, refreshCookieOptions } from '../utils/refresh-cookie.js';
+import { Public } from '@/auth/decorators/auth.decorators.js';
+import { AuthService, REFRESH_TOKEN_TTL_MS } from '@/auth/services/auth.service.js';
+import { GoogleService } from '@/auth/services/google.service.js';
+import { KakaoService } from '@/auth/services/kakao.service.js';
+import { REFRESH_COOKIE, refreshCookieOptions } from '@/auth/utils/refresh-cookie.js';
 
 const STATE_COOKIE = 'oauth_state';
 

@@ -36,6 +36,10 @@ When a task says how to test, follow it. When it says nothing, cover the behavio
 
 `types/` 폴더 안의 타입은 웹과 같이 `interface` 가 아니라 `type` 으로 선언한다. 한 파일에서만 쓰는 타입은 그 파일에 `interface` 로 두어도 된다.
 
+## import 경로
+
+`src` 아래 파일은 `@/` 경로로 import 하고 끝에 `.js` 를 붙인다(`@/prisma/prisma.service.js`). 같은 폴더 안의 파일만 `./` 를 쓴다. 별칭은 `tsconfig.json` 의 `paths` 에 있고, `nest build` 가 상대 경로로 바꿔 준다.
+
 ## 기능 명세
 
 - 만들 API, 모듈 구성, 데이터 모델, `status`·`dday`·할 일 계산 규칙은 저장소 맨 위의 `docs/api-spec.md` 를 따른다. 새 기능을 만들기 전에 해당 절을 먼저 읽는다.
