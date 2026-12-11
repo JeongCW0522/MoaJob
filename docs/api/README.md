@@ -58,8 +58,8 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | auth | POST | `/auth/refresh` | 토큰 재발급 | 완료 |
 | auth | POST | `/auth/logout` | 로그아웃 | 완료 |
 | auth | GET | `/me` | 내 정보 | 완료 |
-| auth | GET | `/me/notification-settings` | 알림 설정 조회 | 미구현 |
-| auth | PATCH | `/me/notification-settings` | 알림 설정 변경 | 미구현 |
+| auth | GET | `/me/notification-settings` | 알림 설정 조회 | 완료 |
+| auth | PATCH | `/me/notification-settings` | 알림 설정 변경 | 완료 |
 | auth | DELETE | `/me` | 회원 탈퇴 | 완료 |
 | jobs | POST | `/jobs/preview` | 링크로 공고 미리보기 | 미구현 |
 | jobs | POST | `/jobs` | 공고 추가 | 미구현 |
@@ -166,8 +166,8 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | 언제 | API | 웹 파일 |
 |---|---|---|
 | 화면을 열 때 | `GET /me` → 계정 카드 | 연결 완료(`shared/hooks/useMyProfile.ts`) |
-| 화면을 열 때 | `GET /me/notification-settings` | `components/notification/NotificationSettings.tsx` |
-| 알림 스위치를 바꿀 때 | `PATCH /me/notification-settings` | `components/notification/NotificationSettings.tsx` |
+| 화면을 열 때 | `GET /me/notification-settings` | 연결 완료(`hooks/useNotificationSettings.ts`) |
+| 알림 스위치를 바꿀 때 | `PATCH /me/notification-settings` | 연결 완료(`hooks/useUpdateNotificationSettings.ts`) |
 | "로그아웃" | `POST /auth/logout` 후 `/login` | 연결 완료(`shared/hooks/useLogout.ts`) |
 | "회원 탈퇴" 확인 | `DELETE /me` 후 `/login` | 연결 완료(`hooks/useDeleteAccount.ts`) |
 | 약관·개인정보 처리방침 | 없음. 웹의 상수(`shared/constants/policies.ts`) | |
@@ -187,6 +187,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | 질문 은행 | `BankCategory`, `BankQuestion` (`shared/types/questionBank.ts`) |
 | 공고별 질문 묶음 | `Posting` (`features/questions/types/questions.ts`) |
 | 내 정보 | `MyProfile` (`shared/types/myProfile.ts`) |
+| 알림 설정 | `NotificationSettings` (`features/mypage/types/notificationSettings.ts`) |
 | 알림 | `Notification` (`shared/types/notification.ts`), 단 `time` 대신 `createdAt`, `jobId` 추가 |
 
 웹 타입과 다른 곳:

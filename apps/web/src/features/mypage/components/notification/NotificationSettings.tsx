@@ -1,17 +1,26 @@
 'use client';
 
-import { useState } from 'react';
 import { Bell, Calendar, Clock, Info } from 'lucide-react';
 import { SettingRow } from '@/features/mypage/components/notification/SettingRow';
+import { useNotificationSettings } from '@/features/mypage/hooks/useNotificationSettings';
+import { useUpdateNotificationSettings } from '@/features/mypage/hooks/useUpdateNotificationSettings';
 
 // Figma Components > NotificationSettings (마이페이지 알림 설정 카드)
 export const NotificationSettings = () => {
-  // TODO(mock): 알림 설정 API가 생기면 서버 값과 useMutation 으로 바꾼다.
-  const [dayBefore, setDayBefore] = useState(true);
-  const [closed, setClosed] = useState(true);
+  const { data, isError, error } = useNotificationSettings();
+  const { mutate, isPending, variables } = useUpdateNotificationSettings();
+
+  // 내 정보와 같이 실패하면 app/error.tsx 의 500 화면을 보여 준다.
+  if (isError && !data) throw error;
+
+  // 저장하는 동안에는 방금 누른 값을 먼저 보여 준다. 실패하면 서버 값으로 돌아간다.
+  const settings = data && { ...data, ...(isPending && variables) };
 
   return (
-    <section className='flex w-90 flex-col gap-5 rounded-[16px] bg-surface-card px-6 py-7 shadow-sm'>
+    <section
+      aria-busy={!settings}
+      className='flex w-90 flex-col gap-5 rounded-[16px] bg-surface-card px-6 py-7 shadow-sm'
+    >
       <div className='flex flex-col gap-2'>
         <h2 className='flex items-center gap-2 text-subtitle leading-[1.4] font-bold text-neutral-default'>
           <Bell aria-hidden='true' className='size-5' />
@@ -27,15 +36,17 @@ export const NotificationSettings = () => {
           icon={<Calendar aria-hidden='true' />}
           title='마감 하루 전 알림'
           description='마감일 하루 전에 알림을 받아요.'
-          checked={dayBefore}
-          onCheckedChange={setDayBefore}
+          checked={settings?.notifyDeadline}
+          disabled={isPending}
+          onCheckedChange={(notifyDeadline) => mutate({ notifyDeadline })}
         />
         <SettingRow
           icon={<Clock aria-hidden='true' />}
           title='마감 처리 알림'
           description='마감일이 지나 공고가 자동으로 마감되면 알려드려요.'
-          checked={closed}
-          onCheckedChange={setClosed}
+          checked={settings?.notifyClosed}
+          disabled={isPending}
+          onCheckedChange={(notifyClosed) => mutate({ notifyClosed })}
         />
       </div>
       <div className='flex gap-2.5 rounded-xl bg-status-info-bg p-4'>

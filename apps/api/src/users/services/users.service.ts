@@ -25,6 +25,24 @@ export class UsersService {
     };
   }
 
+  async getNotificationSettings(userId: number) {
+    const settings = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { notifyDeadline: true, notifyClosed: true },
+    });
+    if (!settings) throw unauthorized();
+    return settings;
+  }
+
+  // update 는 탈퇴한 회원이면 500 이 되므로 updateMany 를 쓰고, 이어지는 조회에서 401 을 준다.
+  async updateNotificationSettings(
+    userId: number,
+    data: { notifyDeadline?: boolean; notifyClosed?: boolean },
+  ) {
+    await this.prisma.user.updateMany({ where: { id: userId }, data });
+    return this.getNotificationSettings(userId);
+  }
+
   // 회원에 딸린 데이터는 DB 의 onDelete: Cascade 로 함께 지운다. 새 모델도 User 관계에 Cascade 를 건다.
   // delete 는 없는 회원이면 에러라, 다시 눌러도 성공하도록 deleteMany 를 쓴다.
   async deleteAccount(userId: number) {

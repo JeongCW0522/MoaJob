@@ -5,7 +5,9 @@ interface SettingRowProps {
   icon: ReactNode;
   title: string;
   description: string;
-  checked: boolean;
+  /** 아직 불러오지 못했으면 undefined */
+  checked: boolean | undefined;
+  disabled: boolean;
   onCheckedChange: (checked: boolean) => void;
 }
 
@@ -15,6 +17,7 @@ export const SettingRow = ({
   title,
   description,
   checked,
+  disabled,
   onCheckedChange,
 }: SettingRowProps) => {
   return (
@@ -26,7 +29,17 @@ export const SettingRow = ({
         <span className='text-caption leading-normal font-bold text-neutral-default'>{title}</span>
         <span className='typo-small-regular text-neutral-subtle'>{description}</span>
       </span>
-      <Switch aria-label={title} checked={checked} onCheckedChange={onCheckedChange} />
+      {checked === undefined ? (
+        // 시안에 로딩 화면이 없어 계정 카드 스켈레톤과 같은 회색으로 자리를 채운다.
+        <span className='h-6 w-11 shrink-0 rounded-full bg-neutral-200' />
+      ) : (
+        <Switch
+          aria-label={title}
+          checked={checked}
+          disabled={disabled}
+          onCheckedChange={onCheckedChange}
+        />
+      )}
     </div>
   );
 };

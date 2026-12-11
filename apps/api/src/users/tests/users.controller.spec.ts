@@ -16,6 +16,7 @@ describe('/me 와 JwtAuthGuard', () => {
   let jwt: JwtService;
   const findUnique = vi.fn();
   const deleteMany = vi.fn();
+  const updateMany = vi.fn();
 
   const getMe = (authorization?: string) => {
     const req = request(app.getHttpServer()).get('/me');
@@ -29,7 +30,7 @@ describe('/me 와 JwtAuthGuard', () => {
       providers: [
         AppService,
         UsersService,
-        { provide: PrismaService, useValue: { user: { findUnique, deleteMany } } },
+        { provide: PrismaService, useValue: { user: { findUnique, deleteMany, updateMany } } },
         { provide: APP_GUARD, useClass: JwtAuthGuard },
       ],
     }).compile();
@@ -42,6 +43,7 @@ describe('/me 와 JwtAuthGuard', () => {
   beforeEach(() => {
     findUnique.mockReset();
     deleteMany.mockReset();
+    updateMany.mockReset();
   });
   afterAll(() => app.close());
 
@@ -82,6 +84,65 @@ describe('/me 와 JwtAuthGuard', () => {
   it('탈퇴해서 없는 회원이면 401', async () => {
     findUnique.mockResolvedValue(null);
     await getMe(`Bearer ${jwt.sign({ sub: 7 })}`).expect(401);
+  });
+
+  describe('/me/notification-settings', () => {
+    const url = '/me/notification-settings';
+    const patchSettings = (body?: object) =>
+      request(app.getHttpServer())
+        .patch(url)
+        .set('Authorization', `Bearer ${jwt.sign({ sub: 7 })}`)
+        .send(body);
+
+    it('GET 은 토큰의 회원 설정을 준다', async () => {
+      const settings = { notifyDeadline: true, notifyClosed: false };
+      findUnique.mockResolvedValue(settings);
+
+      const res = await request(app.getHttpServer())
+        .get(url)
+        .set('Authorization', `Bearer ${jwt.sign({ sub: 7 })}`)
+        .expect(200);
+
+      expect(res.body).toEqual(settings);
+      expect(findUnique).toHaveBeenCalledWith({
+        where: { id: 7 },
+        select: { notifyDeadline: true, notifyClosed: true },
+      });
+    });
+
+    it('PATCH 는 보낸 설정만 바꾸고 바뀐 뒤의 전체 설정을 준다', async () => {
+      const settings = { notifyDeadline: false, notifyClosed: true };
+      findUnique.mockResolvedValue(settings);
+
+      // 설정이 아닌 필드는 DB 로 넘기지 않는다.
+      const res = await patchSettings({ notifyDeadline: false, email: 'x@x.com' }).expect(200);
+
+      expect(res.body).toEqual(settings);
+      expect(updateMany).toHaveBeenCalledExactlyOnceWith({
+        where: { id: 7 },
+        data: { notifyDeadline: false },
+      });
+    });
+
+    it('PATCH 는 값이 boolean 이 아니면 400 이고 아무것도 바꾸지 않는다', async () => {
+      for (const body of [{ notifyDeadline: 'false' }, { notifyClosed: null }]) {
+        const res = await patchSettings(body).expect(400);
+        expect(res.body).toMatchObject({ code: 'VALIDATION_ERROR' });
+      }
+      expect(updateMany).not.toHaveBeenCalled();
+    });
+
+    it('PATCH 는 본문이 없으면 지금 설정을 그대로 준다', async () => {
+      const settings = { notifyDeadline: true, notifyClosed: true };
+      findUnique.mockResolvedValue(settings);
+      const res = await patchSettings().expect(200);
+      expect(res.body).toEqual(settings);
+    });
+
+    it('탈퇴해서 없는 회원이면 401', async () => {
+      findUnique.mockResolvedValue(null);
+      await patchSettings({ notifyClosed: false }).expect(401);
+    });
   });
 
   it('DELETE /me 는 토큰의 회원만 지우고 리프레시 토큰 쿠키를 비운다', async () => {
