@@ -6,11 +6,12 @@ import { AppService } from './app.service.js';
 import { AuthModule } from '@/auth/modules/auth.module.js';
 import { CommonExceptionFilter } from '@/common/filters/common-exception.filter.js';
 import { CommonResponseInterceptor } from '@/common/interceptors/common-response.interceptor.js';
+import { JobsModule } from '@/jobs/modules/jobs.module.js';
 import { PrismaModule } from '@/prisma/prisma.module.js';
 import { UsersModule } from '@/users/modules/users.module.js';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, AuthModule, UsersModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, AuthModule, UsersModule, JobsModule],
   controllers: [AppController],
   providers: [
     AppService,

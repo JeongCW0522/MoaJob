@@ -28,6 +28,7 @@ model User {
   notifyDeadline Boolean        @default(true)
   notifyClosed   Boolean        @default(true)
   refreshTokens  RefreshToken[]
+  jobs           Job[]
 
   @@unique([provider, providerId])
 }
@@ -41,4 +42,50 @@ model RefreshToken {
   usedAt    DateTime? // 값이 있는데 다시 오면 재사용(탈취)으로 본다.
 
   @@index([userId])
+}
+
+
+model Job {
+  id             Int        @id @default(autoincrement())
+  userId         Int
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  url            String
+  company        String
+  position       String
+  source         String
+  employmentType String
+  dueDate        DateTime?  @db.Date // null 은 상시 채용이다.
+  appliedDate    DateTime?  @db.Date
+  isClosed       Boolean    @default(false)
+  retrospect     String     @default("")
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  stages         JobStage[]
+
+  @@unique([userId, url])
+}
+
+enum SelectionStage {
+  document
+  assignment
+  first
+  second
+  final
+}
+
+enum StageResult {
+  Pending
+  Pass
+  Fail
+  None
+}
+
+// 공고마다 5행. 공고를 만들 때 같이 만든다.
+model JobStage {
+  jobId  Int
+  job    Job            @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  stage  SelectionStage
+  result StageResult
+
+  @@id([jobId, stage])
 }

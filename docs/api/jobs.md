@@ -103,11 +103,11 @@
 { "data": { "id": 11 } }
 ```
 
-등록일(`createdAt`)은 서버가 오늘 날짜로 넣는다.
+등록일(`createdAt`)은 서버가 오늘 날짜로 넣는다. 전형 단계는 서류 `Pending`, 나머지 `None` 으로 만든다.
 
 | HTTP | code | 언제 |
 |---|---|---|
-| 400 | `VALIDATION_ERROR` | 필수 값이 비었다. |
+| 400 | `VALIDATION_ERROR` | 필수 값이 비었거나, URL·날짜 형식이 틀렸다. |
 | 409 | `DUPLICATE_JOB` | 같은 URL을 이미 등록했다. |
 
 ## 공고 목록

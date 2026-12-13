@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createMockJob } from '@/features/job-create/mocks/mockJobCreate';
+import { createJob } from '@/features/job-create/api/createJob';
 
 export const useCreateJob = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: createMockJob,
+    mutationFn: createJob,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['jobs'] }),
   });
 };

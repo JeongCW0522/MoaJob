@@ -62,7 +62,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | auth | PATCH | `/me/notification-settings` | 알림 설정 변경 | 완료 |
 | auth | DELETE | `/me` | 회원 탈퇴 | 완료 |
 | jobs | POST | `/jobs/preview` | 링크로 공고 미리보기 | 미구현 |
-| jobs | POST | `/jobs` | 공고 추가 | 미구현 |
+| jobs | POST | `/jobs` | 공고 추가 | 완료 |
 | jobs | GET | `/jobs` | 공고 목록 | 미구현 |
 | jobs | GET | `/todos` | 이번 주 할 일 | 미구현 |
 | jobs | GET | `/jobs/{jobId}` | 공고 상세 | 미구현 |

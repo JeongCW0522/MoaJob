@@ -1,0 +1,127 @@
+import type { INestApplication } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtModule, JwtService } from '@nestjs/jwt';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard.js';
+import { Prisma } from '@/generated/prisma/client.js';
+import { JobsController } from '@/jobs/controllers/jobs.controller.js';
+import { JobsService } from '@/jobs/services/jobs.service.js';
+import { PrismaService } from '@/prisma/prisma.service.js';
+
+describe('POST /jobs', () => {
+  let app: INestApplication<App>;
+  let jwt: JwtService;
+  const create = vi.fn();
+
+  const body = {
+    url: 'https://www.wanted.co.kr/wd/231544',
+    company: '토스',
+    position: 'Frontend Developer',
+    source: '원티드',
+    employmentType: '정규직',
+    dueDate: '2026-12-10',
+  };
+  const postJob = (send: object) =>
+    request(app.getHttpServer())
+      .post('/jobs')
+      .set('Authorization', `Bearer ${jwt.sign({ sub: 7 })}`)
+      .send(send);
+
+  beforeAll(async () => {
+    const module = await Test.createTestingModule({
+      imports: [JwtModule.register({ secret: 'test-secret' })],
+      controllers: [JobsController],
+      providers: [
+        JobsService,
+        {
+          provide: PrismaService,
+          // vi.fn 이 reject 하면 Vitest 가 잡아도 테스트를 실패로 보므로, Error 를 돌려받으면 여기서 던진다.
+          useValue: {
+            job: {
+              create: async (args: unknown) => {
+                const result: unknown = create(args);
+                if (result instanceof Error) throw result;
+                return result;
+              },
+            },
+          },
+        },
+        { provide: APP_GUARD, useClass: JwtAuthGuard },
+      ],
+    }).compile();
+
+    app = module.createNestApplication();
+    jwt = module.get(JwtService);
+    await app.init();
+  });
+
+  beforeEach(() => create.mockReset());
+  afterAll(() => app.close());
+
+  it('토큰의 회원으로 공고와 5단계 전형을 만들고 id 를 준다', async () => {
+    create.mockReturnValue({ id: 11 });
+
+    const res = await postJob({ ...body, company: '  토스 ', isClosed: true }).expect(201);
+
+    expect(res.body).toEqual({ id: 11 });
+    expect(create).toHaveBeenCalledExactlyOnceWith({
+      data: {
+        ...body,
+        userId: 7,
+        dueDate: new Date('2026-12-10'),
+        stages: {
+          create: [
+            { stage: 'document', result: 'Pending' },
+            { stage: 'assignment', result: 'None' },
+            { stage: 'first', result: 'None' },
+            { stage: 'second', result: 'None' },
+            { stage: 'final', result: 'None' },
+          ],
+        },
+      },
+      select: { id: true },
+    });
+  });
+
+  it('상시 채용은 마감일을 null 로 넣는다', async () => {
+    create.mockReturnValue({ id: 12 });
+    await postJob({ ...body, dueDate: null }).expect(201);
+    expect(create.mock.calls[0][0].data).toMatchObject({ dueDate: null });
+  });
+
+  it('필수 값이 없거나 형식이 틀리면 400 이고 만들지 않는다', async () => {
+    for (const wrong of [
+      { url: 'wanted' },
+      { company: ' ' },
+      { position: undefined },
+      { source: 1 },
+      { employmentType: '' },
+      { employmentType: null },
+      { employmentType: undefined },
+      { dueDate: '2026-02-30' },
+      { dueDate: '2026-13-01' },
+      { dueDate: '12.10' },
+    ]) {
+      const res = await postJob({ ...body, ...wrong }).expect(400);
+      expect(res.body).toMatchObject({ code: 'VALIDATION_ERROR' });
+    }
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('같은 URL 을 이미 등록했으면 409 DUPLICATE_JOB', async () => {
+    const duplicate = new Prisma.PrismaClientKnownRequestError('unique', {
+      code: 'P2002',
+      clientVersion: 'test',
+    });
+    create.mockReturnValue(duplicate);
+    const res = await postJob(body).expect(409);
+    expect(res.body).toEqual({ code: 'DUPLICATE_JOB', message: '이미 추가한 공고예요' });
+  });
+
+  it('토큰이 없으면 401', async () => {
+    await request(app.getHttpServer()).post('/jobs').send(body).expect(401);
+    expect(create).not.toHaveBeenCalled();
+  });
+});

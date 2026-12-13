@@ -44,6 +44,7 @@ const getFormFromPreview = (preview: JobPreview): JobForm => {
 const getFormErrors = (form: JobForm) => ({
   company: form.company.trim() ? undefined : '회사명을 입력해주세요',
   position: form.position.trim() ? undefined : '포지션을 입력해주세요',
+  employmentType: form.employmentType ? undefined : '고용 형태를 선택해주세요',
   dueDate:
     form.dueDate || form.isAlwaysOpen
       ? undefined
@@ -110,7 +111,7 @@ export const AddJobForm = ({ onClose }: AddJobFormProps) => {
         company: form.company.trim(),
         position: form.position.trim(),
         source: form.source,
-        employmentType: form.employmentType || null,
+        employmentType: form.employmentType,
         dueDate: form.isAlwaysOpen || !form.dueDate ? null : getDateString(form.dueDate),
       },
       {
@@ -211,6 +212,7 @@ export const AddJobForm = ({ onClose }: AddJobFormProps) => {
                 options={EMPLOYMENT_TYPE_OPTIONS}
                 value={form.employmentType}
                 onValueChange={(employmentType) => updateForm({ employmentType })}
+                error={errors.employmentType}
               />
             </div>
             <div className='flex flex-col items-start gap-2.5'>

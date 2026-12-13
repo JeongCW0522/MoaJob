@@ -3,6 +3,7 @@
 import { useId, type ReactNode } from 'react';
 import * as SelectPrimitive from '@radix-ui/react-select';
 import { ChevronDown } from 'lucide-react';
+import { cn } from '@/shared/lib';
 import type { Option } from '@/shared/types/option';
 import { DropdownMenu } from '@/shared/components/DropdownMenu/DropdownMenu';
 import { MenuItem } from '@/shared/components/DropdownMenu/MenuItem';
@@ -18,6 +19,7 @@ interface SelectProps<T extends string> {
   icon?: ReactNode;
   name?: string;
   disabled?: boolean;
+  error?: string;
   className?: string;
 }
 
@@ -32,9 +34,11 @@ export const Select = <T extends string>({
   icon,
   name,
   disabled,
+  error,
   className,
 }: SelectProps<T>) => {
   const triggerId = useId();
+  const errorId = `${triggerId}-error`;
 
   return (
     <div className={className}>
@@ -53,7 +57,12 @@ export const Select = <T extends string>({
           <SelectPrimitive.Trigger
             id={triggerId}
             aria-label={ariaLabel}
-            className='group flex h-11 w-full items-center gap-2 overflow-hidden rounded-lg border border-input-default bg-surface-card px-3 text-left typo-body-regular text-neutral-default outline-none focus-visible:shadow-focus-ring disabled:border-input-disabled disabled:bg-neutral-100 disabled:text-neutral-disabled data-placeholder:text-neutral-disabled data-[state=open]:border-[1.5px] data-[state=open]:border-input-focus [&_svg]:size-4.5 [&_svg]:shrink-0'
+            aria-invalid={!!error}
+            aria-describedby={error ? errorId : undefined}
+            className={cn(
+              'group flex h-11 w-full items-center gap-2 overflow-hidden rounded-lg border bg-surface-card px-3 text-left typo-body-regular text-neutral-default outline-none focus-visible:shadow-focus-ring disabled:border-input-disabled disabled:bg-neutral-100 disabled:text-neutral-disabled data-placeholder:text-neutral-disabled data-[state=open]:border-[1.5px] data-[state=open]:border-input-focus [&_svg]:size-4.5 [&_svg]:shrink-0',
+              error ? 'border-input-error' : 'border-input-default',
+            )}
           >
             {icon && <span className='flex text-neutral-subtle'>{icon}</span>}
             <span className='min-w-0 flex-1 truncate'>
@@ -64,6 +73,11 @@ export const Select = <T extends string>({
               className='text-neutral-subtle group-data-[state=open]:rotate-180'
             />
           </SelectPrimitive.Trigger>
+          {error && (
+            <p id={errorId} className='typo-small-regular text-danger-default'>
+              {error}
+            </p>
+          )}
         </div>
         <DropdownMenu>
           {options.map((option) => (

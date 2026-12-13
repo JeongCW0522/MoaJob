@@ -1,6 +1,6 @@
-import type { CreateJobRequest, JobPreview } from '@/features/job-create/types/jobCreate';
+import type { JobPreview } from '@/features/job-create/types/jobCreate';
 
-// TODO(mock): 공고 크롤링·추가 API가 생기면 features/job-create/api 에서 axios 로 부르고 이 파일을 지운다.
+// TODO(mock): 공고 크롤링 API가 생기면 features/job-create/api 에서 axios 로 부르고 이 파일을 지운다.
 const addedJobs = [
   {
     id: 1,
@@ -54,9 +54,4 @@ export const getMockJobPreview = async (url: string): Promise<JobPreview> => {
     };
   }
   return { result: 'failed', source: getSource(hostname) };
-};
-
-export const createMockJob = async (request: CreateJobRequest) => {
-  await wait(800);
-  addedJobs.push({ id: addedJobs.length + 1, ...request });
 };
