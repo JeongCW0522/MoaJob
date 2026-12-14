@@ -15,6 +15,7 @@ describe('/jobs', () => {
   let jwt: JwtService;
   const create = vi.fn();
   const findMany = vi.fn();
+  const deleteMany = vi.fn();
 
   const body = {
     url: 'https://www.wanted.co.kr/wd/231544',
@@ -42,6 +43,7 @@ describe('/jobs', () => {
           useValue: {
             job: {
               findMany: (args: unknown) => findMany(args),
+              deleteMany: (args: unknown) => deleteMany(args),
               create: async (args: unknown) => {
                 const result: unknown = create(args);
                 if (result instanceof Error) throw result;
@@ -62,6 +64,7 @@ describe('/jobs', () => {
   beforeEach(() => {
     create.mockReset();
     findMany.mockReset();
+    deleteMany.mockReset();
   });
   afterAll(() => app.close());
 
@@ -199,6 +202,28 @@ describe('/jobs', () => {
       const res = await getJobs('?filter=passing').expect(400);
       expect(res.body).toMatchObject({ code: 'VALIDATION_ERROR' });
       expect(findMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('DELETE /jobs/:jobId', () => {
+    const deleteJob = (id: string) =>
+      request(app.getHttpServer())
+        .delete(`/jobs/${id}`)
+        .set('Authorization', `Bearer ${jwt.sign({ sub: 7 })}`);
+
+    it('토큰의 회원 공고만 지우고 data 는 null 이다', async () => {
+      deleteMany.mockReturnValue({ count: 1 });
+      const res = await deleteJob('11').expect(200);
+      expect(res.body).toEqual({});
+      expect(deleteMany).toHaveBeenCalledExactlyOnceWith({ where: { id: 11, userId: 7 } });
+    });
+
+    it('없거나 남의 공고, 숫자가 아닌 id 는 404 NOT_FOUND', async () => {
+      deleteMany.mockReturnValue({ count: 0 });
+      for (const id of ['11', 'abc', '1e3']) {
+        const res = await deleteJob(id).expect(404);
+        expect(res.body).toEqual({ code: 'NOT_FOUND', message: '공고를 찾을 수 없어요' });
+      }
     });
   });
 });

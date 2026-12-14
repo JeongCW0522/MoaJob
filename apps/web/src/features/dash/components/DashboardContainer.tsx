@@ -19,6 +19,7 @@ import { Input } from '@/shared/components/Input/Input';
 import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { SortToggle } from '@/shared/components/Toggle/SortToggle';
+import { useDeleteJob } from '@/shared/hooks/useDeleteJob';
 import { useMyProfile } from '@/shared/hooks/useMyProfile';
 import type { SortOrder } from '@/shared/types/sortOrder';
 
@@ -42,11 +43,13 @@ export const DashboardContainer = () => {
   const [hiddenIds, setHiddenIds] = useState<number[]>([]);
   const jobs = serverJobs.filter((job) => !hiddenIds.includes(job.id));
   const [deleteTarget, setDeleteTarget] = useState<Job>();
+  const deleteJob = useDeleteJob();
   const [isAddOpen, setIsAddOpen] = useState(false);
 
   const handleDeleteConfirm = () => {
     if (!deleteTarget) return;
     const target = deleteTarget;
+    const show = () => setHiddenIds((prev) => prev.filter((id) => id !== target.id));
     setHiddenIds((prev) => [...prev, target.id]);
     setDeleteTarget(undefined);
 
@@ -55,10 +58,9 @@ export const DashboardContainer = () => {
       message: '공고를 삭제했어요',
       action: {
         label: '실행 취소',
-        onClick: () => setHiddenIds((prev) => prev.filter((id) => id !== target.id)),
+        onClick: show,
       },
-      // TODO(mock): 공고 삭제 API 가 생기면 여기서 삭제 mutation 을 부른다.
-      onExpire: () => {},
+      onExpire: () => deleteJob.mutate(target.id, { onError: show }),
     });
   };
 

@@ -69,7 +69,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | jobs | PATCH | `/jobs/{jobId}` | 기본 정보 수정 | 미구현 |
 | jobs | PATCH | `/jobs/{jobId}/stages` | 전형 결과 수정 | 미구현 |
 | jobs | PUT | `/jobs/{jobId}/retrospect` | 회고 저장 | 미구현 |
-| jobs | DELETE | `/jobs/{jobId}` | 공고 삭제 | 미구현 |
+| jobs | DELETE | `/jobs/{jobId}` | 공고 삭제 | 완료 |
 | job-questions | GET | `/jobs/{jobId}/questions` | 공고 면접 질문 목록 | 미구현 |
 | job-questions | POST | `/jobs/{jobId}/questions` | 질문 추가 | 미구현 |
 | job-questions | PATCH | `/jobs/{jobId}/questions/{questionId}` | 질문 수정 | 미구현 |
@@ -122,7 +122,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | 화면을 열 때 | `GET /jobs` → Hero, 타임라인, 필터 탭 개수, 공고 목록 | 연결 완료(`features/dash/hooks/useJobs.ts`) |
 | 화면을 열 때 | `GET /todos` → 이번 주 할 일 | `features/dash/mocks/mockTodos.ts` |
 | 할 일을 누를 때 | 없음. `/jobs/{id}` 로 이동 | `features/dash/components/todo/TodoPanel.tsx` |
-| 공고 삭제 토스트가 사라질 때 | `DELETE /jobs/{jobId}` (실행 취소를 누르면 부르지 않는다) | `DashboardContainer.tsx` |
+| 공고 삭제 토스트가 사라질 때 | `DELETE /jobs/{jobId}` (실행 취소를 누르면 부르지 않는다) | 연결 완료(`shared/hooks/useDeleteJob.ts`) |
 | "공고 추가" 모달 | 아래 "공고 추가 모달" | |
 
 - 필터 탭 개수를 세려면 전체 목록이 필요하다. 그래서 `GET /jobs` 를 필터 없이 한 번 부르고 필터·검색·정렬은 웹에서 한다. `filter`·`q` 파라미터는 목록이 커질 때 쓴다.
@@ -144,7 +144,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | 전형 결과를 고칠 때 | `PATCH /jobs/{jobId}/stages` | `components/stage/StageCard.tsx` |
 | 회고를 쓸 때 | `PUT /jobs/{jobId}/retrospect` (저장 시점은 웹이 정한다) | `components/retro/RetroCard.tsx` |
 | "자동 저장됨 · 방금 전" | 마지막으로 받은 `updatedAt` 으로 표시 | `components/header/JobDetailTopRow.tsx` |
-| 공고 삭제 | `DELETE /jobs/{jobId}` 후 `/` | `JobDetailContainer.tsx` |
+| 공고 삭제 | `DELETE /jobs/{jobId}` 후 `/` | 연결 완료(`shared/hooks/useDeleteJob.ts`) |
 | 질문 추가·수정·삭제 | `POST`·`PATCH`·`DELETE /jobs/{jobId}/questions/...` | `components/questions/QuestionsCard.tsx` |
 | 질문 끌어서 순서 바꾸기 | `PUT /jobs/{jobId}/questions/order` | `components/questions/QuestionsCard.tsx` |
 | "질문 은행에서 가져오기" 모달 | `GET /bank/categories`, `GET /bank/questions` 로 고르고 `POST /jobs/{jobId}/questions/import` | `components/bank/ImportFromBankForm.tsx`, `mocks/mockQuestionBank.ts` |

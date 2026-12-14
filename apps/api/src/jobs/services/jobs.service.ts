@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@/generated/prisma/client.js';
 import {
   getDday,
@@ -56,6 +56,14 @@ export class JobsService {
         appliedDate: job.appliedDate && toDateString(job.appliedDate),
       }))
       .filter((job) => filter === 'all' || job.status === FILTER_STATUS[filter]);
+  }
+
+  // 남의 공고도 404 로 답해 있는지조차 알리지 않는다. 전형 단계는 DB 에서 같이 지워진다.
+  async remove(userId: number, jobId: number) {
+    const { count } = await this.prisma.job.deleteMany({ where: { id: jobId, userId } });
+    if (count === 0)
+      throw new NotFoundException({ code: 'NOT_FOUND', message: '공고를 찾을 수 없어요' });
+    return null;
   }
 
   async create(

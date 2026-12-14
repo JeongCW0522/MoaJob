@@ -14,6 +14,7 @@ import { StageCard } from '@/features/job-detail/components/stage/StageCard';
 import { getMockJobDetail, getMockJobQuestions } from '@/features/job-detail/mocks/mockJobDetail';
 import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { createToast } from '@/shared/components/Toast/toastStore';
+import { useDeleteJob } from '@/shared/hooks/useDeleteJob';
 import { getIsResultFinal } from '@/features/job-detail/utils/stage';
 
 interface JobDetailContainerProps {
@@ -27,6 +28,7 @@ export const JobDetailContainer = ({ jobId }: JobDetailContainerProps) => {
   const [editingId, setEditingId] = useState<EditingQuestionId>(null);
   const [isLeaveOpen, setIsLeaveOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const deleteJob = useDeleteJob();
 
   if (!job) notFound();
 
@@ -38,10 +40,13 @@ export const JobDetailContainer = ({ jobId }: JobDetailContainerProps) => {
     setIsLeaveOpen(true);
   };
 
-  const handleDeleteConfirm = () => {
-    createToast({ type: 'Success', message: '공고를 삭제했어요' });
-    router.push('/');
-  };
+  const handleDeleteConfirm = () =>
+    deleteJob.mutate(jobId, {
+      onSuccess: () => {
+        createToast({ type: 'Success', message: '공고를 삭제했어요' });
+        router.push('/');
+      },
+    });
 
   return (
     <div className='flex flex-col gap-5 pb-11'>
@@ -78,6 +83,7 @@ export const JobDetailContainer = ({ jobId }: JobDetailContainerProps) => {
         title={`[${job.company}] ${job.position} 공고를 삭제할까요?`}
         description='공고에 작성한 면접 질문과 회고도 함께 삭제되며, 복구할 수 없어요.'
         confirmLabel='삭제'
+        isPending={deleteJob.isPending}
         onConfirm={handleDeleteConfirm}
       />
     </div>

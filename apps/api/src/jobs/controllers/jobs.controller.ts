@@ -1,4 +1,13 @@
-import { BadRequestException, Body, Controller, Get, Post, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { UserId } from '@/auth/decorators/auth.decorators.js';
 import { JOB_FILTERS, type JobFilter, JobsService } from '@/jobs/services/jobs.service.js';
 
@@ -37,6 +46,13 @@ export class JobsController {
     if (!JOB_FILTERS.includes(filter as JobFilter)) throw invalid('필터를');
     if (typeof q !== 'string') throw invalid('검색어를');
     return this.jobs.findAll(userId, filter as JobFilter, q.trim());
+  }
+
+  // 숫자가 아닌 id 도 없는 공고와 같이 404 로 답한다.
+  @Delete(':jobId')
+  remove(@UserId() userId: number, @Param('jobId') jobId: string) {
+    const id = /^\d{1,9}$/.test(jobId) ? Number(jobId) : 0;
+    return this.jobs.remove(userId, id);
   }
 
   @Post()
