@@ -156,9 +156,13 @@
 | 필드 | 설명 |
 |---|---|
 | `dday` | 마감일 − 오늘. 상시 채용이면 `null`, 지났으면 음수 |
-| `status` | `planned`, `applied`, `document`, `assignment`, `first`, `second`, `final`, `rejected`, `closed` 중 하나. 저장하지 않고 계산한다. |
-| `createdAt` | 등록일. 타임라인 막대의 시작일 |
+| `status` | `planned`, `applied`, `document`, `assignment`, `first`, `second`, `final`, `rejected`, `closed` 중 하나. 저장하지 않고 계산한다. 여러 개에 해당하면 `rejected` → `final` → `closed` → 그 밖의 합격 단계 → `applied`·`planned` 순서다. |
+| `createdAt` | 등록일(한국 날짜). 타임라인 막대의 시작일 |
 | `appliedDate` | 지원일. 아직 지원하지 않았으면 `null`. 상시 채용 막대의 끝 |
+
+| HTTP | code | 언제 |
+|---|---|---|
+| 400 | `VALIDATION_ERROR` | `filter` 가 네 값 중 하나가 아니다. |
 
 ## 이번 주 할 일
 

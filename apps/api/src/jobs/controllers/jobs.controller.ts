@@ -1,6 +1,6 @@
-import { BadRequestException, Body, Controller, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { UserId } from '@/auth/decorators/auth.decorators.js';
-import { JobsService } from '@/jobs/services/jobs.service.js';
+import { JOB_FILTERS, type JobFilter, JobsService } from '@/jobs/services/jobs.service.js';
 
 const invalid = (label: string) =>
   new BadRequestException({ code: 'VALIDATION_ERROR', message: `${label} 확인해주세요` });
@@ -27,6 +27,17 @@ interface CreateJobBody {
 @Controller('jobs')
 export class JobsController {
   constructor(private readonly jobs: JobsService) {}
+
+  @Get()
+  findAll(
+    @UserId() userId: number,
+    @Query('filter') filter: unknown = 'all',
+    @Query('q') q: unknown = '',
+  ) {
+    if (!JOB_FILTERS.includes(filter as JobFilter)) throw invalid('필터를');
+    if (typeof q !== 'string') throw invalid('검색어를');
+    return this.jobs.findAll(userId, filter as JobFilter, q.trim());
+  }
 
   @Post()
   create(@UserId() userId: number, @Body() body?: CreateJobBody) {

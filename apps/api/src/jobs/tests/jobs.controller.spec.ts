@@ -10,10 +10,11 @@ import { JobsController } from '@/jobs/controllers/jobs.controller.js';
 import { JobsService } from '@/jobs/services/jobs.service.js';
 import { PrismaService } from '@/prisma/prisma.service.js';
 
-describe('POST /jobs', () => {
+describe('/jobs', () => {
   let app: INestApplication<App>;
   let jwt: JwtService;
   const create = vi.fn();
+  const findMany = vi.fn();
 
   const body = {
     url: 'https://www.wanted.co.kr/wd/231544',
@@ -40,6 +41,7 @@ describe('POST /jobs', () => {
           // vi.fn 이 reject 하면 Vitest 가 잡아도 테스트를 실패로 보므로, Error 를 돌려받으면 여기서 던진다.
           useValue: {
             job: {
+              findMany: (args: unknown) => findMany(args),
               create: async (args: unknown) => {
                 const result: unknown = create(args);
                 if (result instanceof Error) throw result;
@@ -57,7 +59,10 @@ describe('POST /jobs', () => {
     await app.init();
   });
 
-  beforeEach(() => create.mockReset());
+  beforeEach(() => {
+    create.mockReset();
+    findMany.mockReset();
+  });
   afterAll(() => app.close());
 
   it('토큰의 회원으로 공고와 5단계 전형을 만들고 id 를 준다', async () => {
@@ -123,5 +128,77 @@ describe('POST /jobs', () => {
   it('토큰이 없으면 401', async () => {
     await request(app.getHttpServer()).post('/jobs').send(body).expect(401);
     expect(create).not.toHaveBeenCalled();
+  });
+
+  describe('GET /jobs', () => {
+    const getJobs = (query = '') =>
+      request(app.getHttpServer())
+        .get(`/jobs${query}`)
+        .set('Authorization', `Bearer ${jwt.sign({ sub: 7 })}`);
+
+    const row = (id: number, patch: object) => ({
+      id,
+      company: '토스',
+      position: 'Frontend',
+      source: '원티드',
+      employmentType: '정규직',
+      url: `https://www.wanted.co.kr/wd/${id}`,
+      dueDate: null,
+      appliedDate: null,
+      isClosed: false,
+      createdAt: new Date('2026-11-23T16:00:00Z'),
+      stages: [],
+      ...patch,
+    });
+
+    it('웹의 Job 모양으로 계산한 status 와 날짜를 준다', async () => {
+      findMany.mockReturnValue([
+        row(2, {
+          appliedDate: new Date('2026-11-26'),
+          stages: [{ stage: 'document', result: 'Pass' }],
+        }),
+        row(1, {}),
+      ]);
+
+      const res = await getJobs().expect(200);
+
+      expect(res.body[0]).toEqual({
+        id: 2,
+        company: '토스',
+        position: 'Frontend',
+        source: '원티드',
+        employmentType: '정규직',
+        dueDate: null,
+        dday: null,
+        status: 'document',
+        url: 'https://www.wanted.co.kr/wd/2',
+        // UTC 11-23 16:00 은 한국 11-24 01:00 이다.
+        createdAt: '2026-11-24',
+        appliedDate: '2026-11-26',
+      });
+      expect(res.body[1]).toMatchObject({ id: 1, status: 'planned' });
+      expect(findMany.mock.calls[0][0]).toMatchObject({ where: { userId: 7 } });
+    });
+
+    it('필터는 계산한 status 로 거르고, 검색어는 회사명·포지션으로 DB 에서 거른다', async () => {
+      findMany.mockReturnValue([
+        row(3, { stages: [{ stage: 'first', result: 'Fail' }] }),
+        row(4, { isClosed: true }),
+      ]);
+
+      const res = await getJobs('?filter=rejected&q=%20토스%20').expect(200);
+
+      expect(res.body.map((job: { id: number }) => job.id)).toEqual([3]);
+      expect(findMany.mock.calls[0][0].where.OR).toEqual([
+        { company: { contains: '토스', mode: 'insensitive' } },
+        { position: { contains: '토스', mode: 'insensitive' } },
+      ]);
+    });
+
+    it('모르는 필터는 400', async () => {
+      const res = await getJobs('?filter=passing').expect(400);
+      expect(res.body).toMatchObject({ code: 'VALIDATION_ERROR' });
+      expect(findMany).not.toHaveBeenCalled();
+    });
   });
 });

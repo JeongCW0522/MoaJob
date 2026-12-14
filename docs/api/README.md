@@ -63,7 +63,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | auth | DELETE | `/me` | 회원 탈퇴 | 완료 |
 | jobs | POST | `/jobs/preview` | 링크로 공고 미리보기 | 완료 |
 | jobs | POST | `/jobs` | 공고 추가 | 완료 |
-| jobs | GET | `/jobs` | 공고 목록 | 미구현 |
+| jobs | GET | `/jobs` | 공고 목록 | 완료 |
 | jobs | GET | `/todos` | 이번 주 할 일 | 미구현 |
 | jobs | GET | `/jobs/{jobId}` | 공고 상세 | 미구현 |
 | jobs | PATCH | `/jobs/{jobId}` | 기본 정보 수정 | 미구현 |
@@ -119,7 +119,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 
 | 언제 | API | 웹 파일 |
 |---|---|---|
-| 화면을 열 때 | `GET /jobs` → Hero, 타임라인, 필터 탭 개수, 공고 목록 | `features/dash/mocks/mockJobs.ts`, `DashboardContainer.tsx` |
+| 화면을 열 때 | `GET /jobs` → Hero, 타임라인, 필터 탭 개수, 공고 목록 | 연결 완료(`features/dash/hooks/useJobs.ts`) |
 | 화면을 열 때 | `GET /todos` → 이번 주 할 일 | `features/dash/mocks/mockTodos.ts` |
 | 할 일을 누를 때 | 없음. `/jobs/{id}` 로 이동 | `features/dash/components/todo/TodoPanel.tsx` |
 | 공고 삭제 토스트가 사라질 때 | `DELETE /jobs/{jobId}` (실행 취소를 누르면 부르지 않는다) | `DashboardContainer.tsx` |

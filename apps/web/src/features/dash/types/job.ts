@@ -1,3 +1,5 @@
+import type { CommonResponse } from '@/shared/types/commonResponse';
+
 export type JobStatus =
   | 'planned'
   | 'applied'
@@ -27,3 +29,5 @@ export type Job = {
   // 지원일(YYYY-MM-DD). 아직 지원하지 않았으면 null. 상시 채용 막대의 끝이다.
   appliedDate: string | null;
 };
+
+export type ResponseJobs = CommonResponse<Job[]>;

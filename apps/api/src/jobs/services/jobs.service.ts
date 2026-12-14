@@ -1,12 +1,62 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { Prisma } from '@/generated/prisma/client.js';
+import {
+  getDday,
+  getStatus,
+  type JobStatus,
+  toDateString,
+  toKstDate,
+} from '@/jobs/utils/job-status.js';
 import { PrismaService } from '@/prisma/prisma.service.js';
 
 const STAGES = ['document', 'assignment', 'first', 'second', 'final'] as const;
 
+export const JOB_FILTERS = ['all', 'passed', 'rejected', 'closed'] as const;
+export type JobFilter = (typeof JOB_FILTERS)[number];
+
+const FILTER_STATUS: Record<Exclude<JobFilter, 'all'>, JobStatus> = {
+  passed: 'final',
+  rejected: 'rejected',
+  closed: 'closed',
+};
+
 @Injectable()
 export class JobsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  // 상태는 계산 값이라 DB 에서 거르지 못한다. 검색어만 DB 에서 거르고 필터는 계산한 뒤에 거른다.
+  async findAll(userId: number, filter: JobFilter, q: string) {
+    const jobs = await this.prisma.job.findMany({
+      where: {
+        userId,
+        ...(q && {
+          OR: [
+            { company: { contains: q, mode: 'insensitive' } },
+            { position: { contains: q, mode: 'insensitive' } },
+          ],
+        }),
+      },
+      include: { stages: { select: { stage: true, result: true } } },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    });
+
+    const now = new Date();
+    return jobs
+      .map((job) => ({
+        id: job.id,
+        company: job.company,
+        position: job.position,
+        source: job.source,
+        employmentType: job.employmentType,
+        dueDate: job.dueDate && toDateString(job.dueDate),
+        dday: getDday(job.dueDate, now),
+        status: getStatus(job),
+        url: job.url,
+        createdAt: toKstDate(job.createdAt),
+        appliedDate: job.appliedDate && toDateString(job.appliedDate),
+      }))
+      .filter((job) => filter === 'all' || job.status === FILTER_STATUS[filter]);
+  }
 
   async create(
     userId: number,

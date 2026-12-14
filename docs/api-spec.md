@@ -62,8 +62,9 @@ API는 총 **37개**다.
 - `document` / `assignment` / `first` / `second` / `final`: 마지막으로 합격한 단계.
 - `rejected`: 어느 단계든 불합격.
 - `closed`: 마감 처리됨.
+- 여러 개에 해당하면 `rejected` → `final` → `closed` → 그 밖의 합격 단계 → `applied`·`planned` 순서로 앞의 것을 쓴다. 불합격·최종 합격으로 끝난 결과는 마감 처리해도 그대로 보이고, 결과가 끝나지 않은 공고만 `closed` 가 된다.
 
-**`dday`**: 마감일 − 오늘. 상시 채용이면 `null`, 지났으면 음수.
+**`dday`**: 마감일 − 오늘(한국 날짜). 상시 채용이면 `null`, 지났으면 음수.
 
 **할 일 생성 규칙**
 

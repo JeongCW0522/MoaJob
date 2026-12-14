@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { DashboardHeroDeco } from '@/assets';
 import { JobList } from '@/features/dash/components/list/JobList';
@@ -8,9 +8,9 @@ import { JobListEmpty } from '@/features/dash/components/list/JobListEmpty';
 import { JobListSkeleton } from '@/features/dash/components/list/JobListSkeleton';
 import { JobTimeline } from '@/features/dash/components/timeline/JobTimeline';
 import { JobTimelineSkeleton } from '@/features/dash/components/timeline/JobTimelineSkeleton';
-import { MOCK_JOBS } from '@/features/dash/mocks/mockJobs';
 import { MOCK_TODOS } from '@/features/dash/mocks/mockTodos';
 import { TodoPanel } from '@/features/dash/components/todo/TodoPanel';
+import { useJobs } from '@/features/dash/hooks/useJobs';
 import type { Job, JobFilter, JobStatus } from '@/features/dash/types/job';
 import { AddJobModal } from '@/features/job-create/components/AddJobModal';
 import { Button } from '@/shared/components/Button/Button';
@@ -37,23 +37,17 @@ export const DashboardContainer = () => {
   const [filter, setFilter] = useState<JobFilter>('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('latest');
   const [query, setQuery] = useState('');
-  // TODO(mock): 공고 삭제 API가 생기면 useMutation 으로 지우고 목록 쿼리를 invalidate 한다.
-  const [jobs, setJobs] = useState(MOCK_JOBS);
+  const { data: serverJobs = [], isPending: isLoading } = useJobs();
+  // 실행 취소할 수 있게 삭제 요청은 토스트가 사라진 뒤에 보내고, 그때까지는 화면에서만 숨긴다.
+  const [hiddenIds, setHiddenIds] = useState<number[]>([]);
+  const jobs = serverJobs.filter((job) => !hiddenIds.includes(job.id));
   const [deleteTarget, setDeleteTarget] = useState<Job>();
   const [isAddOpen, setIsAddOpen] = useState(false);
-  // TODO(mock): 공고 목록 API가 생기면 useQuery 의 isPending 으로 바꾼다. 지금은 스켈레톤을 보려고 1초 늦춘다.
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 1000);
-    return () => clearTimeout(timer);
-  }, []);
 
   const handleDeleteConfirm = () => {
     if (!deleteTarget) return;
     const target = deleteTarget;
-    const index = jobs.findIndex((job) => job.id === target.id);
-    setJobs((prev) => prev.filter((job) => job.id !== target.id));
+    setHiddenIds((prev) => [...prev, target.id]);
     setDeleteTarget(undefined);
 
     createToast({
@@ -61,9 +55,8 @@ export const DashboardContainer = () => {
       message: '공고를 삭제했어요',
       action: {
         label: '실행 취소',
-        onClick: () => setJobs((prev) => prev.toSpliced(index, 0, target)),
+        onClick: () => setHiddenIds((prev) => prev.filter((id) => id !== target.id)),
       },
-      // 실행 취소는 프론트에서만 하므로 토스트가 사라진 뒤에 삭제 요청을 보낸다.
       // TODO(mock): 공고 삭제 API 가 생기면 여기서 삭제 mutation 을 부른다.
       onExpire: () => {},
     });
