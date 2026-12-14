@@ -79,7 +79,7 @@ export const AddJobForm = ({ onClose }: AddJobFormProps) => {
     if (error) return;
 
     jobPreview.mutate(url, {
-      onSuccess: (data) => {
+      onSuccess: ({ data }) => {
         setPreview(data);
         setForm(getFormFromPreview(data));
         setIsSubmitted(false);

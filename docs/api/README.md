@@ -61,7 +61,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | auth | GET | `/me/notification-settings` | 알림 설정 조회 | 완료 |
 | auth | PATCH | `/me/notification-settings` | 알림 설정 변경 | 완료 |
 | auth | DELETE | `/me` | 회원 탈퇴 | 완료 |
-| jobs | POST | `/jobs/preview` | 링크로 공고 미리보기 | 미구현 |
+| jobs | POST | `/jobs/preview` | 링크로 공고 미리보기 | 완료 |
 | jobs | POST | `/jobs` | 공고 추가 | 완료 |
 | jobs | GET | `/jobs` | 공고 목록 | 미구현 |
 | jobs | GET | `/todos` | 이번 주 할 일 | 미구현 |
@@ -131,7 +131,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 
 | 언제 | API | 웹 파일 |
 |---|---|---|
-| "불러오기" | `POST /jobs/preview` → 결과로 안내 배너와 입력값을 채운다 | `features/job-create/hooks/useJobPreview.ts`, `mocks/mockJobCreate.ts` |
+| "불러오기" | `POST /jobs/preview` → 결과로 안내 배너와 입력값을 채운다 | 연결 완료(`features/job-create/hooks/useJobPreview.ts`) |
 | "추가하기" | `POST /jobs` 성공 후 `GET /jobs`·`GET /todos` 를 invalidate | `features/job-create/hooks/useCreateJob.ts` |
 
 ### 공고 상세 `/jobs/[jobId]`

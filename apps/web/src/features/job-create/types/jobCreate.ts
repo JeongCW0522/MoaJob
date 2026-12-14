@@ -17,6 +17,8 @@ export type JobPreview =
 // 고용 형태는 미리보기에서 못 읽으면 null 이지만, 추가할 때는 꼭 골라야 한다.
 export type CreateJobRequest = JobDraft & { url: string; employmentType: string };
 
+export type ResponseJobPreview = CommonResponse<JobPreview>;
+
 export type ResponseCreateJob = CommonResponse<{ id: number }>;
 
 export type JobForm = {
