@@ -20,6 +20,9 @@ const FILTER_STATUS: Record<Exclude<JobFilter, 'all'>, JobStatus> = {
   closed: 'closed',
 };
 
+const notFound = () =>
+  new NotFoundException({ code: 'NOT_FOUND', message: '공고를 찾을 수 없어요' });
+
 @Injectable()
 export class JobsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -58,11 +61,34 @@ export class JobsService {
       .filter((job) => filter === 'all' || job.status === FILTER_STATUS[filter]);
   }
 
-  // 남의 공고도 404 로 답해 있는지조차 알리지 않는다. 전형 단계는 DB 에서 같이 지워진다.
+  // 남의 공고도 404 로 답해 있는지조차 알리지 않는다.
+  async findOne(userId: number, jobId: number) {
+    const job = await this.prisma.job.findFirst({
+      where: { id: jobId, userId },
+      include: { stages: { select: { stage: true, result: true } } },
+    });
+    if (!job) throw notFound();
+
+    return {
+      id: job.id,
+      url: job.url,
+      company: job.company,
+      position: job.position,
+      source: job.source,
+      employmentType: job.employmentType,
+      dueDate: job.dueDate && toDateString(job.dueDate),
+      appliedDate: job.appliedDate && toDateString(job.appliedDate),
+      isClosed: job.isClosed,
+      stages: Object.fromEntries(job.stages.map(({ stage, result }) => [stage, result])),
+      retrospect: job.retrospect,
+      updatedAt: job.updatedAt,
+    };
+  }
+
+  // 전형 단계는 DB 에서 같이 지워진다.
   async remove(userId: number, jobId: number) {
     const { count } = await this.prisma.job.deleteMany({ where: { id: jobId, userId } });
-    if (count === 0)
-      throw new NotFoundException({ code: 'NOT_FOUND', message: '공고를 찾을 수 없어요' });
+    if (count === 0) throw notFound();
     return null;
   }
 

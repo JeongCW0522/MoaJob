@@ -11,7 +11,9 @@ import {
 } from '@/features/job-detail/components/questions/QuestionsCard';
 import { RetroCard } from '@/features/job-detail/components/retro/RetroCard';
 import { StageCard } from '@/features/job-detail/components/stage/StageCard';
-import { getMockJobDetail, getMockJobQuestions } from '@/features/job-detail/mocks/mockJobDetail';
+import { getIsNotFound, useJobDetail } from '@/features/job-detail/hooks/useJobDetail';
+import { getMockJobQuestions } from '@/features/job-detail/mocks/mockJobDetail';
+import type { JobDetail } from '@/features/job-detail/types/jobDetail';
 import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { useDeleteJob } from '@/shared/hooks/useDeleteJob';
@@ -23,16 +25,24 @@ interface JobDetailContainerProps {
 
 export const JobDetailContainer = ({ jobId }: JobDetailContainerProps) => {
   const router = useRouter();
-  // TODO(mock): 공고 상세 API 가 생기면 서버 데이터를 쓰고 변경마다 저장한다.
-  const [job, setJob] = useState(() => getMockJobDetail(jobId));
+  const { data, isPending, error } = useJobDetail(jobId);
+  // TODO(mock): 수정 API 가 생기면 변경마다 저장한다. 지금은 화면에서만 바꾼다.
+  const [patch, setPatch] = useState<Partial<JobDetail>>({});
   const [editingId, setEditingId] = useState<EditingQuestionId>(null);
   const [isLeaveOpen, setIsLeaveOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const deleteJob = useDeleteJob();
 
-  if (!job) notFound();
+  // TODO(design): 로딩 시안이 정해지면 스켈레톤을 그린다.
+  if (isPending) return null;
+  if (error) {
+    if (getIsNotFound(error)) notFound();
+    // 그 밖의 오류는 app/error.tsx 의 '일시적인 오류' 화면이 받는다.
+    throw error;
+  }
 
-  const updateJob = (patch: Partial<typeof job>) => setJob((prev) => prev && { ...prev, ...patch });
+  const job = { ...data, ...patch };
+  const updateJob = (next: Partial<JobDetail>) => setPatch((prev) => ({ ...prev, ...next }));
 
   const handleBack = (event: MouseEvent<HTMLAnchorElement>) => {
     if (editingId === null) return;

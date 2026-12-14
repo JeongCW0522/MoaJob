@@ -65,7 +65,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | jobs | POST | `/jobs` | 공고 추가 | 완료 |
 | jobs | GET | `/jobs` | 공고 목록 | 완료 |
 | jobs | GET | `/todos` | 이번 주 할 일 | 미구현 |
-| jobs | GET | `/jobs/{jobId}` | 공고 상세 | 미구현 |
+| jobs | GET | `/jobs/{jobId}` | 공고 상세 | 완료 |
 | jobs | PATCH | `/jobs/{jobId}` | 기본 정보 수정 | 미구현 |
 | jobs | PATCH | `/jobs/{jobId}/stages` | 전형 결과 수정 | 미구현 |
 | jobs | PUT | `/jobs/{jobId}/retrospect` | 회고 저장 | 미구현 |
@@ -138,7 +138,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 
 | 언제 | API | 웹 파일 |
 |---|---|---|
-| 화면을 열 때 | `GET /jobs/{jobId}` → 헤더, 기본 정보, 전형 단계, 회고 | `features/job-detail/mocks/mockJobDetail.ts`, `JobDetailContainer.tsx` |
+| 화면을 열 때 | `GET /jobs/{jobId}` → 헤더, 기본 정보, 전형 단계, 회고 | 연결 완료(`features/job-detail/hooks/useJobDetail.ts`). 404 면 삭제된 공고 화면을 보여 준다. |
 | 화면을 열 때 | `GET /jobs/{jobId}/questions` → 면접 질문 카드 | `components/questions/QuestionsCard.tsx` |
 | 기본 정보를 고칠 때 | `PATCH /jobs/{jobId}` | `components/info/JobInfoCard.tsx` |
 | 전형 결과를 고칠 때 | `PATCH /jobs/{jobId}/stages` | `components/stage/StageCard.tsx` |

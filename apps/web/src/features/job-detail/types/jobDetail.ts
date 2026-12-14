@@ -1,4 +1,5 @@
 import type { StageResults } from '@/features/job-detail/types/selectionStage';
+import type { CommonResponse } from '@/shared/types/commonResponse';
 
 export type JobDetail = {
   id: number;
@@ -13,4 +14,8 @@ export type JobDetail = {
   isClosed: boolean;
   stages: StageResults;
   retrospect: string;
+  // ISO 8601. 마지막으로 바뀐 시각이다.
+  updatedAt: string;
 };
+
+export type ResponseJobDetail = CommonResponse<JobDetail>;

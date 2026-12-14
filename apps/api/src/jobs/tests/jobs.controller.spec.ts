@@ -16,6 +16,7 @@ describe('/jobs', () => {
   const create = vi.fn();
   const findMany = vi.fn();
   const deleteMany = vi.fn();
+  const findFirst = vi.fn();
 
   const body = {
     url: 'https://www.wanted.co.kr/wd/231544',
@@ -44,6 +45,7 @@ describe('/jobs', () => {
             job: {
               findMany: (args: unknown) => findMany(args),
               deleteMany: (args: unknown) => deleteMany(args),
+              findFirst: (args: unknown) => findFirst(args),
               create: async (args: unknown) => {
                 const result: unknown = create(args);
                 if (result instanceof Error) throw result;
@@ -65,6 +67,7 @@ describe('/jobs', () => {
     create.mockReset();
     findMany.mockReset();
     deleteMany.mockReset();
+    findFirst.mockReset();
   });
   afterAll(() => app.close());
 
@@ -222,6 +225,70 @@ describe('/jobs', () => {
       deleteMany.mockReturnValue({ count: 0 });
       for (const id of ['11', 'abc', '1e3']) {
         const res = await deleteJob(id).expect(404);
+        expect(res.body).toEqual({ code: 'NOT_FOUND', message: '공고를 찾을 수 없어요' });
+      }
+    });
+  });
+
+  describe('GET /jobs/:jobId', () => {
+    const getJob = (id: string) =>
+      request(app.getHttpServer())
+        .get(`/jobs/${id}`)
+        .set('Authorization', `Bearer ${jwt.sign({ sub: 7 })}`);
+
+    it('토큰의 회원 공고를 웹의 JobDetail 모양으로 주고, 전형 단계는 단계별 객체로 준다', async () => {
+      findFirst.mockReturnValue({
+        id: 11,
+        url: 'https://www.wanted.co.kr/wd/231544',
+        company: '토스',
+        position: 'Frontend',
+        source: '원티드',
+        employmentType: '정규직',
+        dueDate: new Date('2026-12-10'),
+        appliedDate: null,
+        isClosed: false,
+        retrospect: '',
+        createdAt: new Date('2026-11-24T00:00:00Z'),
+        updatedAt: new Date('2026-12-07T00:30:00Z'),
+        userId: 7,
+        stages: [
+          { stage: 'document', result: 'Pass' },
+          { stage: 'assignment', result: 'Pending' },
+          { stage: 'first', result: 'None' },
+          { stage: 'second', result: 'None' },
+          { stage: 'final', result: 'None' },
+        ],
+      });
+
+      const res = await getJob('11').expect(200);
+
+      expect(res.body).toEqual({
+        id: 11,
+        url: 'https://www.wanted.co.kr/wd/231544',
+        company: '토스',
+        position: 'Frontend',
+        source: '원티드',
+        employmentType: '정규직',
+        dueDate: '2026-12-10',
+        appliedDate: null,
+        isClosed: false,
+        stages: {
+          document: 'Pass',
+          assignment: 'Pending',
+          first: 'None',
+          second: 'None',
+          final: 'None',
+        },
+        retrospect: '',
+        updatedAt: '2026-12-07T00:30:00.000Z',
+      });
+      expect(findFirst.mock.calls[0][0]).toMatchObject({ where: { id: 11, userId: 7 } });
+    });
+
+    it('없거나 남의 공고, 숫자가 아닌 id 는 404 NOT_FOUND', async () => {
+      findFirst.mockReturnValue(null);
+      for (const id of ['11', 'abc']) {
+        const res = await getJob(id).expect(404);
         expect(res.body).toEqual({ code: 'NOT_FOUND', message: '공고를 찾을 수 없어요' });
       }
     });

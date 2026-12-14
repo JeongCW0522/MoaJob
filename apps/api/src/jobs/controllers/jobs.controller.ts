@@ -24,6 +24,9 @@ const isDate = (value: unknown): value is string =>
   !Number.isNaN(Date.parse(value)) &&
   new Date(value).toISOString().startsWith(value);
 
+// 숫자가 아닌 id 도 없는 공고와 같이 404 로 답하도록 0 으로 바꾼다.
+const toJobId = (jobId: string) => (/^\d{1,9}$/.test(jobId) ? Number(jobId) : 0);
+
 interface CreateJobBody {
   url?: unknown;
   company?: unknown;
@@ -48,11 +51,14 @@ export class JobsController {
     return this.jobs.findAll(userId, filter as JobFilter, q.trim());
   }
 
-  // 숫자가 아닌 id 도 없는 공고와 같이 404 로 답한다.
+  @Get(':jobId')
+  findOne(@UserId() userId: number, @Param('jobId') jobId: string) {
+    return this.jobs.findOne(userId, toJobId(jobId));
+  }
+
   @Delete(':jobId')
   remove(@UserId() userId: number, @Param('jobId') jobId: string) {
-    const id = /^\d{1,9}$/.test(jobId) ? Number(jobId) : 0;
-    return this.jobs.remove(userId, id);
+    return this.jobs.remove(userId, toJobId(jobId));
   }
 
   @Post()
