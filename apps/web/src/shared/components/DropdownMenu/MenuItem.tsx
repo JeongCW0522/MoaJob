@@ -13,8 +13,10 @@ export const MenuItem = ({ children, className, ...props }: ComponentProps<typeo
       )}
       {...props}
     >
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator className='ml-auto'>
+      <span className='min-w-0 flex-1 truncate'>
+        <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      </span>
+      <SelectPrimitive.ItemIndicator className='shrink-0'>
         <Check aria-hidden='true' className='size-4' />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
