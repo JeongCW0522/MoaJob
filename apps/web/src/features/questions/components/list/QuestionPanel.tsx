@@ -22,6 +22,8 @@ interface QuestionPanelProps {
   categories: BankCategory[];
   // 순서는 질문 은행 전체에서 매겨 다른 카테고리의 질문도 함께 보낸다.
   allQuestions: BankQuestion[];
+  // 저장을 기다리지 않고 놓은 순서를 바로 보여 준다.
+  onOrderChange: (questions: BankQuestion[]) => void;
   questions: BankQuestion[];
   editingId: EditingQuestionId;
   onEditingIdChange: (id: EditingQuestionId) => void;
@@ -35,6 +37,7 @@ export const QuestionPanel = ({
   category,
   categories,
   allQuestions,
+  onOrderChange,
   questions,
   editingId,
   onEditingIdChange,
@@ -78,14 +81,15 @@ export const QuestionPanel = ({
     deleteQuestion.mutate(deleteTarget.id, { onSuccess: () => setDeleteTarget(undefined) });
   };
 
-  const handleReorder = (activeId: number, overId: number) =>
-    updateOrder.mutate(
-      arrayMove(
-        allQuestions,
-        allQuestions.findIndex((question) => question.id === activeId),
-        allQuestions.findIndex((question) => question.id === overId),
-      ),
+  const handleReorder = (activeId: number, overId: number) => {
+    const next = arrayMove(
+      allQuestions,
+      allQuestions.findIndex((question) => question.id === activeId),
+      allQuestions.findIndex((question) => question.id === overId),
     );
+    onOrderChange(next);
+    updateOrder.mutate(next);
+  };
 
   return (
     <section className='flex min-w-0 flex-1 flex-col gap-4 rounded-[16px] bg-surface-card px-7 pt-6 pb-7 shadow-sm'>

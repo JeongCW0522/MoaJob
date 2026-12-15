@@ -12,10 +12,15 @@ import { Button } from '@/shared/components/Button/Button';
 import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { useBankCategories } from '@/shared/hooks/useBankCategories';
 import { useBankQuestions } from '@/shared/hooks/useBankQuestions';
+import { useDropOrder } from '@/shared/hooks/useDropOrder';
+import type { BankQuestion } from '@/shared/types/questionBank';
+
+const NO_QUESTIONS: BankQuestion[] = [];
 
 export const QuestionsContainer = () => {
   const categoriesQuery = useBankCategories();
   const questionsQuery = useBankQuestions();
+  const { items: questions, updateItems } = useDropOrder(questionsQuery.data ?? NO_QUESTIONS);
   const { saveCategory, deleteCategory } = useBankCategoryMutations();
   // undefined 는 '전체'
   const [categoryId, setCategoryId] = useState<number>();
@@ -32,7 +37,6 @@ export const QuestionsContainer = () => {
   }
 
   const categories = categoriesQuery.data;
-  const questions = questionsQuery.data;
   const category = categories.find((item) => item.id === categoryId);
   const categoryQuestions = category
     ? questions.filter((question) => question.categoryId === category.id)
@@ -101,6 +105,7 @@ export const QuestionsContainer = () => {
           category={category}
           categories={categories}
           allQuestions={questions}
+          onOrderChange={updateItems}
           questions={categoryQuestions}
           editingId={editingId}
           onEditingIdChange={setEditingId}

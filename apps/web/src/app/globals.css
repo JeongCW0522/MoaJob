@@ -46,12 +46,20 @@ span {
   word-break: keep-all;
 }
 
-button {
-  cursor: pointer;
+/* 레이어 밖에 두면 cursor-grab 같은 유틸리티를 덮는다. */
+@layer base {
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
 
-button:disabled {
-  cursor: not-allowed;
+/* 끄는 동안에는 포인터가 손잡이를 벗어나 다른 요소 위에 있어도 잡은 모양을 유지한다. */
+body:has([data-dragging]) * {
+  cursor: grabbing !important;
 }
 
 /* Hide scrollbar */

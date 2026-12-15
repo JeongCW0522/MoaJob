@@ -16,7 +16,10 @@ import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { QuestionItem } from '@/shared/components/QuestionItem/QuestionItem';
 import { SortableList } from '@/shared/components/SortableList/SortableList';
 import { QUESTION_CATEGORIES } from '@/shared/constants/questionCategories';
+import { useDropOrder } from '@/shared/hooks/useDropOrder';
 import type { JobQuestion, QuestionCategory } from '@/shared/types/question';
+
+const NO_QUESTIONS: JobQuestion[] = [];
 
 // 'new' 는 목록 맨 위에서 새 질문을 쓰는 중이라는 뜻이다.
 export type EditingQuestionId = number | 'new' | null;
@@ -36,7 +39,8 @@ interface QuestionsCardProps {
 
 // Figma 공고 상세 > 면접 예상 질문
 export const QuestionsCard = ({ jobId, editingId, onEditingIdChange }: QuestionsCardProps) => {
-  const { data: questions = [], isPending, isError } = useJobQuestions(jobId);
+  const { data = NO_QUESTIONS, isPending, isError } = useJobQuestions(jobId);
+  const { items: questions, updateItems } = useDropOrder(data);
   const { saveQuestion, deleteQuestion, updateOrder } = useJobQuestionMutations(jobId);
   const [filter, setFilter] = useState<QuestionCategory>();
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
@@ -58,14 +62,15 @@ export const QuestionsCard = ({ jobId, editingId, onEditingIdChange }: Questions
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
 
-  const handleReorder = (activeId: number, overId: number) =>
-    updateOrder.mutate(
-      arrayMove(
-        questions,
-        questions.findIndex((question) => question.id === activeId),
-        questions.findIndex((question) => question.id === overId),
-      ),
+  const handleReorder = (activeId: number, overId: number) => {
+    const next = arrayMove(
+      questions,
+      questions.findIndex((question) => question.id === activeId),
+      questions.findIndex((question) => question.id === overId),
     );
+    updateItems(next);
+    updateOrder.mutate(next);
+  };
 
   // 저장에 실패하면 쓰던 내용을 잃지 않게 성공한 뒤에만 작성 칸을 닫는다.
   const handleSave = (id: number | undefined, draft: Omit<JobQuestion, 'id'>) =>

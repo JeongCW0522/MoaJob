@@ -46,6 +46,7 @@ export const QuestionItem = ({
   return (
     <li
       ref={setNodeRef}
+      data-dragging={isDragging || undefined}
       // 목록 안에서 위아래로만 움직이도록 가로 이동은 버린다.
       style={{
         transform: transform ? `translate3d(0, ${transform.y}px, 0)` : undefined,
