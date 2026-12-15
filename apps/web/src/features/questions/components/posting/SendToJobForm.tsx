@@ -2,18 +2,14 @@
 
 import { useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { MOCK_POSTINGS } from '@/features/questions/mocks/mockPostings';
 import { Button } from '@/shared/components/Button/Button';
 import { Select } from '@/shared/components/Select/Select';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { QUESTION_CATEGORIES } from '@/shared/constants/questionCategories';
+import { useImportBankQuestions } from '@/shared/hooks/useImportBankQuestions';
+import { useJobs } from '@/shared/hooks/useJobs';
 import type { QuestionCategory } from '@/shared/types/question';
 import type { BankQuestion } from '@/shared/types/questionBank';
-
-const POSTING_OPTIONS = MOCK_POSTINGS.map((posting) => ({
-  value: String(posting.id),
-  label: `${posting.company} · ${posting.position}`,
-}));
 
 interface SendToJobFormProps {
   question: BankQuestion;
@@ -22,15 +18,23 @@ interface SendToJobFormProps {
 
 // 모달이 닫히면 함께 사라져 입력값이 처음 상태로 돌아간다.
 export const SendToJobForm = ({ question, onClose }: SendToJobFormProps) => {
-  const [postingId, setPostingId] = useState('');
+  const { data: jobs = [] } = useJobs();
+  const importQuestions = useImportBankQuestions();
+  const [jobId, setJobId] = useState('');
   const [category, setCategory] = useState<QuestionCategory>('tech');
-  const posting = MOCK_POSTINGS.find((item) => String(item.id) === postingId);
+  const job = jobs.find((item) => String(item.id) === jobId);
 
   const handleSend = () => {
-    if (!posting) return;
-    // TODO(mock): 공고 질문 API 가 생기면 이 질문을 공고에 추가한다.
-    createToast({ type: 'Success', message: `‘${posting.company}’ 공고로 보냈어요` });
-    onClose();
+    if (!job) return;
+    importQuestions.mutate(
+      { jobId: job.id, bankQuestionIds: [question.id], category },
+      {
+        onSuccess: () => {
+          createToast({ type: 'Success', message: `‘${job.company}’ 공고로 보냈어요` });
+          onClose();
+        },
+      },
+    );
   };
 
   return (
@@ -41,9 +45,12 @@ export const SendToJobForm = ({ question, onClose }: SendToJobFormProps) => {
         </p>
         <Select
           label='보낼 공고'
-          options={POSTING_OPTIONS}
-          value={postingId || undefined}
-          onValueChange={setPostingId}
+          options={jobs.map(({ id, company, position }) => ({
+            value: String(id),
+            label: `${company} · ${position}`,
+          }))}
+          value={jobId || undefined}
+          onValueChange={setJobId}
         />
         <Select
           label='공고 카테고리'
@@ -56,7 +63,7 @@ export const SendToJobForm = ({ question, onClose }: SendToJobFormProps) => {
         <Dialog.Close asChild>
           <Button variant='Outline'>취소</Button>
         </Dialog.Close>
-        <Button disabled={!posting} onClick={handleSend}>
+        <Button disabled={!job || importQuestions.isPending} onClick={handleSend}>
           보내기
         </Button>
       </div>

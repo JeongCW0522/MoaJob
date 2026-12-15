@@ -2,14 +2,14 @@
 
 import { ImportFromPostingForm } from '@/features/questions/components/posting/ImportFromPostingForm';
 import { Modal } from '@/shared/components/Modal/Modal';
-import type { BankCategory, BankQuestion } from '@/shared/types/questionBank';
+import type { BankCategory } from '@/shared/types/questionBank';
 
 interface ImportFromPostingModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   categories: BankCategory[];
   defaultCategoryId: number;
-  onImport: (categoryId: number, questions: Omit<BankQuestion, 'id' | 'categoryId'>[]) => void;
+  onImported: (categoryId: number) => void;
 }
 
 // Figma 면접 질문 > 공고에서 가져오기 모달
@@ -18,7 +18,7 @@ export const ImportFromPostingModal = ({
   onOpenChange,
   categories,
   defaultCategoryId,
-  onImport,
+  onImported,
 }: ImportFromPostingModalProps) => {
   return (
     <Modal
@@ -31,7 +31,10 @@ export const ImportFromPostingModal = ({
       <ImportFromPostingForm
         categories={categories}
         defaultCategoryId={defaultCategoryId}
-        onImport={onImport}
+        onImported={(categoryId) => {
+          onOpenChange(false);
+          onImported(categoryId);
+        }}
       />
     </Modal>
   );

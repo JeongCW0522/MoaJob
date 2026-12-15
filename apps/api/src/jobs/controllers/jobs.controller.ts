@@ -1,31 +1,8 @@
-import {
-  BadRequestException,
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { UserId } from '@/auth/decorators/auth.decorators.js';
-import { JOB_FILTERS, type JobFilter, JobsService } from '@/jobs/services/jobs.service.js';
-
-const invalid = (label: string) =>
-  new BadRequestException({ code: 'VALIDATION_ERROR', message: `${label} 확인해주세요` });
-
-const isText = (value: unknown): value is string =>
-  typeof value === 'string' && value.trim() !== '';
-
-// 13월처럼 읽지 못하는 날짜와 2월 30일처럼 다른 날로 넘어가는 날짜를 모두 거른다.
-const isDate = (value: unknown): value is string =>
-  typeof value === 'string' &&
-  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-  !Number.isNaN(Date.parse(value)) &&
-  new Date(value).toISOString().startsWith(value);
-
-// 숫자가 아닌 id 도 없는 공고와 같이 404 로 답하도록 0 으로 바꾼다.
-const toJobId = (jobId: string) => (/^\d{1,9}$/.test(jobId) ? Number(jobId) : 0);
+import { invalid, isDate, isText, toId } from '@/common/utils/validation.js';
+import { StageResult } from '@/generated/prisma/client.js';
+import { JOB_FILTERS, type JobFilter, JobsService, STAGES } from '@/jobs/services/jobs.service.js';
 
 interface CreateJobBody {
   url?: unknown;
@@ -35,6 +12,14 @@ interface CreateJobBody {
   employmentType?: unknown;
   dueDate?: unknown;
 }
+
+interface UpdateJobBody extends Omit<CreateJobBody, 'url'> {
+  appliedDate?: unknown;
+  isClosed?: unknown;
+}
+
+const isResult = (value: unknown): value is StageResult =>
+  typeof value === 'string' && Object.hasOwn(StageResult, value);
 
 @Controller('jobs')
 export class JobsController {
@@ -51,14 +36,70 @@ export class JobsController {
     return this.jobs.findAll(userId, filter as JobFilter, q.trim());
   }
 
+  // ':jobId' 보다 먼저 선언해야 questions 를 공고 id 로 읽지 않는다.
+  @Get('questions')
+  findQuestionGroups(@UserId() userId: number) {
+    return this.jobs.findQuestionGroups(userId);
+  }
+
   @Get(':jobId')
   findOne(@UserId() userId: number, @Param('jobId') jobId: string) {
-    return this.jobs.findOne(userId, toJobId(jobId));
+    return this.jobs.findOne(userId, toId(jobId));
+  }
+
+  @Patch(':jobId')
+  update(@UserId() userId: number, @Param('jobId') jobId: string, @Body() body?: UpdateJobBody) {
+    const { company, position, source, employmentType, dueDate, appliedDate, isClosed } =
+      body ?? {};
+    if (company !== undefined && !isText(company)) throw invalid('회사명을');
+    if (position !== undefined && !isText(position)) throw invalid('포지션을');
+    if (source !== undefined && !isText(source)) throw invalid('출처를');
+    if (employmentType !== undefined && !isText(employmentType)) throw invalid('고용 형태를');
+    if (dueDate !== undefined && dueDate !== null && !isDate(dueDate)) throw invalid('마감일을');
+    if (appliedDate !== undefined && appliedDate !== null && !isDate(appliedDate)) {
+      throw invalid('지원 일자를');
+    }
+    if (isClosed !== undefined && typeof isClosed !== 'boolean') throw invalid('마감 여부를');
+
+    return this.jobs.update(userId, toId(jobId), {
+      company: company?.trim(),
+      position: position?.trim(),
+      source: source?.trim(),
+      employmentType: employmentType?.trim(),
+      dueDate: dueDate && new Date(dueDate),
+      appliedDate: appliedDate && new Date(appliedDate),
+      isClosed,
+    });
+  }
+
+  @Patch(':jobId/stages')
+  updateStages(
+    @UserId() userId: number,
+    @Param('jobId') jobId: string,
+    @Body() body?: Partial<Record<(typeof STAGES)[number], unknown>>,
+  ) {
+    const stages = STAGES.flatMap((stage) => {
+      const result = body?.[stage];
+      if (result === undefined) return [];
+      if (!isResult(result)) throw invalid('전형 결과를');
+      return [{ stage, result }];
+    });
+    return this.jobs.updateStages(userId, toId(jobId), stages);
+  }
+
+  @Put(':jobId/retrospect')
+  updateRetrospect(
+    @UserId() userId: number,
+    @Param('jobId') jobId: string,
+    @Body() body?: { retrospect?: unknown },
+  ) {
+    if (typeof body?.retrospect !== 'string') throw invalid('회고를');
+    return this.jobs.update(userId, toId(jobId), { retrospect: body.retrospect });
   }
 
   @Delete(':jobId')
   remove(@UserId() userId: number, @Param('jobId') jobId: string) {
-    return this.jobs.remove(userId, toJobId(jobId));
+    return this.jobs.remove(userId, toId(jobId));
   }
 
   @Post()

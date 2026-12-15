@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Job } from '@/features/dash/types/job';
+import type { Job } from '@/shared/types/job';
 import { getTimelineBars } from './getTimelineBars';
 
 const today = new Date(2026, 11, 7);

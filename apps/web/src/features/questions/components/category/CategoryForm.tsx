@@ -12,6 +12,7 @@ interface CategoryFormProps {
   mode: CategoryFormMode;
   initialName?: string;
   existingNames: string[];
+  isPending: boolean;
   onSubmit: (name: string) => void;
 }
 
@@ -20,6 +21,7 @@ export const CategoryForm = ({
   mode,
   initialName = '',
   existingNames,
+  isPending,
   onSubmit,
 }: CategoryFormProps) => {
   const [name, setName] = useState(initialName);
@@ -27,7 +29,7 @@ export const CategoryForm = ({
   const isDuplicate =
     trimmed.toLowerCase() !== initialName.toLowerCase() &&
     existingNames.some((existing) => existing.toLowerCase() === trimmed.toLowerCase());
-  const canSubmit = !!trimmed && !isDuplicate && trimmed !== initialName;
+  const canSubmit = !isPending && !!trimmed && !isDuplicate && trimmed !== initialName;
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();

@@ -8,6 +8,7 @@ import type { JobQuestion } from '@/shared/types/question';
 
 interface JobQuestionEditorProps {
   initialQuestion: Omit<JobQuestion, 'id'>;
+  isSaving: boolean;
   onCancel: () => void;
   onSave: (question: Omit<JobQuestion, 'id'>) => void;
 }
@@ -15,6 +16,7 @@ interface JobQuestionEditorProps {
 // 공고 질문은 작성 중에 카테고리 배지를 눌러 회사 정보·인성·기술 중에서 고른다.
 export const JobQuestionEditor = ({
   initialQuestion,
+  isSaving,
   onCancel,
   onSave,
 }: JobQuestionEditorProps) => {
@@ -31,6 +33,7 @@ export const JobQuestionEditor = ({
           onChange={setCategory}
         />
       }
+      isSaving={isSaving}
       onCancel={onCancel}
       onSave={(draft) => onSave({ ...draft, category })}
     />

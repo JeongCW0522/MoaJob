@@ -1,6 +1,7 @@
 import { Link as LinkIcon } from 'lucide-react';
 import { DetailCard } from '@/features/job-detail/components/DetailCard';
-import type { JobDetail } from '@/features/job-detail/types/jobDetail';
+import { useAutoSaveField } from '@/features/job-detail/hooks/useAutoSaveField';
+import type { JobDetail, JobInfo } from '@/features/job-detail/types/jobDetail';
 import { DatePicker } from '@/shared/components/DatePicker/DatePicker';
 import { Input } from '@/shared/components/Input/Input';
 import { Select } from '@/shared/components/Select/Select';
@@ -16,33 +17,31 @@ const getValue = (date?: Date) => (date ? getDateString(date) : null);
 
 interface JobInfoCardProps {
   job: JobDetail;
-  onChange: (patch: Partial<JobDetail>) => void;
+  onChange: (patch: Partial<JobInfo>) => void;
 }
 
-// Figma 공고 상세 > InfoCard. 값을 바꾸면 바로 반영한다.
+// Figma 공고 상세 > InfoCard. 값을 바꾸면 바로 저장한다. 공고 링크는 중복 확인에 쓰여 바꿀 수 없다.
 export const JobInfoCard = ({ job, onChange }: JobInfoCardProps) => {
+  const company = useAutoSaveField({
+    value: job.company,
+    isRequired: true,
+    onSave: (company) => onChange({ company }),
+  });
+  const position = useAutoSaveField({
+    value: job.position,
+    isRequired: true,
+    onSave: (position) => onChange({ position }),
+  });
+
   return (
     <DetailCard
       title='기본 정보'
       description='공고 추가 시 입력한 정보예요. 클릭해서 바로 수정할 수 있어요.'
     >
-      <Input
-        label='공고 링크'
-        icon={<LinkIcon />}
-        value={job.url}
-        onChange={(event) => onChange({ url: event.target.value })}
-      />
+      <Input label='공고 링크' icon={<LinkIcon />} value={job.url} readOnly />
       <div className='grid grid-cols-2 gap-4'>
-        <Input
-          label='회사명'
-          value={job.company}
-          onChange={(event) => onChange({ company: event.target.value })}
-        />
-        <Input
-          label='포지션'
-          value={job.position}
-          onChange={(event) => onChange({ position: event.target.value })}
-        />
+        <Input label='회사명' {...company} />
+        <Input label='포지션' {...position} />
       </div>
       <div className='grid grid-cols-5 gap-4'>
         <Select

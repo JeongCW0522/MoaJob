@@ -4,31 +4,34 @@ import { useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Search } from 'lucide-react';
 import { BankQuestionItem } from '@/features/job-detail/components/bank/BankQuestionItem';
-import {
-  MOCK_BANK_CATEGORIES,
-  MOCK_BANK_QUESTIONS,
-} from '@/features/job-detail/mocks/mockQuestionBank';
 import { Button } from '@/shared/components/Button/Button';
 import { CategoryItem } from '@/shared/components/CategoryItem/CategoryItem';
 import { Input } from '@/shared/components/Input/Input';
 import { Select } from '@/shared/components/Select/Select';
+import { createToast } from '@/shared/components/Toast/toastStore';
 import { QUESTION_CATEGORIES } from '@/shared/constants/questionCategories';
-import type { JobQuestion, QuestionCategory } from '@/shared/types/question';
+import { useBankCategories } from '@/shared/hooks/useBankCategories';
+import { useBankQuestions } from '@/shared/hooks/useBankQuestions';
+import { useImportBankQuestions } from '@/shared/hooks/useImportBankQuestions';
+import type { QuestionCategory } from '@/shared/types/question';
 
 interface ImportFromBankFormProps {
-  onImport: (questions: Omit<JobQuestion, 'id'>[]) => void;
+  jobId: number;
+  onClose: () => void;
 }
 
 // 모달이 닫히면 함께 사라져 선택한 질문이 처음 상태로 돌아간다.
-export const ImportFromBankForm = ({ onImport }: ImportFromBankFormProps) => {
-  // TODO(mock): 질문 은행 API 가 생기면 서버의 카테고리와 질문을 쓴다.
+export const ImportFromBankForm = ({ jobId, onClose }: ImportFromBankFormProps) => {
+  const { data: categories = [] } = useBankCategories();
+  const { data: questions = [] } = useBankQuestions();
+  const importQuestions = useImportBankQuestions();
   const [categoryId, setCategoryId] = useState<number>();
   const [query, setQuery] = useState('');
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [category, setCategory] = useState<QuestionCategory>('tech');
 
   const keyword = query.trim().toLowerCase();
-  const visibleQuestions = MOCK_BANK_QUESTIONS.filter(
+  const visibleQuestions = questions.filter(
     (question) =>
       (categoryId === undefined || question.categoryId === categoryId) &&
       question.question.toLowerCase().includes(keyword),
@@ -38,10 +41,14 @@ export const ImportFromBankForm = ({ onImport }: ImportFromBankFormProps) => {
     setSelectedIds((prev) => (checked ? [...prev, id] : prev.filter((item) => item !== id)));
 
   const handleImport = () =>
-    onImport(
-      MOCK_BANK_QUESTIONS.filter((question) => selectedIds.includes(question.id)).map(
-        (question) => ({ category, question: question.question, answer: question.answer }),
-      ),
+    importQuestions.mutate(
+      { jobId, bankQuestionIds: selectedIds, category },
+      {
+        onSuccess: ({ data }) => {
+          createToast({ type: 'Success', message: `질문 ${data.length}개를 가져왔어요` });
+          onClose();
+        },
+      },
     );
 
   return (
@@ -51,18 +58,16 @@ export const ImportFromBankForm = ({ onImport }: ImportFromBankFormProps) => {
           <li>
             <CategoryItem
               label='전체'
-              count={MOCK_BANK_QUESTIONS.length}
+              count={questions.length}
               isActive={categoryId === undefined}
               onClick={() => setCategoryId(undefined)}
             />
           </li>
-          {MOCK_BANK_CATEGORIES.map((item) => (
+          {categories.map((item) => (
             <li key={item.id}>
               <CategoryItem
                 label={item.name}
-                count={
-                  MOCK_BANK_QUESTIONS.filter((question) => question.categoryId === item.id).length
-                }
+                count={questions.filter((question) => question.categoryId === item.id).length}
                 isActive={categoryId === item.id}
                 onClick={() => setCategoryId(item.id)}
               />
@@ -105,7 +110,10 @@ export const ImportFromBankForm = ({ onImport }: ImportFromBankFormProps) => {
           <Dialog.Close asChild>
             <Button variant='Outline'>취소</Button>
           </Dialog.Close>
-          <Button disabled={selectedIds.length === 0} onClick={handleImport}>
+          <Button
+            disabled={selectedIds.length === 0 || importQuestions.isPending}
+            onClick={handleImport}
+          >
             {selectedIds.length}개 가져오기
           </Button>
         </div>

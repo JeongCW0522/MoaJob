@@ -10,7 +10,7 @@
 | 엔드포인트 | `/notifications` |
 | 인증 | 필요 |
 | 화면 | 공통 헤더(안 읽은 수), 알림 패널 |
-| 웹 타입 | `Notification[]` (`time` 대신 `createdAt`, `jobId` 추가) |
+| 웹 타입 | `Notification[]` |
 
 **Response 200**: 최근 것부터.
 

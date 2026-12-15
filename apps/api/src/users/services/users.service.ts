@@ -10,7 +10,13 @@ export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getProfile(userId: number) {
-    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    const [user, questionCount] = await Promise.all([
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        include: { _count: { select: { jobs: true } } },
+      }),
+      this.prisma.bankQuestion.count({ where: { category: { userId } } }),
+    ]);
     // 탈퇴한 회원의 액세스 토큰은 만료될 때까지 서명이 유효하다.
     if (!user) throw unauthorized();
 
@@ -19,9 +25,8 @@ export class UsersService {
       email: user.email,
       provider: user.provider,
       joinedAt: koreanDate.format(user.joinedAt),
-      // shortcut: Job·BankQuestion 모델이 없어 항상 0 이다, jobs·bank 모듈을 만들 때 실제 개수로 바꾼다.
-      jobCount: 0,
-      questionCount: 0,
+      jobCount: user._count.jobs,
+      questionCount,
     };
   }
 

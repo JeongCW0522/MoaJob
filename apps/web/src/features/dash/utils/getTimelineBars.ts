@@ -1,4 +1,4 @@
-import type { Job, JobStatus } from '@/features/dash/types/job';
+import type { Job, JobStatus } from '@/shared/types/job';
 import type { TimelineBar, TimelineTone } from '@/features/dash/types/timeline';
 import { getDateFromString, getDday } from '@/shared/utils/date';
 

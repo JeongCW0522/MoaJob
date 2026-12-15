@@ -8,10 +8,9 @@ import { JobListEmpty } from '@/features/dash/components/list/JobListEmpty';
 import { JobListSkeleton } from '@/features/dash/components/list/JobListSkeleton';
 import { JobTimeline } from '@/features/dash/components/timeline/JobTimeline';
 import { JobTimelineSkeleton } from '@/features/dash/components/timeline/JobTimelineSkeleton';
-import { MOCK_TODOS } from '@/features/dash/mocks/mockTodos';
 import { TodoPanel } from '@/features/dash/components/todo/TodoPanel';
-import { useJobs } from '@/features/dash/hooks/useJobs';
-import type { Job, JobFilter, JobStatus } from '@/features/dash/types/job';
+import { useTodos } from '@/features/dash/hooks/useTodos';
+import type { Job, JobFilter, JobStatus } from '@/shared/types/job';
 import { AddJobModal } from '@/features/job-create/components/AddJobModal';
 import { Button } from '@/shared/components/Button/Button';
 import { FilterTab } from '@/shared/components/FilterTab/FilterTab';
@@ -20,6 +19,7 @@ import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { SortToggle } from '@/shared/components/Toggle/SortToggle';
 import { useDeleteJob } from '@/shared/hooks/useDeleteJob';
+import { useJobs } from '@/shared/hooks/useJobs';
 import { useMyProfile } from '@/shared/hooks/useMyProfile';
 import type { SortOrder } from '@/shared/types/sortOrder';
 
@@ -42,6 +42,7 @@ export const DashboardContainer = () => {
   // 실행 취소할 수 있게 삭제 요청은 토스트가 사라진 뒤에 보내고, 그때까지는 화면에서만 숨긴다.
   const [hiddenIds, setHiddenIds] = useState<number[]>([]);
   const jobs = serverJobs.filter((job) => !hiddenIds.includes(job.id));
+  const { data: todos = [] } = useTodos();
   const [deleteTarget, setDeleteTarget] = useState<Job>();
   const deleteJob = useDeleteJob();
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -171,8 +172,7 @@ export const DashboardContainer = () => {
           >
             공고 추가
           </Button>
-          {/* TODO(mock): 할 일 API 가 생기면 서버가 빈 목록을 준다. 지금은 공고가 없으면 비운다. */}
-          <TodoPanel todos={isEmpty ? [] : MOCK_TODOS} />
+          <TodoPanel todos={todos.filter((todo) => !hiddenIds.includes(todo.id))} />
         </aside>
       </div>
 

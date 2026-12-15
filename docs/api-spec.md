@@ -1,6 +1,6 @@
 # 모아잡 백엔드 기능 명세서
 
-웹(`apps/web`)의 화면·타입·목데이터(`features/*/types`, `features/*/mocks`)에서 뽑은 서버 기능 목록이다. 웹의 `// TODO(mock)` 자리를 이 API로 바꾸는 것이 목표다. API마다 요청·응답 모양과 화면별 호출 위치는 [`docs/api/`](api/README.md)에 있다.
+웹(`apps/web`)의 화면과 타입(`features/*/types`)에서 뽑은 서버 기능 목록이다. API마다 요청·응답 모양과 화면별 호출 위치는 [`docs/api/`](api/README.md)에 있다.
 
 API는 총 **37개**다.
 
@@ -125,8 +125,9 @@ API는 총 **37개**다.
 
 **배치(크론, API 개수에 넣지 않음)**
 
-- 자동 마감 처리: 매일 마감일이 지난 공고를 마감하고, "마감 처리 알림"을 켠 사용자에게 알린다.
-- 마감 하루 전 알림: 아직 지원하지 않은 공고가 대상이다.
+- 자동 마감 처리: 매일 0시(한국)에 마감일이 지난 공고를 마감하고, "마감 처리 알림"을 켠 사용자에게 알린다.
+- 마감 하루 전 알림: 매일 9시(한국). 아직 지원하지 않은 공고가 대상이다.
+- 30일이 지난 알림은 0시 크론이 지운다.
 - 알림은 인앱으로만 보낸다(헤더 종 아이콘·알림 패널). 이메일·웹 푸시는 두지 않는다.
 
 ## 7. 데이터 모델
@@ -139,7 +140,7 @@ JobStage(jobId, stage, result)             -- 공고마다 5행
 JobQuestion(id, jobId, category, question, answer, sortOrder)
 BankCategory(id, userId, name)
 BankQuestion(id, categoryId, question, answer, sortOrder)
-Notification(id, userId, type, jobId, readAt, createdAt)
+Notification(id, userId, type, jobId, dueDate, readAt, createdAt)  -- (jobId, type, dueDate) unique. 같은 마감일로 두 번 알리지 않는다.
 RefreshToken(id, userId, tokenHash, expiresAt, usedAt)  -- 원문 대신 해시만 저장. 14일 뒤 만료. 로그아웃·탈퇴·재사용 감지 때 지운다.
 ```
 

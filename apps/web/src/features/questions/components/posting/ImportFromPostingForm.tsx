@@ -4,50 +4,60 @@ import { useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { PostingItem } from '@/features/questions/components/posting/PostingItem';
 import { PostingQuestionItem } from '@/features/questions/components/posting/PostingQuestionItem';
-import { MOCK_POSTINGS } from '@/features/questions/mocks/mockPostings';
+import { usePostings } from '@/features/questions/hooks/usePostings';
 import { Button } from '@/shared/components/Button/Button';
 import { Select } from '@/shared/components/Select/Select';
-import type { BankCategory, BankQuestion } from '@/shared/types/questionBank';
-
-const ALL_POSTING_QUESTIONS = MOCK_POSTINGS.flatMap((posting) => posting.questions);
+import { createToast } from '@/shared/components/Toast/toastStore';
+import { useImportJobQuestions } from '@/shared/hooks/useImportJobQuestions';
+import type { BankCategory } from '@/shared/types/questionBank';
 
 interface ImportFromPostingFormProps {
   categories: BankCategory[];
   defaultCategoryId: number;
-  onImport: (categoryId: number, questions: Omit<BankQuestion, 'id' | 'categoryId'>[]) => void;
+  onImported: (categoryId: number) => void;
 }
 
 // 모달이 닫히면 함께 사라져 선택한 질문이 처음 상태로 돌아간다.
 export const ImportFromPostingForm = ({
   categories,
   defaultCategoryId,
-  onImport,
+  onImported,
 }: ImportFromPostingFormProps) => {
-  const [postingId, setPostingId] = useState(MOCK_POSTINGS[0]?.id);
+  const { data: postings = [] } = usePostings();
+  const importQuestions = useImportJobQuestions();
+  const [postingId, setPostingId] = useState<number>();
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [categoryId, setCategoryId] = useState(String(defaultCategoryId));
-  const posting = MOCK_POSTINGS.find((item) => item.id === postingId);
+  // 고르기 전에는 첫 공고를 보여 준다.
+  const posting = postings.find((item) => item.id === postingId) ?? postings[0];
 
   const updateSelected = (id: number, checked: boolean) =>
     setSelectedIds((prev) => (checked ? [...prev, id] : prev.filter((item) => item !== id)));
 
   const handleImport = () =>
-    onImport(
-      Number(categoryId),
-      ALL_POSTING_QUESTIONS.filter((question) => selectedIds.includes(question.id)).map(
-        ({ question, answer }) => ({ question, answer }),
-      ),
+    importQuestions.mutate(
+      { jobQuestionIds: selectedIds, categoryId: Number(categoryId) },
+      {
+        onSuccess: ({ data }) => {
+          const name = categories.find((item) => String(item.id) === categoryId)?.name;
+          createToast({
+            type: 'Success',
+            message: `질문 ${data.length}개를 ‘${name}’에 가져왔어요`,
+          });
+          onImported(Number(categoryId));
+        },
+      },
     );
 
   return (
     <>
       <div className='flex h-72.5 pt-3'>
         <ul className='flex w-65 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-subtle pt-3 pr-3 pb-4 pl-4'>
-          {MOCK_POSTINGS.map((item) => (
+          {postings.map((item) => (
             <li key={item.id}>
               <PostingItem
                 posting={item}
-                isActive={item.id === postingId}
+                isActive={item.id === posting?.id}
                 onClick={() => setPostingId(item.id)}
               />
             </li>
@@ -84,7 +94,10 @@ export const ImportFromPostingForm = ({
         <Dialog.Close asChild>
           <Button variant='Outline'>취소</Button>
         </Dialog.Close>
-        <Button disabled={selectedIds.length === 0} onClick={handleImport}>
+        <Button
+          disabled={selectedIds.length === 0 || importQuestions.isPending}
+          onClick={handleImport}
+        >
           {selectedIds.length}개 가져오기
         </Button>
       </div>

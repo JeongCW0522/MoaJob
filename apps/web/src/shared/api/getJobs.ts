@@ -1,4 +1,4 @@
-import type { ResponseJobs } from '@/features/dash/types/job';
+import type { ResponseJobs } from '@/shared/types/job';
 import { axiosInstance } from '@/shared/lib/api';
 
 // 필터 탭 개수를 세려면 전체 목록이 필요해 필터 없이 부르고, 필터·검색·정렬은 화면에서 한다.

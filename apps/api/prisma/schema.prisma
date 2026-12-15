@@ -1,7 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -10,8 +9,6 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
-
-// 나머지 모델(Job, BankQuestion 등)은 docs/api-spec.md 의 구현 순서대로 각 모듈을 만들 때 추가한다.
 
 enum Provider {
   kakao
@@ -29,6 +26,8 @@ model User {
   notifyClosed   Boolean        @default(true)
   refreshTokens  RefreshToken[]
   jobs           Job[]
+  bankCategories BankCategory[]
+  notifications  Notification[]
 
   @@unique([provider, providerId])
 }
@@ -44,23 +43,24 @@ model RefreshToken {
   @@index([userId])
 }
 
-
 model Job {
-  id             Int        @id @default(autoincrement())
+  id             Int            @id @default(autoincrement())
   userId         Int
-  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   url            String
   company        String
   position       String
   source         String
   employmentType String
-  dueDate        DateTime?  @db.Date // null 은 상시 채용이다.
-  appliedDate    DateTime?  @db.Date
-  isClosed       Boolean    @default(false)
-  retrospect     String     @default("")
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
+  dueDate        DateTime?      @db.Date // null 은 상시 채용이다.
+  appliedDate    DateTime?      @db.Date
+  isClosed       Boolean        @default(false)
+  retrospect     String         @default("")
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
   stages         JobStage[]
+  questions      JobQuestion[]
+  notifications  Notification[]
 
   @@unique([userId, url])
 }
@@ -88,4 +88,63 @@ model JobStage {
   result StageResult
 
   @@id([jobId, stage])
+}
+
+enum QuestionCategory {
+  company
+  personality
+  tech
+}
+
+model JobQuestion {
+  id        Int              @id @default(autoincrement())
+  jobId     Int
+  job       Job              @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  category  QuestionCategory
+  question  String
+  answer    String           @default("")
+  sortOrder Int // 작을수록 위. 새 질문은 가장 작은 값보다 1 작게 넣는다.
+
+  @@index([jobId])
+}
+
+model BankCategory {
+  id        Int            @id @default(autoincrement())
+  userId    Int
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  questions BankQuestion[]
+
+  @@unique([userId, name])
+}
+
+model BankQuestion {
+  id         Int          @id @default(autoincrement())
+  categoryId Int
+  category   BankCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  question   String
+  answer     String       @default("")
+  sortOrder  Int // JobQuestion 과 같다. 카테고리와 상관없이 회원의 질문 전체에서 매긴다.
+
+  @@index([categoryId])
+}
+
+enum NotificationType {
+  deadline
+  closed
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  userId    Int
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  jobId     Int
+  job       Job              @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  dueDate   DateTime         @db.Date // 알린 마감일. 크론이 두 번 돌아도 같은 알림을 또 만들지 않게 한다.
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@unique([jobId, type, dueDate])
+  @@index([userId])
 }

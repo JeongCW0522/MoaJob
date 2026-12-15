@@ -6,6 +6,11 @@ export const useCreateJob = () => {
 
   return useMutation({
     mutationFn: createJob,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['jobs'] }),
+    onSuccess: () => {
+      for (const key of ['todos', 'me']) {
+        void queryClient.invalidateQueries({ queryKey: [key] });
+      }
+      return queryClient.invalidateQueries({ queryKey: ['jobs'] });
+    },
   });
 };

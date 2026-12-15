@@ -1,32 +1,32 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { LogoFullIcon } from '@/assets';
 import { NotificationPanel } from '@/shared/components/Notification/NotificationPanel';
 import { NotificationBell } from '@/shared/components/NotificationBell/NotificationBell';
-import { MOCK_NOTIFICATIONS } from '@/shared/constants/mockNotifications';
 import { NAVIGATION, getIsActivePath } from '@/shared/constants/navigation';
 import { useMyProfile } from '@/shared/hooks/useMyProfile';
+import { useNotifications, useReadNotification } from '@/shared/hooks/useNotifications';
 import { ProfileButton } from '@/shared/layouts/ProfileButton';
 import { cn } from '@/shared/lib';
+import type { Notification } from '@/shared/types/notification';
 
 // Figma Composite > Header. 탭은 양옆 열의 폭을 같게 두어 가운데에 놓는다.
 const Header = () => {
   const pathname = usePathname();
+  const router = useRouter();
   const notificationPanelId = useId();
   const { data: profile } = useMyProfile();
-  // TODO(mock): 알림 API가 생기면 React Query 로 받아 읽음 처리를 useMutation 으로 바꾼다.
-  const [notifications, setNotifications] = useState(MOCK_NOTIFICATIONS);
+  const { data: notifications = [] } = useNotifications();
+  const readNotification = useReadNotification();
   const unreadCount = notifications.filter((notification) => !notification.read).length;
 
-  const handleRead = (id: number) => {
-    setNotifications((prev) => prev.map((item) => (item.id === id ? { ...item, read: true } : item)));
-  };
-
-  const handleReadAll = () => {
-    setNotifications((prev) => prev.map((item) => ({ ...item, read: true })));
+  const handleNotificationClick = ({ id, jobId, read }: Notification) => {
+    if (!read) readNotification.mutate(id);
+    document.getElementById(notificationPanelId)?.hidePopover();
+    router.push(`/jobs/${jobId}`);
   };
 
   return (
@@ -73,8 +73,9 @@ const Header = () => {
         <NotificationPanel
           id={notificationPanelId}
           notifications={notifications}
-          onRead={handleRead}
-          onReadAll={handleReadAll}
+          isPending={readNotification.isPending}
+          onSelect={handleNotificationClick}
+          onReadAll={() => readNotification.mutate(undefined)}
         />
         <div className='h-5 border-l border-default' />
         <ProfileButton name={profile?.name} email={profile?.email} />

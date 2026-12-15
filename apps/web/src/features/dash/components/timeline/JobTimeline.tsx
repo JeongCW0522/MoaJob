@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
-import type { Job } from '@/features/dash/types/job';
+import type { Job } from '@/shared/types/job';
 import type { TimelineTone } from '@/features/dash/types/timeline';
 import { getTimelineBars } from '@/features/dash/utils/getTimelineBars';
 import { Button } from '@/shared/components/Button/Button';

@@ -9,7 +9,12 @@ export const useDeleteJob = () => {
 
   return useMutation({
     mutationFn: deleteJob,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['jobs'] }),
+    onSuccess: () => {
+      for (const key of ['todos', 'postings', 'notifications', 'me']) {
+        void queryClient.invalidateQueries({ queryKey: [key] });
+      }
+      return queryClient.invalidateQueries({ queryKey: ['jobs'] });
+    },
     onError: (error) =>
       createToast({
         type: 'Error',

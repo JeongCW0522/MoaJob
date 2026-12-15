@@ -1,4 +1,4 @@
-import type { Job } from '@/features/dash/types/job';
+import type { Job } from '@/shared/types/job';
 
 export type TimelineTone = 'progress' | 'soon' | 'done';
 

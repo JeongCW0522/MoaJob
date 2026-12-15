@@ -19,3 +19,10 @@ export type JobDetail = {
 };
 
 export type ResponseJobDetail = CommonResponse<JobDetail>;
+
+// 바꿀 수 있는 기본 정보. 공고 링크는 바꿀 수 없다.
+export type JobInfo = Omit<JobDetail, 'id' | 'url' | 'stages' | 'retrospect' | 'updatedAt'>;
+
+// 한 번에 한 묶음만 바꾼다. 묶음마다 API 가 다르다.
+export type JobDetailUpdate =
+  { info: Partial<JobInfo> } | { stages: Partial<StageResults> } | { retrospect: string };

@@ -12,8 +12,7 @@ import {
 import { RetroCard } from '@/features/job-detail/components/retro/RetroCard';
 import { StageCard } from '@/features/job-detail/components/stage/StageCard';
 import { getIsNotFound, useJobDetail } from '@/features/job-detail/hooks/useJobDetail';
-import { getMockJobQuestions } from '@/features/job-detail/mocks/mockJobDetail';
-import type { JobDetail } from '@/features/job-detail/types/jobDetail';
+import { useUpdateJobDetail } from '@/features/job-detail/hooks/useUpdateJobDetail';
 import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { useDeleteJob } from '@/shared/hooks/useDeleteJob';
@@ -25,9 +24,8 @@ interface JobDetailContainerProps {
 
 export const JobDetailContainer = ({ jobId }: JobDetailContainerProps) => {
   const router = useRouter();
-  const { data, isPending, error } = useJobDetail(jobId);
-  // TODO(mock): 수정 API 가 생기면 변경마다 저장한다. 지금은 화면에서만 바꾼다.
-  const [patch, setPatch] = useState<Partial<JobDetail>>({});
+  const { data: job, isPending, error } = useJobDetail(jobId);
+  const updateJob = useUpdateJobDetail(jobId);
   const [editingId, setEditingId] = useState<EditingQuestionId>(null);
   const [isLeaveOpen, setIsLeaveOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -40,9 +38,6 @@ export const JobDetailContainer = ({ jobId }: JobDetailContainerProps) => {
     // 그 밖의 오류는 app/error.tsx 의 '일시적인 오류' 화면이 받는다.
     throw error;
   }
-
-  const job = { ...data, ...patch };
-  const updateJob = (next: Partial<JobDetail>) => setPatch((prev) => ({ ...prev, ...next }));
 
   const handleBack = (event: MouseEvent<HTMLAnchorElement>) => {
     if (editingId === null) return;
@@ -60,22 +55,18 @@ export const JobDetailContainer = ({ jobId }: JobDetailContainerProps) => {
 
   return (
     <div className='flex flex-col gap-5 pb-11'>
-      <JobDetailTopRow onBack={handleBack} />
+      <JobDetailTopRow updatedAt={job.updatedAt} onBack={handleBack} />
       <JobHeaderCard job={job} onDelete={() => setIsDeleteOpen(true)} />
-      <JobInfoCard job={job} onChange={updateJob} />
+      <JobInfoCard job={job} onChange={(info) => updateJob.mutate({ info })} />
       <StageCard
         stages={job.stages}
-        onChange={(stage, result) => updateJob({ stages: { ...job.stages, [stage]: result } })}
+        onChange={(stage, result) => updateJob.mutate({ stages: { [stage]: result } })}
       />
-      <QuestionsCard
-        initialQuestions={getMockJobQuestions(jobId)}
-        editingId={editingId}
-        onEditingIdChange={setEditingId}
-      />
+      <QuestionsCard jobId={jobId} editingId={editingId} onEditingIdChange={setEditingId} />
       <RetroCard
         isOpen={getIsResultFinal(job.stages)}
         value={job.retrospect}
-        onChange={(retrospect) => updateJob({ retrospect })}
+        onSave={(retrospect) => updateJob.mutate({ retrospect })}
       />
 
       <ConfirmModal

@@ -14,6 +14,7 @@ interface QuestionEditorProps {
   initialQuestion?: QuestionDraft;
   // 카테고리 배지 자리. 화면마다 고정 배지나 카테고리 선택을 넣는다.
   category: ReactNode;
+  isSaving: boolean;
   onCancel: () => void;
   onSave: (draft: QuestionDraft) => void;
 }
@@ -22,6 +23,7 @@ interface QuestionEditorProps {
 export const QuestionEditor = ({
   initialQuestion = { question: '', answer: '' },
   category,
+  isSaving,
   onCancel,
   onSave,
 }: QuestionEditorProps) => {
@@ -54,7 +56,7 @@ export const QuestionEditor = ({
         <Button variant='Outline' size='s' onClick={onCancel}>
           취소
         </Button>
-        <Button size='s' disabled={!draft.question.trim()} onClick={handleSave}>
+        <Button size='s' disabled={!draft.question.trim() || isSaving} onClick={handleSave}>
           저장
         </Button>
       </div>

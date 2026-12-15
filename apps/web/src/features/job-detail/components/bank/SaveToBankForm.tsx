@@ -4,18 +4,14 @@ import { useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useRouter } from 'next/navigation';
 import { Folder } from 'lucide-react';
-import { MOCK_BANK_CATEGORIES } from '@/features/job-detail/mocks/mockQuestionBank';
 import type { JobQuestion } from '@/shared/types/question';
 import { Button } from '@/shared/components/Button/Button';
 import { Checkbox } from '@/shared/components/Checkbox/Checkbox';
 import { Input } from '@/shared/components/Input/Input';
 import { Select } from '@/shared/components/Select/Select';
 import { createToast } from '@/shared/components/Toast/toastStore';
-
-const CATEGORY_OPTIONS = MOCK_BANK_CATEGORIES.map((category) => ({
-  value: category.name,
-  label: category.name,
-}));
+import { useBankCategories } from '@/shared/hooks/useBankCategories';
+import { useImportJobQuestions } from '@/shared/hooks/useImportJobQuestions';
 
 interface SaveToBankFormProps {
   question: JobQuestion;
@@ -25,6 +21,8 @@ interface SaveToBankFormProps {
 // 모달이 닫히면 함께 사라져 입력값이 처음 상태로 돌아간다.
 export const SaveToBankForm = ({ question, onClose }: SaveToBankFormProps) => {
   const router = useRouter();
+  const { data: categories = [] } = useBankCategories();
+  const importQuestions = useImportJobQuestions();
   const hasAnswer = !!question.answer.trim();
   const [category, setCategory] = useState('');
   const [isNewCategory, setIsNewCategory] = useState(false);
@@ -32,13 +30,25 @@ export const SaveToBankForm = ({ question, onClose }: SaveToBankFormProps) => {
   const categoryName = category.trim();
 
   const handleSave = () => {
-    // TODO(mock): 질문 은행 API 가 생기면 질문과 (선택 시) 답변을 저장한다.
-    createToast({
-      type: 'Success',
-      message: `질문 은행의 ‘${categoryName}’에 저장했어요`,
-      action: { label: '보러 가기', onClick: () => router.push('/questions') },
-    });
-    onClose();
+    // 새 이름으로 이미 있는 카테고리를 적었으면 그 카테고리에 저장한다.
+    const existing = categories.find((item) => item.name === categoryName);
+    importQuestions.mutate(
+      {
+        jobQuestionIds: [question.id],
+        withAnswer,
+        ...(existing ? { categoryId: existing.id } : { categoryName }),
+      },
+      {
+        onSuccess: () => {
+          createToast({
+            type: 'Success',
+            message: `질문 은행의 ‘${categoryName}’에 저장했어요`,
+            action: { label: '보러 가기', onClick: () => router.push('/questions') },
+          });
+          onClose();
+        },
+      },
+    );
   };
 
   return (
@@ -67,7 +77,7 @@ export const SaveToBankForm = ({ question, onClose }: SaveToBankFormProps) => {
             <Select
               label='저장할 카테고리'
               icon={<Folder />}
-              options={CATEGORY_OPTIONS}
+              options={categories.map(({ name }) => ({ value: name, label: name }))}
               value={category || undefined}
               onValueChange={setCategory}
               className='w-full'
@@ -96,7 +106,7 @@ export const SaveToBankForm = ({ question, onClose }: SaveToBankFormProps) => {
         <Dialog.Close asChild>
           <Button variant='Outline'>취소</Button>
         </Dialog.Close>
-        <Button disabled={!categoryName} onClick={handleSave}>
+        <Button disabled={!categoryName || importQuestions.isPending} onClick={handleSave}>
           저장
         </Button>
       </div>

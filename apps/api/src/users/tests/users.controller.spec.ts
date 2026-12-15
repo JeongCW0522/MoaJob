@@ -17,6 +17,7 @@ describe('/me 와 JwtAuthGuard', () => {
   const findUnique = vi.fn();
   const deleteMany = vi.fn();
   const updateMany = vi.fn();
+  const count = vi.fn();
 
   const getMe = (authorization?: string) => {
     const req = request(app.getHttpServer()).get('/me');
@@ -30,7 +31,10 @@ describe('/me 와 JwtAuthGuard', () => {
       providers: [
         AppService,
         UsersService,
-        { provide: PrismaService, useValue: { user: { findUnique, deleteMany, updateMany } } },
+        {
+          provide: PrismaService,
+          useValue: { user: { findUnique, deleteMany, updateMany }, bankQuestion: { count } },
+        },
         { provide: APP_GUARD, useClass: JwtAuthGuard },
       ],
     }).compile();
@@ -55,18 +59,21 @@ describe('/me 와 JwtAuthGuard', () => {
       provider: 'kakao',
       providerId: '123',
       joinedAt: new Date('2026-03-01T16:00:00Z'),
+      _count: { jobs: 3 },
     });
+    count.mockResolvedValue(12);
 
     const res = await getMe(`Bearer ${jwt.sign({ sub: 7 })}`).expect(200);
 
-    expect(findUnique).toHaveBeenCalledWith({ where: { id: 7 } });
+    expect(findUnique.mock.calls[0][0]).toMatchObject({ where: { id: 7 } });
+    expect(count).toHaveBeenCalledWith({ where: { category: { userId: 7 } } });
     expect(res.body).toEqual({
       name: '김개발',
       email: 'dev@kakao.com',
       provider: 'kakao',
       joinedAt: '2026-03-02',
-      jobCount: 0,
-      questionCount: 0,
+      jobCount: 3,
+      questionCount: 12,
     });
   });
 

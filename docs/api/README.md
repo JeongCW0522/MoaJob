@@ -64,47 +64,47 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | jobs | POST | `/jobs/preview` | 링크로 공고 미리보기 | 완료 |
 | jobs | POST | `/jobs` | 공고 추가 | 완료 |
 | jobs | GET | `/jobs` | 공고 목록 | 완료 |
-| jobs | GET | `/todos` | 이번 주 할 일 | 미구현 |
+| jobs | GET | `/todos` | 이번 주 할 일 | 완료 |
 | jobs | GET | `/jobs/{jobId}` | 공고 상세 | 완료 |
-| jobs | PATCH | `/jobs/{jobId}` | 기본 정보 수정 | 미구현 |
-| jobs | PATCH | `/jobs/{jobId}/stages` | 전형 결과 수정 | 미구현 |
-| jobs | PUT | `/jobs/{jobId}/retrospect` | 회고 저장 | 미구현 |
+| jobs | PATCH | `/jobs/{jobId}` | 기본 정보 수정 | 완료 |
+| jobs | PATCH | `/jobs/{jobId}/stages` | 전형 결과 수정 | 완료 |
+| jobs | PUT | `/jobs/{jobId}/retrospect` | 회고 저장 | 완료 |
 | jobs | DELETE | `/jobs/{jobId}` | 공고 삭제 | 완료 |
-| job-questions | GET | `/jobs/{jobId}/questions` | 공고 면접 질문 목록 | 미구현 |
-| job-questions | POST | `/jobs/{jobId}/questions` | 질문 추가 | 미구현 |
-| job-questions | PATCH | `/jobs/{jobId}/questions/{questionId}` | 질문 수정 | 미구현 |
-| job-questions | DELETE | `/jobs/{jobId}/questions/{questionId}` | 질문 삭제 | 미구현 |
-| job-questions | PUT | `/jobs/{jobId}/questions/order` | 질문 순서 변경 | 미구현 |
-| job-questions | POST | `/jobs/{jobId}/questions/import` | 질문 은행에서 가져오기 | 미구현 |
-| job-questions | POST | `/bank/questions/import` | 공고 질문을 질문 은행에 저장 | 미구현 |
-| bank | GET | `/bank/categories` | 카테고리 목록 | 미구현 |
-| bank | POST | `/bank/categories` | 카테고리 추가 | 미구현 |
-| bank | PATCH | `/bank/categories/{categoryId}` | 카테고리 이름 변경 | 미구현 |
-| bank | DELETE | `/bank/categories/{categoryId}` | 카테고리 삭제 | 미구현 |
-| bank | GET | `/bank/questions` | 질문 목록 | 미구현 |
-| bank | POST | `/bank/questions` | 질문 추가 | 미구현 |
-| bank | PATCH | `/bank/questions/{questionId}` | 질문 수정 | 미구현 |
-| bank | DELETE | `/bank/questions/{questionId}` | 질문 삭제 | 미구현 |
-| bank | PUT | `/bank/questions/order` | 질문 순서 변경 | 미구현 |
-| bank | GET | `/jobs/questions` | 공고별 질문 묶음 | 미구현 |
-| notifications | GET | `/notifications` | 알림 내역 | 미구현 |
-| notifications | PATCH | `/notifications/{notificationId}/read` | 알림 하나 읽음 | 미구현 |
-| notifications | PATCH | `/notifications/read-all` | 모두 읽음 | 미구현 |
+| job-questions | GET | `/jobs/{jobId}/questions` | 공고 면접 질문 목록 | 완료 |
+| job-questions | POST | `/jobs/{jobId}/questions` | 질문 추가 | 완료 |
+| job-questions | PATCH | `/jobs/{jobId}/questions/{questionId}` | 질문 수정 | 완료 |
+| job-questions | DELETE | `/jobs/{jobId}/questions/{questionId}` | 질문 삭제 | 완료 |
+| job-questions | PUT | `/jobs/{jobId}/questions/order` | 질문 순서 변경 | 완료 |
+| job-questions | POST | `/jobs/{jobId}/questions/import` | 질문 은행에서 가져오기 | 완료 |
+| job-questions | POST | `/bank/questions/import` | 공고 질문을 질문 은행에 저장 | 완료 |
+| bank | GET | `/bank/categories` | 카테고리 목록 | 완료 |
+| bank | POST | `/bank/categories` | 카테고리 추가 | 완료 |
+| bank | PATCH | `/bank/categories/{categoryId}` | 카테고리 이름 변경 | 완료 |
+| bank | DELETE | `/bank/categories/{categoryId}` | 카테고리 삭제 | 완료 |
+| bank | GET | `/bank/questions` | 질문 목록 | 완료 |
+| bank | POST | `/bank/questions` | 질문 추가 | 완료 |
+| bank | PATCH | `/bank/questions/{questionId}` | 질문 수정 | 완료 |
+| bank | DELETE | `/bank/questions/{questionId}` | 질문 삭제 | 완료 |
+| bank | PUT | `/bank/questions/order` | 질문 순서 변경 | 완료 |
+| bank | GET | `/jobs/questions` | 공고별 질문 묶음 | 완료 |
+| notifications | GET | `/notifications` | 알림 내역 | 완료 |
+| notifications | PATCH | `/notifications/{notificationId}/read` | 알림 하나 읽음 | 완료 |
+| notifications | PATCH | `/notifications/read-all` | 모두 읽음 | 완료 |
 
 `POST /bank/questions/import` 는 공고 상세 화면에서 부르므로 [job-questions.md](job-questions.md)에 적었다.
 
 ## 화면별로 부르는 API
 
-웹에서 목데이터를 API로 바꿀 때 보는 표다. "웹 파일" 은 지금 `// TODO(mock)` 이 있는 자리다. 경로는 `apps/web/src` 기준이다.
+화면이 어느 API를 어디서 부르는지 보는 표다. 목데이터는 모두 API로 바꿨다. 경로는 `apps/web/src` 기준이다.
 
 ### 공통 헤더 (로그인 뒤 모든 화면)
 
 | 언제 | API | 웹 파일 |
 |---|---|---|
 | 화면을 열 때 | `GET /me` → 프로필 버튼의 이름 | 연결 완료(`shared/hooks/useMyProfile.ts`) |
-| 화면을 열 때 | `GET /notifications` → 종 아이콘의 안 읽은 수, 알림 패널 | `shared/layouts/Header.tsx`, `shared/constants/mockNotifications.ts` |
-| 알림 하나를 누를 때 | `PATCH /notifications/{id}/read` 후 `/jobs/{jobId}` 로 이동 | `shared/layouts/Header.tsx`, `shared/components/Notification/NotificationPanel.tsx` |
-| "모두 읽음" 을 누를 때 | `PATCH /notifications/read-all` | `shared/layouts/Header.tsx` |
+| 화면을 열 때 | `GET /notifications` → 종 아이콘의 안 읽은 수, 알림 패널 | 연결 완료(`shared/hooks/useNotifications.ts`) |
+| 알림 하나를 누를 때 | `PATCH /notifications/{id}/read` 후 `/jobs/{jobId}` 로 이동 | 연결 완료(`shared/hooks/useNotifications.ts`) |
+| "모두 읽음" 을 누를 때 | `PATCH /notifications/read-all` | 연결 완료(`shared/hooks/useNotifications.ts`) |
 | 프로필 메뉴 "로그아웃" | `POST /auth/logout` 후 `/login` | 연결 완료(`shared/hooks/useLogout.ts`) |
 | 앱을 열었는데 localStorage 에 토큰이 없을 때 | `POST /auth/refresh` → 받은 `accessToken` 저장 | axios 인스턴스(아직 없음. `shared/lib` 에 만든다) |
 | 아무 요청이 401일 때 | `POST /auth/refresh` 후 다시 요청 | axios 인스턴스 |
@@ -119,8 +119,8 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 
 | 언제 | API | 웹 파일 |
 |---|---|---|
-| 화면을 열 때 | `GET /jobs` → Hero, 타임라인, 필터 탭 개수, 공고 목록 | 연결 완료(`features/dash/hooks/useJobs.ts`) |
-| 화면을 열 때 | `GET /todos` → 이번 주 할 일 | `features/dash/mocks/mockTodos.ts` |
+| 화면을 열 때 | `GET /jobs` → Hero, 타임라인, 필터 탭 개수, 공고 목록 | 연결 완료(`shared/hooks/useJobs.ts`) |
+| 화면을 열 때 | `GET /todos` → 이번 주 할 일 | 연결 완료(`features/dash/hooks/useTodos.ts`) |
 | 할 일을 누를 때 | 없음. `/jobs/{id}` 로 이동 | `features/dash/components/todo/TodoPanel.tsx` |
 | 공고 삭제 토스트가 사라질 때 | `DELETE /jobs/{jobId}` (실행 취소를 누르면 부르지 않는다) | 연결 완료(`shared/hooks/useDeleteJob.ts`) |
 | "공고 추가" 모달 | 아래 "공고 추가 모달" | |
@@ -139,27 +139,27 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | 언제 | API | 웹 파일 |
 |---|---|---|
 | 화면을 열 때 | `GET /jobs/{jobId}` → 헤더, 기본 정보, 전형 단계, 회고 | 연결 완료(`features/job-detail/hooks/useJobDetail.ts`). 404 면 삭제된 공고 화면을 보여 준다. |
-| 화면을 열 때 | `GET /jobs/{jobId}/questions` → 면접 질문 카드 | `components/questions/QuestionsCard.tsx` |
-| 기본 정보를 고칠 때 | `PATCH /jobs/{jobId}` | `components/info/JobInfoCard.tsx` |
-| 전형 결과를 고칠 때 | `PATCH /jobs/{jobId}/stages` | `components/stage/StageCard.tsx` |
-| 회고를 쓸 때 | `PUT /jobs/{jobId}/retrospect` (저장 시점은 웹이 정한다) | `components/retro/RetroCard.tsx` |
+| 화면을 열 때 | `GET /jobs/{jobId}/questions` → 면접 질문 카드 | 연결 완료(`hooks/useJobQuestions.ts`) |
+| 기본 정보를 고칠 때 | `PATCH /jobs/{jobId}` | 연결 완료(`hooks/useUpdateJobDetail.ts`) |
+| 전형 결과를 고칠 때 | `PATCH /jobs/{jobId}/stages` | 연결 완료(`hooks/useUpdateJobDetail.ts`) |
+| 회고를 쓸 때 | `PUT /jobs/{jobId}/retrospect` (입력을 0.8초 멈추거나 칸을 벗어나면 저장) | 연결 완료(`hooks/useUpdateJobDetail.ts`) |
 | "자동 저장됨 · 방금 전" | 마지막으로 받은 `updatedAt` 으로 표시 | `components/header/JobDetailTopRow.tsx` |
 | 공고 삭제 | `DELETE /jobs/{jobId}` 후 `/` | 연결 완료(`shared/hooks/useDeleteJob.ts`) |
-| 질문 추가·수정·삭제 | `POST`·`PATCH`·`DELETE /jobs/{jobId}/questions/...` | `components/questions/QuestionsCard.tsx` |
-| 질문 끌어서 순서 바꾸기 | `PUT /jobs/{jobId}/questions/order` | `components/questions/QuestionsCard.tsx` |
-| "질문 은행에서 가져오기" 모달 | `GET /bank/categories`, `GET /bank/questions` 로 고르고 `POST /jobs/{jobId}/questions/import` | `components/bank/ImportFromBankForm.tsx`, `mocks/mockQuestionBank.ts` |
-| "질문 은행에 저장" 모달 | `GET /bank/categories` 로 고르고 `POST /bank/questions/import` | `components/bank/SaveToBankForm.tsx` |
+| 질문 추가·수정·삭제 | `POST`·`PATCH`·`DELETE /jobs/{jobId}/questions/...` | 연결 완료(`hooks/useJobQuestionMutations.ts`) |
+| 질문 끌어서 순서 바꾸기 | `PUT /jobs/{jobId}/questions/order` | 연결 완료(`hooks/useJobQuestionMutations.ts`) |
+| "질문 은행에서 가져오기" 모달 | `GET /bank/categories`, `GET /bank/questions` 로 고르고 `POST /jobs/{jobId}/questions/import` | 연결 완료(`shared/hooks/useImportBankQuestions.ts`) |
+| "질문 은행에 저장" 모달 | `GET /bank/categories` 로 고르고 `POST /bank/questions/import` | 연결 완료(`shared/hooks/useImportJobQuestions.ts`) |
 
 ### 면접 질문 `/questions`
 
 | 언제 | API | 웹 파일 |
 |---|---|---|
-| 화면을 열 때 | `GET /bank/categories`, `GET /bank/questions` | `features/questions/mocks/mockQuestionBank.ts`, `QuestionsContainer.tsx` |
-| 카테고리 추가·이름 변경·삭제 | `POST`·`PATCH`·`DELETE /bank/categories/...` | `components/category/CategoryFormModal.tsx`, `CategoryPanel.tsx` |
-| 질문 추가·수정·삭제 | `POST`·`PATCH`·`DELETE /bank/questions/...` | `components/list/QuestionPanel.tsx` |
-| 질문 끌어서 순서 바꾸기 | `PUT /bank/questions/order` | `components/list/QuestionPanel.tsx` |
-| "공고에서 가져오기" 모달 | `GET /jobs/questions` 로 고르고 `POST /bank/questions/import` | `components/posting/ImportFromPostingForm.tsx`, `mocks/mockPostings.ts` |
-| 질문의 "공고로 보내기" 모달 | `GET /jobs` 로 공고를 고르고 `POST /jobs/{jobId}/questions/import` | `components/posting/SendToJobForm.tsx` |
+| 화면을 열 때 | `GET /bank/categories`, `GET /bank/questions` | 연결 완료(`shared/hooks/useBankCategories.ts`, `useBankQuestions.ts`) |
+| 카테고리 추가·이름 변경·삭제 | `POST`·`PATCH`·`DELETE /bank/categories/...` | 연결 완료(`hooks/useBankCategoryMutations.ts`) |
+| 질문 추가·수정·삭제 | `POST`·`PATCH`·`DELETE /bank/questions/...` | 연결 완료(`hooks/useBankQuestionMutations.ts`) |
+| 질문 끌어서 순서 바꾸기 | `PUT /bank/questions/order` | 연결 완료(`hooks/useBankQuestionMutations.ts`) |
+| "공고에서 가져오기" 모달 | `GET /jobs/questions` 로 고르고 `POST /bank/questions/import` | 연결 완료(`hooks/usePostings.ts`, `shared/hooks/useImportJobQuestions.ts`) |
+| 질문의 "공고로 보내기" 모달 | `GET /jobs` 로 공고를 고르고 `POST /jobs/{jobId}/questions/import` | 연결 완료(`shared/hooks/useImportBankQuestions.ts`) |
 
 ### 마이페이지 `/mypage`
 
@@ -178,20 +178,16 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 
 | 응답 | 웹 타입 |
 |---|---|
-| 공고 목록의 한 항목 | `Job` (`features/dash/types/job.ts`) |
+| 공고 목록의 한 항목 | `Job` (`shared/types/job.ts`) |
 | 할 일 | `Todo` (`features/dash/types/todo.ts`) |
 | 미리보기 결과 | `JobPreview` (`features/job-create/types/jobCreate.ts`) |
 | 공고 추가 요청 | `CreateJobRequest` (같은 파일) |
-| 공고 상세 | `JobDetail` (`features/job-detail/types/jobDetail.ts`), 단 `updatedAt` 추가 |
+| 공고 상세 | `JobDetail` (`features/job-detail/types/jobDetail.ts`) |
 | 공고 면접 질문 | `JobQuestion` (`shared/types/question.ts`) |
 | 질문 은행 | `BankCategory`, `BankQuestion` (`shared/types/questionBank.ts`) |
 | 공고별 질문 묶음 | `Posting` (`features/questions/types/questions.ts`) |
 | 내 정보 | `MyProfile` (`shared/types/myProfile.ts`) |
 | 알림 설정 | `NotificationSettings` (`features/mypage/types/notificationSettings.ts`) |
-| 알림 | `Notification` (`shared/types/notification.ts`), 단 `time` 대신 `createdAt`, `jobId` 추가 |
+| 알림 | `Notification` (`shared/types/notification.ts`) |
 
-웹 타입과 다른 곳:
-
-- `Job.dueDate`: 목데이터는 `12.06 (토)` 같은 화면용 문자열이지만 API는 `YYYY-MM-DD` 를 준다. 웹이 `getDateLabel` 로 바꿔 보여 준다.
-- `Notification.time`: API는 `createdAt` 을 주고, 웹이 "방금 전·2시간 전" 으로 바꾼다. 누르면 이동할 `jobId` 도 준다.
-- `JobDetail.updatedAt`: "자동 저장됨" 표시에 쓰려고 API에만 있다. 웹 타입에 추가한다.
+`Job.dueDate`·`Notification.createdAt` 은 웹이 `getDateLabel`·`getTimeAgo` 로 화면용 문구로 바꾼다.

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Check, ChevronRight, Clock, FilePenLine, Pencil } from 'lucide-react';
 import type { Todo, TodoType } from '@/features/dash/types/todo';
 import { cn } from '@/shared/lib';
@@ -39,9 +40,8 @@ export const TodoPanel = ({ todos }: TodoPanelProps) => {
 
             return (
               <li key={id}>
-                {/* TODO(mock): 공고 상세 화면이 생기면 그 공고로 이동한다. */}
-                <button
-                  type='button'
+                <Link
+                  href={`/jobs/${id}`}
                   className='flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition hover:bg-action-ghost-hover'
                 >
                   <span
@@ -69,7 +69,7 @@ export const TodoPanel = ({ todos }: TodoPanelProps) => {
                     aria-hidden='true'
                     className='size-4 shrink-0 text-neutral-subtle'
                   />
-                </button>
+                </Link>
               </li>
             );
           })}

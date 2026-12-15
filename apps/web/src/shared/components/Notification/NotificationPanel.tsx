@@ -1,11 +1,13 @@
 import { NotificationItem } from '@/shared/components/Notification/NotificationItem';
 import { cn } from '@/shared/lib';
 import type { Notification } from '@/shared/types/notification';
+import { getTimeAgo } from '@/shared/utils/date';
 
 interface NotificationPanelProps {
   id: string;
   notifications: Notification[];
-  onRead: (id: number) => void;
+  isPending: boolean;
+  onSelect: (notification: Notification) => void;
   onReadAll: () => void;
 }
 
@@ -13,7 +15,8 @@ interface NotificationPanelProps {
 export const NotificationPanel = ({
   id,
   notifications,
-  onRead,
+  isPending,
+  onSelect,
   onReadAll,
 }: NotificationPanelProps) => {
   const hasUnread = notifications.some((notification) => !notification.read);
@@ -29,26 +32,33 @@ export const NotificationPanel = ({
         <h2 className='flex-1 typo-subtitle-medium text-neutral-default'>알림</h2>
         <button
           type='button'
-          disabled={!hasUnread}
+          disabled={!hasUnread || isPending}
           onClick={onReadAll}
           className='typo-caption-medium text-primary-default transition hover:text-primary-hover disabled:text-primary-disabled'
         >
           모두 읽음
         </button>
       </div>
-      <ul>
-        {notifications.map(({ id: notificationId, message, time, read }) => (
+      {notifications.length === 0 && (
+        <p className='py-10 text-center typo-caption-regular text-neutral-subtle'>
+          아직 받은 알림이 없어요
+        </p>
+      )}
+      <ul className='max-h-100 overflow-y-auto'>
+        {notifications.map((notification) => (
           // 안 읽은 알림은 연보라 배경이라 border/subtle 이 묻혀서 Primary/200 으로 긋는다.
           <li
-            key={notificationId}
-            className={cn('not-last:border-b', read ? 'border-subtle' : 'border-primary-200')}
+            key={notification.id}
+            className={cn(
+              'not-last:border-b',
+              notification.read ? 'border-subtle' : 'border-primary-200',
+            )}
           >
-            {/* TODO(mock): 공고 상세 화면이 생기면 그 공고로 이동한다. */}
             <NotificationItem
-              message={message}
-              time={time}
-              read={read}
-              onClick={() => onRead(notificationId)}
+              message={notification.message}
+              time={getTimeAgo(notification.createdAt)}
+              read={notification.read}
+              onClick={() => onSelect(notification)}
             />
           </li>
         ))}

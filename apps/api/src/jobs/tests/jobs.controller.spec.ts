@@ -17,6 +17,7 @@ describe('/jobs', () => {
   const findMany = vi.fn();
   const deleteMany = vi.fn();
   const findFirst = vi.fn();
+  const update = vi.fn();
 
   const body = {
     url: 'https://www.wanted.co.kr/wd/231544',
@@ -46,6 +47,7 @@ describe('/jobs', () => {
               findMany: (args: unknown) => findMany(args),
               deleteMany: (args: unknown) => deleteMany(args),
               findFirst: (args: unknown) => findFirst(args),
+              update: (args: unknown) => update(args),
               create: async (args: unknown) => {
                 const result: unknown = create(args);
                 if (result instanceof Error) throw result;
@@ -68,6 +70,7 @@ describe('/jobs', () => {
     findMany.mockReset();
     deleteMany.mockReset();
     findFirst.mockReset();
+    update.mockReset();
   });
   afterAll(() => app.close());
 
@@ -291,6 +294,55 @@ describe('/jobs', () => {
         const res = await getJob(id).expect(404);
         expect(res.body).toEqual({ code: 'NOT_FOUND', message: '공고를 찾을 수 없어요' });
       }
+    });
+  });
+
+  it('GET /jobs/questions 는 공고 상세로 읽지 않는다', async () => {
+    findMany.mockReturnValue([]);
+    await request(app.getHttpServer())
+      .get('/jobs/questions')
+      .set('Authorization', `Bearer ${jwt.sign({ sub: 7 })}`)
+      .expect(200, []);
+    expect(findFirst).not.toHaveBeenCalled();
+  });
+
+  describe('공고 수정', () => {
+    const send = (method: 'patch' | 'put', path: string, data: object) =>
+      request(app.getHttpServer())
+        [method](`/jobs/11${path}`)
+        .set('Authorization', `Bearer ${jwt.sign({ sub: 7 })}`)
+        .send(data);
+
+    beforeEach(() => update.mockReturnValue({ id: 11, stages: [] }));
+
+    it('보낸 필드만 바꾸고 url 은 무시한다', async () => {
+      const patch = { company: ' 토스 ', dueDate: null, appliedDate: '2026-11-26' };
+      await send('patch', '', { ...patch, url: 'https://x.com' }).expect(200);
+      expect(update.mock.calls[0][0]).toMatchObject({ where: { id: 11, userId: 7 } });
+      expect(update.mock.calls[0][0].data).toEqual({
+        company: '토스',
+        dueDate: null,
+        appliedDate: new Date('2026-11-26'),
+      });
+    });
+
+    it('보낸 단계만 바꾼다', async () => {
+      await send('patch', '/stages', { assignment: 'Pass' }).expect(200);
+      expect(update.mock.calls[0][0].data.stages.update).toEqual([
+        {
+          where: { jobId_stage: { jobId: 11, stage: 'assignment' } },
+          data: { result: 'Pass' },
+        },
+      ]);
+    });
+
+    it('값이 틀리면 400 이고 바꾸지 않는다', async () => {
+      await send('patch', '', { company: ' ' }).expect(400);
+      await send('patch', '', { appliedDate: '2026-02-30' }).expect(400);
+      await send('patch', '', { isClosed: 'true' }).expect(400);
+      await send('patch', '/stages', { first: 'toString' }).expect(400);
+      await send('put', '/retrospect', {}).expect(400);
+      expect(update).not.toHaveBeenCalled();
     });
   });
 });

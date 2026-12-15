@@ -1,5 +1,5 @@
 import { MascotSearchIcon } from '@/assets';
-import type { JobFilter } from '@/features/dash/types/job';
+import type { JobFilter } from '@/shared/types/job';
 import { Button } from '@/shared/components/Button/Button';
 import { EmptyState } from '@/shared/components/EmptyState/EmptyState';
 

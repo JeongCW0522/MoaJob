@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { getJobs } from '@/features/dash/api/getJobs';
+import { getJobs } from '@/shared/api/getJobs';
 
 export const useJobs = () =>
   useQuery({

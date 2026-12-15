@@ -13,6 +13,7 @@ interface CategoryFormModalProps {
   mode?: CategoryFormMode;
   initialName?: string;
   existingNames: string[];
+  isPending: boolean;
   onClose: () => void;
   onSubmit: (name: string) => void;
 }
@@ -22,6 +23,7 @@ export const CategoryFormModal = ({
   mode,
   initialName,
   existingNames,
+  isPending,
   onClose,
   onSubmit,
 }: CategoryFormModalProps) => {
@@ -37,6 +39,7 @@ export const CategoryFormModal = ({
           mode={mode}
           initialName={initialName}
           existingNames={existingNames}
+          isPending={isPending}
           onSubmit={onSubmit}
         />
       )}

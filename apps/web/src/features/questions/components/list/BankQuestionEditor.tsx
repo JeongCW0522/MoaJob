@@ -11,6 +11,7 @@ interface BankQuestionEditorProps {
   categories: BankCategory[];
   // '전체' 에서는 어느 카테고리에 넣을지 배지를 눌러 고른다.
   canChangeCategory: boolean;
+  isSaving: boolean;
   onCancel: () => void;
   onSave: (question: Omit<BankQuestion, 'id'>) => void;
 }
@@ -19,6 +20,7 @@ export const BankQuestionEditor = ({
   initialQuestion,
   categories,
   canChangeCategory,
+  isSaving,
   onCancel,
   onSave,
 }: BankQuestionEditorProps) => {
@@ -44,6 +46,7 @@ export const BankQuestionEditor = ({
           <Badge color='Primary'>{category?.name}</Badge>
         )
       }
+      isSaving={isSaving}
       onCancel={onCancel}
       onSave={(draft) => onSave({ ...draft, categoryId })}
     />

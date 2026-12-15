@@ -6,6 +6,8 @@ import { Download, Plus } from 'lucide-react';
 import { DetailCard } from '@/features/job-detail/components/DetailCard';
 import { ImportFromBankModal } from '@/features/job-detail/components/bank/ImportFromBankModal';
 import { JobQuestionEditor } from '@/features/job-detail/components/questions/JobQuestionEditor';
+import { useJobQuestionMutations } from '@/features/job-detail/hooks/useJobQuestionMutations';
+import { useJobQuestions } from '@/features/job-detail/hooks/useJobQuestions';
 import { SaveToBankModal } from '@/features/job-detail/components/bank/SaveToBankModal';
 import { Button } from '@/shared/components/Button/Button';
 import { EmptyState } from '@/shared/components/EmptyState/EmptyState';
@@ -13,7 +15,6 @@ import { FilterTab } from '@/shared/components/FilterTab/FilterTab';
 import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { QuestionItem } from '@/shared/components/QuestionItem/QuestionItem';
 import { SortableList } from '@/shared/components/SortableList/SortableList';
-import { createToast } from '@/shared/components/Toast/toastStore';
 import { QUESTION_CATEGORIES } from '@/shared/constants/questionCategories';
 import type { JobQuestion, QuestionCategory } from '@/shared/types/question';
 
@@ -22,27 +23,21 @@ export type EditingQuestionId = number | 'new' | null;
 
 const NEW_QUESTION: Omit<JobQuestion, 'id'> = { category: 'tech', question: '', answer: '' };
 
-let nextQuestionId = 1000;
-
 const getCategoryBadge = (value: QuestionCategory) => {
   const category = QUESTION_CATEGORIES.find((item) => item.value === value);
   return { label: category?.label ?? '', color: category?.color ?? 'Neutral' };
 };
 
 interface QuestionsCardProps {
-  initialQuestions: JobQuestion[];
+  jobId: number;
   editingId: EditingQuestionId;
   onEditingIdChange: (id: EditingQuestionId) => void;
 }
 
 // Figma 공고 상세 > 면접 예상 질문
-export const QuestionsCard = ({
-  initialQuestions,
-  editingId,
-  onEditingIdChange,
-}: QuestionsCardProps) => {
-  // TODO(mock): 질문 API 가 생기면 서버 목록을 쓰고 변경마다 저장한다.
-  const [questions, setQuestions] = useState(initialQuestions);
+export const QuestionsCard = ({ jobId, editingId, onEditingIdChange }: QuestionsCardProps) => {
+  const { data: questions = [], isPending, isError } = useJobQuestions(jobId);
+  const { saveQuestion, deleteQuestion, updateOrder } = useJobQuestionMutations(jobId);
   const [filter, setFilter] = useState<QuestionCategory>();
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<JobQuestion>();
@@ -63,43 +58,33 @@ export const QuestionsCard = ({
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
 
-  const updateOrder = (activeId: number, overId: number) =>
-    setQuestions((prev) =>
+  const handleReorder = (activeId: number, overId: number) =>
+    updateOrder.mutate(
       arrayMove(
-        prev,
-        prev.findIndex((question) => question.id === activeId),
-        prev.findIndex((question) => question.id === overId),
+        questions,
+        questions.findIndex((question) => question.id === activeId),
+        questions.findIndex((question) => question.id === overId),
       ),
     );
 
-  const handleSave = (id: EditingQuestionId, draft: Omit<JobQuestion, 'id'>) => {
-    if (id === 'new') {
-      const created = { ...draft, id: nextQuestionId++ };
-      setQuestions((prev) => [created, ...prev]);
-      setExpandedIds((prev) => [...prev, created.id]);
-    } else {
-      setQuestions((prev) =>
-        prev.map((question) => (question.id === id ? { ...question, ...draft } : question)),
-      );
-    }
-    onEditingIdChange(null);
-  };
-
-  const handleImport = (drafts: Omit<JobQuestion, 'id'>[]) => {
-    setQuestions((prev) => [
-      ...drafts.map((draft) => ({ ...draft, id: nextQuestionId++ })),
-      ...prev,
-    ]);
-    setIsImportOpen(false);
-    createToast({ type: 'Success', message: `질문 ${drafts.length}개를 가져왔어요` });
-  };
+  // 저장에 실패하면 쓰던 내용을 잃지 않게 성공한 뒤에만 작성 칸을 닫는다.
+  const handleSave = (id: number | undefined, draft: Omit<JobQuestion, 'id'>) =>
+    saveQuestion.mutate(
+      { ...draft, id },
+      {
+        onSuccess: ({ data }) => {
+          if (id === undefined) setExpandedIds((prev) => [...prev, data.id]);
+          onEditingIdChange(null);
+        },
+      },
+    );
 
   const handleDeleteConfirm = () => {
-    setQuestions((prev) => prev.filter((question) => question.id !== deleteTarget?.id));
-    setDeleteTarget(undefined);
+    if (!deleteTarget) return;
+    deleteQuestion.mutate(deleteTarget.id, { onSuccess: () => setDeleteTarget(undefined) });
   };
 
-  const isEmpty = questions.length === 0 && editingId !== 'new';
+  const isEmpty = !isPending && questions.length === 0 && editingId !== 'new';
 
   return (
     <DetailCard
@@ -126,7 +111,11 @@ export const QuestionsCard = ({
         </div>
       }
     >
-      {isEmpty ? (
+      {isError ? (
+        <p role='alert' className='py-6 text-center typo-caption-regular text-neutral-subtle'>
+          질문을 불러오지 못했어요. 잠시 후 다시 시도해주세요
+        </p>
+      ) : isEmpty ? (
         <div className='rounded-[10px] bg-neutral-100'>
           <EmptyState
             title='아직 등록한 질문이 없어요'
@@ -151,14 +140,15 @@ export const QuestionsCard = ({
             ids={visibleQuestions
               .filter((question) => question.id !== editingId)
               .map((question) => question.id)}
-            onReorder={updateOrder}
+            onReorder={handleReorder}
             className='flex flex-col gap-3'
           >
             {editingId === 'new' && (
               <JobQuestionEditor
                 initialQuestion={{ ...NEW_QUESTION, category: filter ?? NEW_QUESTION.category }}
+                isSaving={saveQuestion.isPending}
                 onCancel={() => onEditingIdChange(null)}
-                onSave={(draft) => handleSave('new', draft)}
+                onSave={(draft) => handleSave(undefined, draft)}
               />
             )}
             {visibleQuestions.map((question) =>
@@ -166,6 +156,7 @@ export const QuestionsCard = ({
                 <JobQuestionEditor
                   key={question.id}
                   initialQuestion={question}
+                  isSaving={saveQuestion.isPending}
                   onCancel={() => onEditingIdChange(null)}
                   onSave={(draft) => handleSave(question.id, draft)}
                 />
@@ -188,11 +179,7 @@ export const QuestionsCard = ({
         </>
       )}
 
-      <ImportFromBankModal
-        open={isImportOpen}
-        onOpenChange={setIsImportOpen}
-        onImport={handleImport}
-      />
+      <ImportFromBankModal open={isImportOpen} onOpenChange={setIsImportOpen} jobId={jobId} />
       <SaveToBankModal question={saveTarget} onClose={() => setSaveTarget(undefined)} />
       <ConfirmModal
         open={!!deleteTarget}
@@ -201,6 +188,7 @@ export const QuestionsCard = ({
         title='질문을 삭제할까요?'
         description='삭제한 질문과 답변은 복구할 수 없어요. 질문 은행에 저장된 원본은 유지돼요.'
         confirmLabel='삭제'
+        isPending={deleteQuestion.isPending}
         onConfirm={handleDeleteConfirm}
       />
     </DetailCard>

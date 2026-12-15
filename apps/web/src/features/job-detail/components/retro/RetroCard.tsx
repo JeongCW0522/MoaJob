@@ -1,28 +1,25 @@
 import { FileCheck } from 'lucide-react';
 import { DetailCard } from '@/features/job-detail/components/DetailCard';
+import { useAutoSaveField } from '@/features/job-detail/hooks/useAutoSaveField';
 import { Textarea } from '@/shared/components/Textarea/Textarea';
 
 interface RetroCardProps {
   isOpen: boolean;
   value: string;
-  onChange: (value: string) => void;
+  onSave: (value: string) => void;
 }
 
 // Figma 공고 상세 > RetroCard. 최종 결과가 나오기 전에는 잠겨 있다.
-export const RetroCard = ({ isOpen, value, onChange }: RetroCardProps) => {
+export const RetroCard = ({ isOpen, value, onSave }: RetroCardProps) => {
+  const field = useAutoSaveField({ value, onSave });
+
   return (
     <DetailCard
       title='회고'
       description='지원 과정에서 배운 점과 다음 지원에 반영할 점을 기록해보세요.'
     >
       {isOpen ? (
-        <Textarea
-          aria-label='회고'
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          maxLength={1000}
-          placeholder='회고를 입력해주세요'
-        />
+        <Textarea aria-label='회고' {...field} maxLength={1000} placeholder='회고를 입력해주세요' />
       ) : (
         <div className='flex items-center gap-3 rounded-xl border border-dashed border-neutral-400 bg-neutral-100 px-5 py-6'>
           <FileCheck aria-hidden='true' className='size-5.5 shrink-0 text-neutral-subtle' />

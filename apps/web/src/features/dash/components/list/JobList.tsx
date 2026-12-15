@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import Link from 'next/link';
 import { ExternalLink, Trash2 } from 'lucide-react';
-import type { Job, JobStatus } from '@/features/dash/types/job';
+import type { Job, JobStatus } from '@/shared/types/job';
 import { Badge } from '@/shared/components/Badge/Badge';
 import { Button } from '@/shared/components/Button/Button';
 import { cn } from '@/shared/lib';

@@ -1,3 +1,4 @@
+import type { CommonResponse } from '@/shared/types/commonResponse';
 import type { JobQuestion } from '@/shared/types/question';
 
 // 질문을 가져오거나 보낼 수 있는 공고
@@ -12,3 +13,5 @@ export type Posting = {
 export type EditingQuestionId = number | 'new' | null;
 
 export type CategoryFormMode = 'create' | 'rename';
+
+export type ResponsePostings = CommonResponse<Posting[]>;
