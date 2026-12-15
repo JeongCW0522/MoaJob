@@ -44,6 +44,15 @@ export const JobInfoCard = ({ job, onChange }: JobInfoCardProps) => {
     onChange({ appliedDate });
   };
 
+  const handleDueDateChange = (date?: Date) => {
+    const dueDate = getValue(date);
+    if (dueDate && job.appliedDate && dueDate < job.appliedDate) {
+      createToast({ type: 'Error', message: '마감일은 지원 일자보다 빠를 수 없어요' });
+      return;
+    }
+    onChange({ dueDate });
+  };
+
   return (
     <DetailCard
       title='기본 정보'
@@ -70,7 +79,7 @@ export const JobInfoCard = ({ job, onChange }: JobInfoCardProps) => {
         <DatePicker
           label='마감일'
           value={getDate(job.dueDate)}
-          onChange={(date) => onChange({ dueDate: getValue(date) })}
+          onChange={handleDueDateChange}
           placeholder='상시 채용'
         />
         <DatePicker
