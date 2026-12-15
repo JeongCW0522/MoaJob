@@ -180,6 +180,7 @@ describe('/jobs', () => {
         dueDate: null,
         dday: null,
         status: 'document',
+        isClosed: false,
         url: 'https://www.wanted.co.kr/wd/2',
         // UTC 11-23 16:00 은 한국 11-24 01:00 이다.
         createdAt: '2026-11-24',
@@ -202,6 +203,18 @@ describe('/jobs', () => {
         { company: { contains: '토스', mode: 'insensitive' } },
         { position: { contains: '토스', mode: 'insensitive' } },
       ]);
+    });
+
+    it('closed 필터는 지원하지 않고 마감된 공고만 준다', async () => {
+      findMany.mockReturnValue([
+        row(5, { isClosed: true, appliedDate: new Date('2026-11-26') }),
+        row(6, { isClosed: true }),
+        row(7, {}),
+      ]);
+
+      const res = await getJobs('?filter=closed').expect(200);
+
+      expect(res.body.map((job: { id: number }) => job.id)).toEqual([6]);
     });
 
     it('모르는 필터는 400', async () => {

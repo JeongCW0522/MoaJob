@@ -32,7 +32,7 @@ export const getTodo = (
     return { type: 'deadline', description: `마감 D-${dday} · 아직 지원하지 않았어요` };
   }
 
-  // 지원한 공고는 마감 처리된 뒤에도 결과를 기다리므로 closed 도 포함한다.
+  // 지원한 공고는 마감 처리된 뒤에도 결과를 기다리므로 할 일에 포함한다.
   const days = -(getDday(job.appliedDate, now) ?? 0);
   if (days < 14 || !job.stages.some(({ result }) => result === 'Pending')) return null;
   return { type: 'result', description: `지원 후 ${days}일 지남 · 결과를 입력해 주세요` };

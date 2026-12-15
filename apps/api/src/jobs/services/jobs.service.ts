@@ -69,6 +69,7 @@ export class JobsService {
         dueDate: job.dueDate && toDateString(job.dueDate),
         dday: getDday(job.dueDate, now),
         status: getStatus(job),
+        isClosed: job.isClosed,
         url: job.url,
         createdAt: toKstDate(job.createdAt),
         appliedDate: job.appliedDate && toDateString(job.appliedDate),

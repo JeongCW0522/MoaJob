@@ -23,6 +23,8 @@ export type Job = {
   // null 은 상시 채용, 음수는 마감일이 지난 공고다.
   dday: number | null;
   status: JobStatus;
+  // 마감 처리됐는지. 지원한 공고는 마감돼도 status 가 합격 단계나 applied 다.
+  isClosed: boolean;
   url: string;
   // 등록일(YYYY-MM-DD). 타임라인 막대의 시작일이다.
   createdAt: string;

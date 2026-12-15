@@ -14,6 +14,7 @@ const createJob = (job: Partial<Job>): Job => ({
   dueDate: null,
   dday: 10,
   status: 'applied',
+  isClosed: false,
   url: '',
   createdAt: '2026-12-03',
   appliedDate: null,
@@ -54,6 +55,12 @@ describe('getTimelineBars', () => {
     );
 
     expect(bar).toMatchObject({ startIndex: 0, endIndex: 20, tone: 'progress' });
+  });
+
+  it('지원한 공고도 마감 처리되면 done 이다', () => {
+    const [bar] = getTimelineBars([createJob({ isClosed: true })], windowStart, 21, today);
+
+    expect(bar.tone).toBe('done');
   });
 
   it('기간과 겹치지 않는 공고는 빼고, 끝난 공고는 done 으로 둔다', () => {

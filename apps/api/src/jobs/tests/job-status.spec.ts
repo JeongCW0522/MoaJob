@@ -28,13 +28,15 @@ describe('getStatus', () => {
     ).toBe('rejected');
   });
 
-  it('최종 합격은 마감 처리보다 앞서고, 중간 단계 합격은 마감 처리가 덮는다', () => {
+  it('마감 처리돼도 합격 단계와 지원 여부를 주고, 지원하지 않은 공고만 closed 다', () => {
     expect(getStatus(job({ isClosed: true, stages: [{ stage: 'final', result: 'Pass' }] }))).toBe(
       'final',
     );
     expect(
       getStatus(job({ isClosed: true, stages: [{ stage: 'document', result: 'Pass' }] })),
-    ).toBe('closed');
+    ).toBe('document');
+    expect(getStatus(job({ isClosed: true, appliedDate: new Date('2026-11-26') }))).toBe('applied');
+    expect(getStatus(job({ isClosed: true }))).toBe('closed');
   });
 });
 

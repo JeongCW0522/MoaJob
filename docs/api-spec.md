@@ -52,7 +52,7 @@ API는 총 **37개**다.
 
 | 기능 | API | 비고 |
 |---|---|---|
-| 공고 목록 | `GET /jobs?filter=all\|passed\|rejected\|closed&q=` | 검색·필터. 각 공고에 `createdAt`(등록일), `appliedDate`(지원일)를 담는다. |
+| 공고 목록 | `GET /jobs?filter=all\|passed\|rejected\|closed&q=` | 검색·필터. 각 공고에 `createdAt`(등록일), `appliedDate`(지원일), `isClosed`(마감 처리 여부)를 담는다. |
 | 할 일 목록 | `GET /todos` | 아래 규칙으로 서버가 계산한다. 테이블은 두지 않는다. |
 
 **`status` 는 저장하지 않고 계산한다.**
@@ -61,8 +61,9 @@ API는 총 **37개**다.
 - `applied`: 지원했고 아직 합격한 단계가 없다.
 - `document` / `assignment` / `first` / `second` / `final`: 마지막으로 합격한 단계.
 - `rejected`: 어느 단계든 불합격.
-- `closed`: 마감 처리됨.
-- 여러 개에 해당하면 `rejected` → `final` → `closed` → 그 밖의 합격 단계 → `applied`·`planned` 순서로 앞의 것을 쓴다. 불합격·최종 합격으로 끝난 결과는 마감 처리해도 그대로 보이고, 결과가 끝나지 않은 공고만 `closed` 가 된다.
+- `closed`: 지원하지 않은 채 마감 처리됨.
+- 여러 개에 해당하면 `rejected` → 마지막 합격 단계 → `applied` → `closed` → `planned` 순서로 앞의 것을 쓴다. 전형은 보통 마감 뒤에 진행되므로, 지원했거나 합격한 공고는 마감 처리해도 그 상태가 그대로 보인다.
+- `filter=closed` 와 목록의 회색 표시도 `status` 를 따라 지원하지 않고 마감된 공고에만 적용한다. 타임라인의 마감 색은 마감 처리 여부(`isClosed`)를 따른다.
 
 **`dday`**: 마감일 − 오늘(한국 날짜). 상시 채용이면 `null`, 지났으면 음수.
 

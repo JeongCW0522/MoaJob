@@ -2,12 +2,12 @@ import type { Job, JobStatus } from '@/shared/types/job';
 import type { TimelineBar, TimelineTone } from '@/features/dash/types/timeline';
 import { getDateFromString, getDday } from '@/shared/utils/date';
 
-const ENDED: JobStatus[] = ['closed', 'final', 'rejected'];
+const ENDED: JobStatus[] = ['final', 'rejected'];
 // 할 일의 마감 기준(D-7)보다 좁게, 정말 급한 공고만 강조한다.
 const SOON_DAYS = 3;
 
-const getTone = ({ status, dday }: Job): TimelineTone => {
-  if (ENDED.includes(status) || (dday !== null && dday < 0)) return 'done';
+const getTone = ({ status, isClosed, dday }: Job): TimelineTone => {
+  if (isClosed || ENDED.includes(status) || (dday !== null && dday < 0)) return 'done';
   if (dday !== null && dday <= SOON_DAYS) return 'soon';
   return 'progress';
 };
