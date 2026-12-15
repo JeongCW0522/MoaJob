@@ -49,7 +49,7 @@ export const NotificationSettings = () => {
           onCheckedChange={(notifyClosed) => mutate({ notifyClosed })}
         />
       </div>
-      <div className='flex gap-2.5 rounded-xl bg-status-info-bg p-4'>
+      <div className='flex gap-2.5 rounded-xl bg-status-info-bg-subtle p-4'>
         <Info aria-hidden='true' className='size-4.5 shrink-0 text-status-info-text' />
         <div className='flex flex-col gap-1'>
           <p className='text-caption leading-normal font-bold text-status-info-text'>
