@@ -5,6 +5,7 @@ import type { JobDetail, JobInfo } from '@/features/job-detail/types/jobDetail';
 import { DatePicker } from '@/shared/components/DatePicker/DatePicker';
 import { Input } from '@/shared/components/Input/Input';
 import { Select } from '@/shared/components/Select/Select';
+import { createToast } from '@/shared/components/Toast/toastStore';
 import {
   EMPLOYMENT_TYPE_OPTIONS,
   JOB_CLOSED_OPTIONS,
@@ -32,6 +33,16 @@ export const JobInfoCard = ({ job, onChange }: JobInfoCardProps) => {
     isRequired: true,
     onSave: (position) => onChange({ position }),
   });
+
+  // 저장하지 않으면 DatePicker 는 이전에 고른 날짜를 그대로 보여 준다.
+  const handleAppliedDateChange = (date?: Date) => {
+    const appliedDate = getValue(date);
+    if (appliedDate && job.dueDate && appliedDate > job.dueDate) {
+      createToast({ type: 'Error', message: '지원 일자는 마감일보다 늦을 수 없어요' });
+      return;
+    }
+    onChange({ appliedDate });
+  };
 
   return (
     <DetailCard
@@ -65,7 +76,7 @@ export const JobInfoCard = ({ job, onChange }: JobInfoCardProps) => {
         <DatePicker
           label='지원 일자'
           value={getDate(job.appliedDate)}
-          onChange={(date) => onChange({ appliedDate: getValue(date) })}
+          onChange={handleAppliedDateChange}
           placeholder='날짜를 선택해주세요'
         />
         <Select
