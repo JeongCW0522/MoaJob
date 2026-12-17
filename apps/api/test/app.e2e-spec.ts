@@ -20,7 +20,7 @@ describe('AppController (e2e)', () => {
     return request(app.getHttpServer())
       .get('/')
       .expect(200)
-      .expect('Hello World!');
+      .expect({ isSuccess: true, code: 'OK', message: '요청에 성공했어요', data: 'Hello World!' });
   });
 
   afterEach(async () => {
