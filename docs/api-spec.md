@@ -91,7 +91,7 @@ API는 총 **37개**다.
 | 전형 결과 수정 | `PATCH /jobs/{id}/stages` | 5단계(서류, 과제·코테, 1차, 2차, 최종) × `Pending/Pass/Fail/None` |
 | 회고 저장 | `PUT /jobs/{id}/retrospect` | |
 | 공고 삭제 | `DELETE /jobs/{id}` | 바로 지운다(복구 없음). |
-| 면접 질문 조회 | `GET /jobs/{id}/questions` | 웹 목데이터처럼 상세와 따로 받는다. |
+| 면접 질문 조회 | `GET /jobs/{id}/questions` | 상세와 따로 받는다. |
 | 면접 질문 추가 | `POST /jobs/{id}/questions` | `category(company/personality/tech), question, answer` |
 | 면접 질문 수정 | `PATCH /jobs/{id}/questions/{qid}` | |
 | 면접 질문 삭제 | `DELETE /jobs/{id}/questions/{qid}` | |
@@ -128,7 +128,7 @@ API는 총 **37개**다.
 
 - 자동 마감 처리: 매일 0시(한국)에 마감일이 지난 공고를 마감하고, "마감 처리 알림"을 켠 사용자에게 알린다.
 - 마감 하루 전 알림: 매일 9시(한국). 아직 지원하지 않은 공고가 대상이다.
-- 30일이 지난 알림은 0시 크론이 지운다.
+- 30일이 지난 알림과 만료된 리프레시 토큰은 0시 크론이 지운다. 이미 쓴 토큰도 재사용을 감지하려고 만료될 때까지는 남긴다.
 - 알림은 인앱으로만 보낸다(헤더 종 아이콘·알림 패널). 이메일·웹 푸시는 두지 않는다.
 
 ## 7. 데이터 모델
@@ -142,7 +142,7 @@ JobQuestion(id, jobId, category, question, answer, sortOrder)
 BankCategory(id, userId, name)
 BankQuestion(id, categoryId, question, answer, sortOrder)
 Notification(id, userId, type, jobId, dueDate, readAt, createdAt)  -- (jobId, type, dueDate) unique. 같은 마감일로 두 번 알리지 않는다.
-RefreshToken(id, userId, tokenHash, expiresAt, usedAt)  -- 원문 대신 해시만 저장. 14일 뒤 만료. 로그아웃·탈퇴·재사용 감지 때 지운다.
+RefreshToken(id, userId, tokenHash, expiresAt, usedAt)  -- 원문 대신 해시만 저장. 14일 뒤 만료. 로그아웃·탈퇴·재사용 감지 때와 만료 뒤 0시 크론이 지운다.
 ```
 
 ## 8. NestJS 모듈
@@ -156,6 +156,6 @@ RefreshToken(id, userId, tokenHash, expiresAt, usedAt)  -- 원문 대신 해시�
 | `job-questions` | 공고 면접 질문 CRUD, 순서 변경, 질문 은행과 주고받기 |
 | `bank` | 질문 은행 카테고리·질문 CRUD |
 | `todos` | 할 일 계산 |
-| `notifications` | `@nestjs/schedule` 크론(마감 처리, 하루 전 알림), 알림 내역 |
+| `notifications` | `@nestjs/schedule` 크론(마감 처리, 하루 전 알림, 오래된 알림·만료된 리프레시 토큰 정리), 알림 내역 |
 
-구현 순서: `auth` → `jobs` → `job-preview` → `job-questions` → `bank` → `todos` → `notifications`. 하나를 마칠 때마다 웹의 해당 목데이터를 axios 호출로 바꾼다.
+모든 모듈을 구현했고 웹의 목데이터도 API 호출로 바꿨다.

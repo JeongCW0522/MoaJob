@@ -15,7 +15,7 @@
 | 항목 | 내용 |
 |---|---|
 | 주소 | 웹은 API를 직접 부르지 않고 웹 주소의 `/api` 로 부른다(`GET /api/jobs`). Next.js `rewrites` 가 `/api` 를 떼고 API로 넘긴다: 개발은 `http://localhost:8000`, 배포는 AWS 주소. 그래서 API 서버 경로에는 접두사가 없고(`GET /jobs`), 이 문서의 엔드포인트도 서버 경로로 적는다. 소셜 로그인 `/oauth2/*` 만 `/api` 없이 같은 경로 그대로 넘긴다(카카오·구글에 등록하는 주소를 짧게 두려고). |
-| 인증 | `Authorization: Bearer {accessToken}` 헤더. 액세스 토큰(JWT)은 `POST /auth/refresh` 응답 본문으로 받아 웹이 localStorage 에 둔다. 리프레시 토큰은 HttpOnly 쿠키라 웹이 읽지 못한다. `withCredentials: true` 는 `/auth/*` 요청에만 켠다. |
+| 인증 | `Authorization: Bearer {accessToken}` 헤더. 액세스 토큰(JWT)은 `POST /auth/refresh` 응답 본문으로 받아 웹이 localStorage 에 둔다. 리프레시 토큰은 HttpOnly 쿠키라 웹이 읽지 못한다. 웹 주소의 `/api` 로 부르는 같은 출처 요청이라 쿠키가 자동으로 붙고, `withCredentials` 는 켜지 않는다. |
 | 토큰 만료 | 401 `UNAUTHORIZED` 를 받으면 `POST /auth/refresh` 를 한 번 부르고 원래 요청을 다시 보낸다. 재발급도 401이면 세션 만료 모달을 띄우고, "다시 로그인" 을 누르면 localStorage 의 토큰을 지우고 `/login` 으로 보낸다. localStorage 에 토큰이 없었으면 모달 없이 바로 `/login` 으로 보낸다. 401이 동시에 여러 개 와도 재발급은 한 번만 부른다. |
 | 권한 | 모든 데이터는 본인 것만 읽고 쓴다. 남의 id 는 404 `NOT_FOUND` 로 답한다(있는지조차 알리지 않는다). |
 | 성공 응답 | `{ "isSuccess": true, "code": "OK", "message": "요청에 성공했어요", "data": ... }`. 돌려줄 것이 없으면 `"data": null` 이다(`204` 는 쓰지 않는다). 각 문서의 응답 예시는 `data` 만 적는다. 웹 타입은 `CommonResponse<T>`(`shared/types/commonResponse.ts`)다. |
@@ -106,8 +106,8 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | 알림 하나를 누를 때 | `PATCH /notifications/{id}/read` 후 `/jobs/{jobId}` 로 이동 | 연결 완료(`shared/hooks/useNotifications.ts`) |
 | "모두 읽음" 을 누를 때 | `PATCH /notifications/read-all` | 연결 완료(`shared/hooks/useNotifications.ts`) |
 | 프로필 메뉴 "로그아웃" | `POST /auth/logout` 후 `/login` | 연결 완료(`shared/hooks/useLogout.ts`) |
-| 앱을 열었는데 localStorage 에 토큰이 없을 때 | `POST /auth/refresh` → 받은 `accessToken` 저장 | axios 인스턴스(아직 없음. `shared/lib` 에 만든다) |
-| 아무 요청이 401일 때 | `POST /auth/refresh` 후 다시 요청 | axios 인스턴스 |
+| 앱을 열었는데 localStorage 에 토큰이 없을 때 | `POST /auth/refresh` → 받은 `accessToken` 저장 | 연결 완료(`shared/lib/api.ts`). 첫 요청이 401을 받으면 재발급한다. |
+| 아무 요청이 401일 때 | `POST /auth/refresh` 후 다시 요청 | 연결 완료(`shared/lib/api.ts`) |
 
 ### 로그인 `/login`
 
