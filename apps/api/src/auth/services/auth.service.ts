@@ -57,7 +57,6 @@ export class AuthService {
     await this.prisma.refreshToken.deleteMany({ where: { tokenHash: hashToken(token) } });
   }
 
-  // shortcut: 쓴 토큰·만료된 토큰 행이 쌓인다. 행이 많아지면 notifications 크론에서 지운다.
   private async createRefreshToken(userId: number) {
     const token = randomBytes(32).toString('base64url');
     await this.prisma.refreshToken.create({

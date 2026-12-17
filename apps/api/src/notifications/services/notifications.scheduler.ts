@@ -39,6 +39,8 @@ export class NotificationsScheduler {
     await this.prisma.notification.deleteMany({
       where: { createdAt: { lt: new Date(now.getTime() - KEEP_DAYS * DAY) } },
     });
+    // 쓴 토큰도 만료 전에는 남긴다. 다시 왔을 때 탈취로 알아채야 한다.
+    await this.prisma.refreshToken.deleteMany({ where: { expiresAt: { lte: now } } });
     this.logger.log(`공고 ${count}개를 마감 처리했어요`);
   }
 

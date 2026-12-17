@@ -6,8 +6,13 @@ describe('NotificationsScheduler', () => {
   const findMany = vi.fn();
   const createMany = vi.fn();
   const deleteMany = vi.fn();
+  const deleteTokens = vi.fn();
   const tx = { job: { updateManyAndReturn, findMany }, notification: { createMany, deleteMany } };
-  const prisma = { ...tx, $transaction: (run: (client: typeof tx) => unknown) => run(tx) };
+  const prisma = {
+    ...tx,
+    refreshToken: { deleteMany: deleteTokens },
+    $transaction: (run: (client: typeof tx) => unknown) => run(tx),
+  };
   const scheduler = new NotificationsScheduler(prisma as unknown as PrismaService);
 
   beforeEach(() => {
@@ -38,6 +43,10 @@ describe('NotificationsScheduler', () => {
     });
     expect(deleteMany).toHaveBeenCalledWith({
       where: { createdAt: { lt: new Date('2026-11-14T15:00:00Z') } },
+    });
+    // 쓴 토큰이라도 만료 전이면 지우지 않는다.
+    expect(deleteTokens).toHaveBeenCalledExactlyOnceWith({
+      where: { expiresAt: { lte: new Date('2026-12-14T15:00:00Z') } },
     });
   });
 
