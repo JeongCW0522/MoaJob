@@ -174,7 +174,12 @@ export const DashboardContainer = () => {
           ) : visibleJobs.length > 0 ? (
             <JobList jobs={visibleJobs} onDelete={setDeleteTarget} />
           ) : (
-            <JobListEmpty isEmpty={isEmpty} filter={filter} hasQuery={!!keyword} />
+            <JobListEmpty
+              isEmpty={isEmpty}
+              filter={filter}
+              hasQuery={!!keyword}
+              onAdd={() => setIsAddOpen(true)}
+            />
           )}
         </div>
 

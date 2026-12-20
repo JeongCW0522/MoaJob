@@ -22,10 +22,11 @@ interface JobListEmptyProps {
   isEmpty: boolean;
   filter: JobFilter;
   hasQuery: boolean;
+  onAdd: () => void;
 }
 
 // Figma Screens > 대시보드 > 빈 상태(35-2450) · 필터 결과 없음(35-2544)
-export const JobListEmpty = ({ isEmpty, filter, hasQuery }: JobListEmptyProps) => {
+export const JobListEmpty = ({ isEmpty, filter, hasQuery, onAdd }: JobListEmptyProps) => {
   const noResult = NO_RESULT[hasQuery ? 'search' : filter];
 
   return (
@@ -36,7 +37,11 @@ export const JobListEmpty = ({ isEmpty, filter, hasQuery }: JobListEmptyProps) =
           description={
             '관심 있는 채용 공고 링크를 추가하고\n마감일과 면접 준비를 한 곳에서 관리해보세요'
           }
-          action={<Button size='m'>공고 추가하기</Button>}
+          action={
+            <Button size='m' onClick={onAdd}>
+              공고 추가하기
+            </Button>
+          }
         />
       ) : (
         <EmptyState
