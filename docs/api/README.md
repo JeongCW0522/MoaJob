@@ -14,7 +14,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 주소 | 웹은 API를 직접 부르지 않고 웹 주소의 `/api` 로 부른다(`GET /api/jobs`). Next.js `rewrites` 가 `/api` 를 떼고 API로 넘긴다: 개발은 `http://localhost:8000`, 배포는 AWS 주소. 그래서 API 서버 경로에는 접두사가 없고(`GET /jobs`), 이 문서의 엔드포인트도 서버 경로로 적는다. 소셜 로그인 `/oauth2/*` 만 `/api` 없이 같은 경로 그대로 넘긴다(카카오·구글에 등록하는 주소를 짧게 두려고). |
+| 주소 | 웹은 API를 직접 부르지 않고 웹 주소의 `/api` 로 부른다(`GET /api/jobs`). Next.js `rewrites` 가 `/api` 를 떼고 API로 넘긴다: 개발은 `http://localhost:8000`, 배포는 Render 주소. 그래서 API 서버 경로에는 접두사가 없고(`GET /jobs`), 이 문서의 엔드포인트도 서버 경로로 적는다. 소셜 로그인 `/oauth2/*` 만 `/api` 없이 같은 경로 그대로 넘긴다(카카오·구글에 등록하는 주소를 짧게 두려고). |
 | 인증 | `Authorization: Bearer {accessToken}` 헤더. 액세스 토큰(JWT)은 `POST /auth/refresh` 응답 본문으로 받아 웹이 localStorage 에 둔다. 리프레시 토큰은 HttpOnly 쿠키라 웹이 읽지 못한다. 웹 주소의 `/api` 로 부르는 같은 출처 요청이라 쿠키가 자동으로 붙고, `withCredentials` 는 켜지 않는다. |
 | 토큰 만료 | 401 `UNAUTHORIZED` 를 받으면 `POST /auth/refresh` 를 한 번 부르고 원래 요청을 다시 보낸다. 재발급도 401이면 세션 만료 모달을 띄우고, "다시 로그인" 을 누르면 localStorage 의 토큰을 지우고 `/login` 으로 보낸다. localStorage 에 토큰이 없었으면 모달 없이 바로 `/login` 으로 보낸다. 401이 동시에 여러 개 와도 재발급은 한 번만 부른다. |
 | 권한 | 모든 데이터는 본인 것만 읽고 쓴다. 남의 id 는 404 `NOT_FOUND` 로 답한다(있는지조차 알리지 않는다). |
@@ -32,7 +32,7 @@ XSS 와 CSRF 를 한쪽씩 막도록 두 토큰을 다른 곳에 둔다.
 | 액세스(JWT, 15분) | 웹 localStorage | `Authorization: Bearer` 헤더 | 쿠키가 아니라 다른 사이트가 요청에 실어 보낼 수 없다(CSRF). |
 | 리프레시(14일) | HttpOnly·Secure·`SameSite=Lax`·`Path=/api/auth` 쿠키 | 브라우저가 `/api/auth/*` 에만 자동으로 | 스크립트가 읽지 못한다(XSS). 다른 사이트가 `/auth/refresh` 를 부르게 해도 응답 본문의 새 토큰은 CORS 때문에 읽지 못한다. |
 
-브라우저는 웹 주소(`moajob.vercel.app`, 개발은 `localhost:3000`)만 보고, API로 넘기는 일은 Vercel 이 한다. 그래서 쿠키는 웹 주소에 붙는 같은 사이트 쿠키라 `SameSite=Lax` 로 오가고, CORS 설정도 필요 없다. 쿠키 `Path` 는 브라우저가 보는 경로라 `/api/auth` 다. 웹이 API 주소(AWS)를 직접 부르면 다른 사이트라 쿠키가 막히므로 그렇게 부르지 않는다.
+브라우저는 웹 주소(`moajob.vercel.app`, 개발은 `localhost:3000`)만 보고, API로 넘기는 일은 Vercel 이 한다. 그래서 쿠키는 웹 주소에 붙는 같은 사이트 쿠키라 `SameSite=Lax` 로 오가고, CORS 설정도 필요 없다. 쿠키 `Path` 는 브라우저가 보는 경로라 `/api/auth` 다. 웹이 API 주소(Render)를 직접 부르면 다른 사이트라 쿠키가 막히므로 그렇게 부르지 않는다.
 
 XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서 액세스 토큰 수명을 짧게 두고, 리프레시 토큰은 쓸 때마다 바꾼다([auth.md](auth.md#토큰-재발급)).
 

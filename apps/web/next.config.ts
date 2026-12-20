@@ -2,7 +2,7 @@ import type { NextConfig } from 'next';
 
 // Vercel 빌드에서 API_URL 이 없으면 모든 /api 요청이 Vercel 의 localhost 로 가서 실패하므로 빌드를 멈춘다.
 if (process.env.VERCEL && !process.env.API_URL) {
-  throw new Error('API_URL 환경변수가 없습니다. Vercel 프로젝트 설정에 AWS API 주소를 넣으세요.');
+  throw new Error('API_URL 환경변수가 없습니다. Vercel 프로젝트 설정에 Render API 주소를 넣으세요.');
 }
 
 const apiUrl = process.env.API_URL ?? 'http://localhost:8000';
