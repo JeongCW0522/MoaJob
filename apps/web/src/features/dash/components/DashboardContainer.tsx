@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Plus, Search } from 'lucide-react';
-import { DashboardHeroDeco } from '@/assets';
+import { DashboardHero } from '@/features/dash/components/DashboardHero';
 import { JobList } from '@/features/dash/components/list/JobList';
 import { JobListEmpty } from '@/features/dash/components/list/JobListEmpty';
 import { JobListSkeleton } from '@/features/dash/components/list/JobListSkeleton';
@@ -40,7 +40,7 @@ export const DashboardContainer = () => {
   const [filter, setFilter] = useState<JobFilter>('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('latest');
   const [query, setQuery] = useState('');
-  const { data: serverJobs = [], isPending: isLoading } = useJobs();
+  const { data: serverJobs = [], isPending: isLoading, isLoadingError, error } = useJobs();
   // 실행 취소할 수 있게 삭제 요청은 토스트가 사라진 뒤에 보내고, 그때까지는 화면에서만 숨긴다.
   const [hiddenIds, setHiddenIds] = useState<number[]>([]);
   const jobs = serverJobs.filter((job) => !hiddenIds.includes(job.id));
@@ -49,6 +49,9 @@ export const DashboardContainer = () => {
   const [deleteTarget, setDeleteTarget] = useState<Job>();
   const deleteJob = useDeleteJob();
   const [isAddOpen, setIsAddOpen] = useState(false);
+
+  // 처음부터 못 받았을 때만 app/error.tsx 의 '일시적인 오류' 화면을 보여 준다. 보던 공고가 있으면 그대로 둔다.
+  if (isLoadingError) throw error;
 
   const handleDeleteConfirm = () => {
     if (!deleteTarget) return;
@@ -80,65 +83,11 @@ export const DashboardContainer = () => {
       sortOrder === 'deadline' ? getDeadlineRank(a.dday) - getDeadlineRank(b.dday) : 0,
     );
 
-  const dueThisWeek = jobs.filter((job) => job.dday !== null && job.dday >= 0 && job.dday <= 7);
   const isEmpty = jobs.length === 0;
-
-  // 이름을 못 받아도 공고는 볼 수 있으니 호칭만 뺀다.
-  const greeting = profile ? `${profile.name}님, ` : '';
-
-  const getHero = () => {
-    if (isLoading || isProfilePending) {
-      return {
-        title: '공고를 불러오는 중이에요',
-        description: '잠시만 기다려주세요. 마감일과 진행 상태를 정리하고 있어요.',
-      };
-    }
-    if (isEmpty) {
-      return {
-        chip: '시작하기',
-        title: `${greeting}첫 공고를 추가해보세요`,
-        description: '채용 공고 링크만 붙여넣으면 출처와 마감일을 자동으로 채워드려요.',
-      };
-    }
-    return {
-      chip: `이번 주 마감 ${dueThisWeek.length}건`,
-      title: (
-        <>
-          <span className='max-lg:block'>{greeting}</span>마감이 다가오는 공고가 있어요
-        </>
-      ),
-      // 시안처럼 한 줄에 들어가게 포지션 끝의 괄호 설명은 뺀다.
-      description: dueThisWeek
-        .map((job) => `${job.company} ${job.position.replace(/\s*\(.*\)$/, '')} D-${job.dday}`)
-        .join('  ·  '),
-    };
-  };
-  const hero = getHero();
 
   return (
     <div className='flex flex-col gap-4 pb-22 lg:gap-6 lg:pb-6'>
-      <section className='relative flex items-center overflow-hidden rounded-[16px] bg-linear-to-r from-primary-100 to-primary-200 px-5 py-4.5 lg:h-30 lg:px-7'>
-        {/* 모바일에서는 그림 대신 원 하나만 둔다. */}
-        <span
-          aria-hidden='true'
-          className='absolute -top-22.5 -right-15 size-55 rounded-full bg-[#c4a8fd]/35 lg:hidden'
-        />
-        <div className='relative flex flex-col items-start gap-1.5'>
-          {hero.chip && (
-            <span className='rounded-full bg-surface-card px-2.5 py-0.5 text-small leading-normal font-bold text-primary-default'>
-              {hero.chip}
-            </span>
-          )}
-          <h1 className='typo-title-bold text-neutral-default'>{hero.title}</h1>
-          <p className='typo-caption-regular whitespace-pre-wrap text-neutral-subtle lg:whitespace-pre'>
-            {hero.description}
-          </p>
-        </div>
-        <DashboardHeroDeco
-          aria-hidden='true'
-          className='absolute -top-17.5 -right-2.5 max-lg:hidden'
-        />
-      </section>
+      <DashboardHero jobs={jobs} name={profile?.name} isLoading={isLoading || isProfilePending} />
 
       {/* 오늘 날짜를 서버와 브라우저가 다르게 볼 수 있어 불러온 뒤에만 그린다. */}
       {isLoading ? <JobTimelineSkeleton /> : !isEmpty && <JobTimeline jobs={jobs} />}
