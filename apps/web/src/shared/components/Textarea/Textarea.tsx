@@ -15,7 +15,7 @@ export const Textarea = ({ label, id, ref, maxLength, onChange, className, ...pr
   const textareaId = id ?? generatedId;
   const [length, setLength] = useState(0);
 
-  // react-hook-form 이 ref 로 넣는 기본값도 글자 수에 반영한다.
+  // 처음부터 들어 있는 값도 글자 수에 반영한다.
   const handleRef = (node: HTMLTextAreaElement | null) => {
     if (typeof ref === 'function') ref(node);
     else if (ref) ref.current = node;

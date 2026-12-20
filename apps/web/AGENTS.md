@@ -13,7 +13,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Next.js 16 App Router, React 19, React Compiler 켜짐(`next.config.ts`). `cacheComponents`, `partialPrefetching` 이 켜져 있다.
 - 명령은 저장소 맨 위의 `AGENTS.md` 를 따른다. 이 앱만 돌릴 때는 `pnpm --filter web {스크립트}` 를 쓴다. 이 파일의 경로는 `apps/web` 기준이다.
 - 서버 상태는 TanStack Query, 클라이언트 전역 상태가 꼭 필요할 때만 zustand를 쓴다. HTTP는 axios를 쓴다.
-- 한 컴포넌트 안의 깊은 하위 컴포넌트끼리 상태를 나눌 때는 props를 여러 단계 넘기지 않고 jotai를 쓴다. atom은 그 컴포넌트 폴더에 두고, 컴포넌트 단위로 `Provider` 를 감싸 상태가 컴포넌트 밖으로 새지 않게 한다.
 - Tailwind 4다. 설정 파일 없이 CSS의 `@theme` 으로 토큰을 정의한다.
 - 아이콘은 lucide-react, SVG 에셋은 `@svgr/webpack` 으로 컴포넌트처럼 import 한다(`src/assets/index.ts` 에서 export).
 - 테스트는 Vitest + Testing Library다.
@@ -27,7 +26,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - `api/`: axios로 서버를 호출하는 함수
 - `hooks/`: 그 함수를 감싼 React Query 훅(`useQuery`/`useMutation`)과 기능 전용 훅
 - `components/`: 기능 화면과 그 하위 컴포넌트. `{기능}Container` 는 바로 아래에 두고, 하위 컴포넌트가 많으면 `list/`, `timeline/` 처럼 화면 영역별 폴더로 나눈다(`features/dash` 참고).
-- `store/`: 이 기능의 zustand store와 jotai atom
+- `store/`: 이 기능의 zustand store
 - `types/`: 서버 요청·응답과 도메인 모델을 포함한 이 기능의 모든 타입
 - `mocks/`: 서버 API가 생기기 전까지 쓰는 이 기능의 목데이터
 - `constants/`: 이 기능에서만 쓰는 상수
@@ -60,7 +59,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   - Tailwind 기본 색(`slate`, `gray`, `blue` 등)은 쓰지 않는다. 기존 코드에 남은 것은 그 화면을 고칠 때 토큰으로 바꾼다.
   - hover·pressed처럼 상호작용으로 색이나 배경이 바뀌는 요소에는 `transition` 클래스를 함께 붙인다.
   - 시안이 원색 변수(`Primary/500` 등)를 직접 쓰고 맞는 용도별 토큰이 없으면, 그 원색 토큰(`text-primary-500`)을 쓰고 사용자에게 알린다.
-- **상태**. 서버 데이터는 React Query, 입력값은 `useState`, 한 컴포넌트 트리 안에서 나누는 상태는 jotai, 화면을 넘나드는 전역 상태는 zustand로 다룬다.
+- **상태**. 서버 데이터는 React Query, 입력값은 `useState`, 화면을 넘나드는 전역 상태는 zustand로 다룬다.
 
 ## 공통 컴포넌트
 
