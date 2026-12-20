@@ -29,7 +29,7 @@ export const JobListEmpty = ({ isEmpty, filter, hasQuery }: JobListEmptyProps) =
   const noResult = NO_RESULT[hasQuery ? 'search' : filter];
 
   return (
-    <section className='flex h-173 items-center justify-center rounded-[16px] bg-surface-card shadow-sm'>
+    <section className='flex h-173 items-center justify-center rounded-[16px] bg-surface-card shadow-sm max-lg:h-auto max-lg:px-4 max-lg:py-8'>
       {isEmpty ? (
         <EmptyState
           title='아직 추가된 공고가 없어요'

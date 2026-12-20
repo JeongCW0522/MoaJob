@@ -9,8 +9,11 @@ interface AccountCardProps {
 // Figma 마이페이지 > AccountCard
 export const AccountCard = ({ profile }: AccountCardProps) => {
   return (
-    <section className='relative flex items-center gap-4 overflow-hidden rounded-[16px] bg-linear-to-r from-primary-100 via-[#fbf9ff] via-60% to-[#eee6ff] px-7 py-6 shadow-sm'>
-      <MypageAccountDeco aria-hidden='true' className='absolute top-0 right-0' />
+    <section className='relative flex items-center gap-4 overflow-hidden rounded-[16px] bg-linear-to-r from-primary-100 via-[#fbf9ff] via-60% to-[#eee6ff] px-7 py-6 shadow-sm max-lg:px-4 max-lg:py-5'>
+      <MypageAccountDeco
+        aria-hidden='true'
+        className='absolute top-0 right-0 max-lg:[&>circle:last-child]:hidden'
+      />
       <span className='relative flex size-14 shrink-0 items-center justify-center rounded-full bg-primary-200 text-primary-500'>
         <User aria-hidden='true' className='size-6.5' />
       </span>
@@ -25,8 +28,8 @@ export const AccountCard = ({ profile }: AccountCardProps) => {
         </div>
         <p className='typo-caption-regular text-neutral-subtle'>{profile.email}</p>
         <p className='typo-caption-regular text-neutral-subtle'>
-          가입일 {profile.joinedAt.replaceAll('-', '.')} · 등록한 공고 {profile.jobCount}개 · 질문{' '}
-          {profile.questionCount}개
+          가입일 {profile.joinedAt.replaceAll('-', '.')} · <br className='lg:hidden' />
+          등록한 공고 {profile.jobCount}개 · 질문 {profile.questionCount}개
         </p>
       </div>
     </section>

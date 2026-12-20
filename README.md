@@ -19,7 +19,7 @@
 | 영역 | 기술 |
 |---|---|
 | 공통 | TypeScript, pnpm workspace, Vitest |
-| 웹 | Next.js 16(App Router), React 19 + React Compiler, TanStack Query, zustand, axios, Tailwind CSS 4, Radix UI, dnd-kit |
+| 웹 | Next.js 16(App Router), React 19 + React Compiler, TanStack Query, zustand, axios, Tailwind CSS 4, Radix UI, vaul, dnd-kit |
 | API | NestJS 12, Prisma 7, JWT, `@nestjs/schedule` |
 | DB | PostgreSQL(Supabase) |
 | 배포 대상 | 웹은 Vercel, API는 Render |

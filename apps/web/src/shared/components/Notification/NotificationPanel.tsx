@@ -26,7 +26,8 @@ export const NotificationPanel = ({
       id={id}
       popover='auto'
       // 시안처럼 패널 오른쪽 끝을 벨 오른쪽 끝에 맞춘다. anchor 를 모르는 브라우저는 화면 오른쪽에 붙는다.
-      className='fixed inset-auto top-15 right-5 m-0 w-95 flex-col overflow-hidden rounded-2xl border border-subtle bg-surface-card shadow-lg open:flex [position-anchor:--notification-bell] supports-[right:anchor(right)]:right-[anchor(right)]'
+      // 모바일에서는 화면 양옆에 16px 만 남기고 채운다.
+      className='fixed inset-auto inset-x-4 top-15 m-0 w-auto flex-col overflow-hidden rounded-2xl border border-subtle bg-surface-card shadow-lg open:flex [position-anchor:--notification-bell] lg:right-5 lg:left-auto lg:w-95 lg:supports-[right:anchor(right)]:right-[anchor(right)]'
     >
       <div className='flex items-center px-5 py-4'>
         <h2 className='flex-1 typo-subtitle-medium text-neutral-default'>알림</h2>

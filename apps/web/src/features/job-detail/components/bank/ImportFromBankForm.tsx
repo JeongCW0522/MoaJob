@@ -6,7 +6,9 @@ import { Search } from 'lucide-react';
 import { BankQuestionItem } from '@/features/job-detail/components/bank/BankQuestionItem';
 import { Button } from '@/shared/components/Button/Button';
 import { CategoryItem } from '@/shared/components/CategoryItem/CategoryItem';
+import { CategoryTabs } from '@/shared/components/CategoryTabs/CategoryTabs';
 import { Input } from '@/shared/components/Input/Input';
+import { ModalFooter } from '@/shared/components/Modal/ModalFooter';
 import { Select } from '@/shared/components/Select/Select';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { QUESTION_CATEGORIES } from '@/shared/constants/questionCategories';
@@ -53,8 +55,15 @@ export const ImportFromBankForm = ({ jobId, onClose }: ImportFromBankFormProps) 
 
   return (
     <>
-      <div className='flex h-89.75 pt-3'>
-        <ul className='flex w-62 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-subtle pt-3 pr-3 pb-4 pl-4'>
+      <div className='flex h-89.75 pt-3 max-lg:h-125.5 max-lg:min-h-0 max-lg:flex-col max-lg:gap-3'>
+        <CategoryTabs
+          categories={categories}
+          questions={questions}
+          activeId={categoryId}
+          onSelect={setCategoryId}
+          className='shrink-0 px-4 lg:hidden'
+        />
+        <ul className='flex w-62 max-lg:hidden shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-subtle pt-3 pr-3 pb-4 pl-4'>
           <li>
             <CategoryItem
               label='전체'
@@ -74,7 +83,7 @@ export const ImportFromBankForm = ({ jobId, onClose }: ImportFromBankFormProps) 
             </li>
           ))}
         </ul>
-        <div className='flex min-w-0 flex-1 flex-col gap-2 pt-3 pr-6 pb-4 pl-4'>
+        <div className='flex min-w-0 flex-1 flex-col gap-2 pt-3 pr-6 pb-4 pl-4 max-lg:min-h-0 max-lg:px-4 max-lg:pt-0'>
           <Input
             aria-label='질문 검색'
             placeholder='질문 검색'
@@ -94,30 +103,33 @@ export const ImportFromBankForm = ({ jobId, onClose }: ImportFromBankFormProps) 
           </ul>
         </div>
       </div>
-      <div className='flex items-center gap-3 border-t border-subtle px-6 py-4'>
-        <span className='typo-caption-medium text-neutral-default'>공고 카테고리</span>
-        <Select
-          aria-label='공고 카테고리'
-          options={QUESTION_CATEGORIES}
-          value={category}
-          onValueChange={setCategory}
-          className='w-32'
-        />
-        <span className='typo-caption-medium text-primary-default'>
-          {selectedIds.length}개 선택됨
-        </span>
-        <div className='ml-auto flex gap-2'>
-          <Dialog.Close asChild>
-            <Button variant='Outline'>취소</Button>
-          </Dialog.Close>
-          <Button
-            disabled={selectedIds.length === 0 || importQuestions.isPending}
-            onClick={handleImport}
-          >
-            {selectedIds.length}개 가져오기
-          </Button>
-        </div>
-      </div>
+      <ModalFooter
+        left={
+          <div className='flex items-center gap-3'>
+            <span className='typo-caption-medium text-neutral-default'>공고 카테고리</span>
+            <Select
+              aria-label='공고 카테고리'
+              options={QUESTION_CATEGORIES}
+              value={category}
+              onValueChange={setCategory}
+              className='w-32'
+            />
+            <span className='typo-caption-medium text-primary-default'>
+              {selectedIds.length}개 선택됨
+            </span>
+          </div>
+        }
+      >
+        <Dialog.Close asChild>
+          <Button variant='Outline'>취소</Button>
+        </Dialog.Close>
+        <Button
+          disabled={selectedIds.length === 0 || importQuestions.isPending}
+          onClick={handleImport}
+        >
+          {selectedIds.length}개 가져오기
+        </Button>
+      </ModalFooter>
     </>
   );
 };

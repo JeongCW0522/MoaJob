@@ -96,7 +96,7 @@ export const QuestionsCard = ({ jobId, editingId, onEditingIdChange }: Questions
       title='면접 예상 질문'
       description='이 공고의 면접을 대비해 질문과 답변을 정리하세요.'
       action={
-        <div className='flex gap-2'>
+        <div className='flex gap-2 max-lg:basis-full max-lg:*:grow'>
           <Button
             variant='Outline'
             size='m'
@@ -129,7 +129,7 @@ export const QuestionsCard = ({ jobId, editingId, onEditingIdChange }: Questions
         </div>
       ) : (
         <>
-          <div className='flex gap-2'>
+          <div className='hide-scrollbar flex gap-2 max-lg:overflow-x-auto'>
             {filters.map((item) => (
               <FilterTab
                 key={item.label}

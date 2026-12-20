@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Button } from '@/shared/components/Button/Button';
+import { ModalFooter } from '@/shared/components/Modal/ModalFooter';
 import { Select } from '@/shared/components/Select/Select';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { QUESTION_CATEGORIES } from '@/shared/constants/questionCategories';
@@ -39,7 +40,7 @@ export const SendToJobForm = ({ question, onClose }: SendToJobFormProps) => {
 
   return (
     <>
-      <div className='flex flex-col gap-4 px-6 pt-5 pb-6'>
+      <div className='flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pt-5 pb-6 max-lg:px-4'>
         <p className='rounded-lg bg-neutral-100 px-4 py-3.5 typo-caption-medium text-neutral-default'>
           Q. {question.question}
         </p>
@@ -59,14 +60,14 @@ export const SendToJobForm = ({ question, onClose }: SendToJobFormProps) => {
           onValueChange={setCategory}
         />
       </div>
-      <div className='flex justify-end gap-2 border-t border-subtle px-6 py-4'>
+      <ModalFooter>
         <Dialog.Close asChild>
           <Button variant='Outline'>취소</Button>
         </Dialog.Close>
         <Button disabled={!job || importQuestions.isPending} onClick={handleSend}>
           보내기
         </Button>
-      </div>
+      </ModalFooter>
     </>
   );
 };

@@ -15,8 +15,10 @@ export const PostingItem = ({ posting, isActive, onClick }: PostingItemProps) =>
       aria-pressed={isActive}
       onClick={onClick}
       className={cn(
-        'flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left outline-none transition-colors focus-visible:shadow-focus-ring',
-        isActive ? 'bg-action-ghost-selected' : 'hover:bg-action-ghost-hover',
+        'flex w-full items-center gap-2 rounded-lg px-3 py-2.5 max-lg:border text-left outline-none transition-colors focus-visible:shadow-focus-ring',
+        isActive
+          ? 'border-primary-300 bg-action-ghost-selected'
+          : 'border-subtle hover:bg-action-ghost-hover',
       )}
     >
       <span className='flex min-w-0 flex-1 flex-col gap-0.5'>

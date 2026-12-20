@@ -54,7 +54,7 @@ export const JobDetailContainer = ({ jobId }: JobDetailContainerProps) => {
     });
 
   return (
-    <div className='flex flex-col gap-5 pb-11'>
+    <div className='flex flex-col gap-4 pb-6 lg:gap-5 lg:pb-11'>
       <JobDetailTopRow updatedAt={job.updatedAt} onBack={handleBack} />
       <JobHeaderCard job={job} onDelete={() => setIsDeleteOpen(true)} />
       <JobInfoCard job={job} onChange={(info) => updateJob.mutate({ info })} />

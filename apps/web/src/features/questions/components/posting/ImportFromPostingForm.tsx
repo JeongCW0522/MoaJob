@@ -6,6 +6,7 @@ import { PostingItem } from '@/features/questions/components/posting/PostingItem
 import { PostingQuestionItem } from '@/features/questions/components/posting/PostingQuestionItem';
 import { usePostings } from '@/features/questions/hooks/usePostings';
 import { Button } from '@/shared/components/Button/Button';
+import { ModalFooter } from '@/shared/components/Modal/ModalFooter';
 import { Select } from '@/shared/components/Select/Select';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { useImportJobQuestions } from '@/shared/hooks/useImportJobQuestions';
@@ -51,10 +52,10 @@ export const ImportFromPostingForm = ({
 
   return (
     <>
-      <div className='flex h-72.5 pt-3'>
-        <ul className='flex w-65 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-subtle pt-3 pr-3 pb-4 pl-4'>
+      <div className='flex h-72.5 pt-3 max-lg:h-99.25 max-lg:min-h-0 max-lg:flex-col max-lg:gap-3'>
+        <ul className='flex w-65 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-subtle pt-3 pr-3 pb-4 pl-4 max-lg:w-full max-lg:flex-row max-lg:gap-2 max-lg:overflow-x-auto max-lg:border-0 max-lg:[scrollbar-width:none] max-lg:px-4 max-lg:py-0'>
           {postings.map((item) => (
-            <li key={item.id}>
+            <li key={item.id} className='max-lg:w-47.5 max-lg:shrink-0'>
               <PostingItem
                 posting={item}
                 isActive={item.id === posting?.id}
@@ -63,7 +64,7 @@ export const ImportFromPostingForm = ({
             </li>
           ))}
         </ul>
-        <ul className='flex min-w-0 flex-1 flex-col gap-2 overflow-y-auto pt-3 pr-6 pb-4 pl-4'>
+        <ul className='flex min-w-0 flex-1 flex-col gap-2 overflow-y-auto pt-3 pr-6 pb-4 pl-4 max-lg:min-h-0 max-lg:px-4 max-lg:pt-0'>
           {posting?.questions.map((question) => (
             <PostingQuestionItem
               key={question.id}
@@ -74,23 +75,26 @@ export const ImportFromPostingForm = ({
           ))}
         </ul>
       </div>
-      <div className='flex items-center gap-2 border-t border-subtle px-6 py-4'>
-        <div className='flex flex-1 items-center gap-2'>
-          <span className='typo-caption-medium text-neutral-subtle'>저장할 카테고리</span>
-          <Select
-            aria-label='저장할 카테고리'
-            options={categories.map((category) => ({
-              value: String(category.id),
-              label: category.name,
-            }))}
-            value={categoryId}
-            onValueChange={setCategoryId}
-            className='w-40'
-          />
-          <span className='typo-caption-medium text-primary-default'>
-            {selectedIds.length}개 선택됨
-          </span>
-        </div>
+      <ModalFooter
+        left={
+          <div className='flex items-center gap-2'>
+            <span className='typo-caption-medium text-neutral-subtle'>저장할 카테고리</span>
+            <Select
+              aria-label='저장할 카테고리'
+              options={categories.map((category) => ({
+                value: String(category.id),
+                label: category.name,
+              }))}
+              value={categoryId}
+              onValueChange={setCategoryId}
+              className='w-40'
+            />
+            <span className='typo-caption-medium text-primary-default'>
+              {selectedIds.length}개 선택됨
+            </span>
+          </div>
+        }
+      >
         <Dialog.Close asChild>
           <Button variant='Outline'>취소</Button>
         </Dialog.Close>
@@ -100,7 +104,7 @@ export const ImportFromPostingForm = ({
         >
           {selectedIds.length}개 가져오기
         </Button>
-      </div>
+      </ModalFooter>
     </>
   );
 };

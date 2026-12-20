@@ -7,6 +7,9 @@ import { Badge, type BadgeColor } from '@/shared/components/Badge/Badge';
 import { Button } from '@/shared/components/Button/Button';
 import { cn } from '@/shared/lib';
 
+const CHEVRON_CLASS_NAME =
+  'size-5 shrink-0 text-neutral-subtle max-lg:absolute max-lg:top-2 max-lg:right-11';
+
 interface QuestionItemProps {
   id: number;
   question: string;
@@ -53,12 +56,13 @@ export const QuestionItem = ({
         transition,
       }}
       className={cn(
-        'flex flex-col gap-3 rounded-xl border border-subtle bg-surface-card p-4',
+        'flex flex-col gap-3 rounded-xl border border-subtle bg-surface-card p-4 max-lg:gap-2 max-lg:px-3 max-lg:pt-2 max-lg:pb-3',
         isDragging && 'relative z-10 opacity-40',
         'motion-reduce:transition-none!',
       )}
     >
-      <div className='flex items-center gap-3'>
+      {/* 모바일에서는 질문이 아랫줄로 내려가고, 배지와 화살표는 윗줄 더보기 버튼 옆에 남는다. */}
+      <div className='relative flex items-center gap-3 max-lg:flex-wrap max-lg:gap-2'>
         <button
           type='button'
           ref={setActivatorNodeRef}
@@ -69,40 +73,51 @@ export const QuestionItem = ({
         >
           <GripVertical aria-hidden='true' className='size-5' />
         </button>
-        <Badge color={category.color}>{category.label}</Badge>
+        <Badge
+          color={category.color}
+          className='max-lg:block max-lg:max-w-[42%] max-lg:truncate max-lg:leading-6!'
+        >
+          {category.label}
+        </Badge>
         <button
           type='button'
           aria-expanded={isExpanded}
           onClick={onToggle}
-          className='flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left outline-none focus-visible:underline'
+          className='flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left outline-none focus-visible:underline max-lg:order-last max-lg:basis-full'
         >
           <span className='min-w-0 flex-1 typo-body-medium text-neutral-default'>
             Q. {question}
           </span>
           {!hasAnswer && (
-            <Badge size='s' color='Warning'>
+            <Badge
+              size='s'
+              color='Warning'
+              className='max-lg:absolute max-lg:top-2 max-lg:right-18'
+            >
               답변 필요
             </Badge>
           )}
           {isExpanded ? (
-            <ChevronUp aria-hidden='true' className='size-5 shrink-0 text-neutral-subtle' />
+            <ChevronUp aria-hidden='true' className={CHEVRON_CLASS_NAME} />
           ) : (
-            <ChevronDown aria-hidden='true' className='size-5 shrink-0 text-neutral-subtle' />
+            <ChevronDown aria-hidden='true' className={CHEVRON_CLASS_NAME} />
           )}
         </button>
-        <ActionMenu
-          label='질문 더보기'
-          items={[
-            { label: '수정', onSelect: onEdit },
-            { label: transfer.label, onSelect: transfer.onClick },
-            { label: '삭제', onSelect: onDelete, isDanger: true },
-          ]}
-        />
+        <div className='max-lg:ml-auto'>
+          <ActionMenu
+            label='질문 더보기'
+            items={[
+              { label: '수정', onSelect: onEdit },
+              { label: transfer.label, onSelect: transfer.onClick },
+              { label: '삭제', onSelect: onDelete, isDanger: true },
+            ]}
+          />
+        </div>
       </div>
 
       {isExpanded && hasAnswer && (
         <>
-          <div className='flex flex-col gap-2 rounded-lg bg-neutral-100 p-4'>
+          <div className='flex flex-col gap-2 rounded-lg bg-neutral-100 p-4 max-lg:p-3'>
             <p className='typo-caption-medium text-primary-default'>A.</p>
             <p className='typo-body-regular whitespace-pre-line text-neutral-700'>{answer}</p>
           </div>
@@ -118,7 +133,7 @@ export const QuestionItem = ({
       )}
 
       {isExpanded && !hasAnswer && (
-        <div className='flex items-center gap-3 rounded-lg bg-neutral-100 p-4'>
+        <div className='flex items-center gap-3 rounded-lg bg-neutral-100 p-4 max-lg:flex-col max-lg:items-start max-lg:p-3'>
           <p className='flex-1 typo-caption-regular text-neutral-subtle'>
             아직 답변이 없어요. 면접 전에 답변을 정리해보세요.
           </p>

@@ -59,11 +59,11 @@ export const JobInfoCard = ({ job, onChange }: JobInfoCardProps) => {
       description='공고 추가 시 입력한 정보예요. 클릭해서 바로 수정할 수 있어요.'
     >
       <Input label='공고 링크' icon={<LinkIcon />} value={job.url} readOnly />
-      <div className='grid grid-cols-2 gap-4'>
+      <div className='grid grid-cols-2 gap-4 max-lg:grid-cols-1'>
         <Input label='회사명' {...company} />
         <Input label='포지션' {...position} />
       </div>
-      <div className='grid grid-cols-5 gap-4'>
+      <div className='grid grid-cols-5 gap-4 max-lg:grid-cols-2 max-lg:gap-x-3 max-lg:*:nth-[n+3]:col-span-2'>
         <Select
           label='공고 출처'
           options={JOB_SOURCE_OPTIONS}

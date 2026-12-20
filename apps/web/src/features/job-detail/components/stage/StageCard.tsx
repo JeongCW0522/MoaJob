@@ -4,7 +4,11 @@ import { DetailCard } from '@/features/job-detail/components/DetailCard';
 import { StageResultSelect } from '@/features/job-detail/components/stage/StageResultSelect';
 import { Badge } from '@/shared/components/Badge/Badge';
 import { SELECTION_STAGES } from '@/features/job-detail/constants/selectionStages';
-import type { SelectionStage, StageResult, StageResults } from '@/features/job-detail/types/selectionStage';
+import type {
+  SelectionStage,
+  StageResult,
+  StageResults,
+} from '@/features/job-detail/types/selectionStage';
 import { getStageSummary } from '@/features/job-detail/utils/stage';
 
 interface StageCardProps {
@@ -26,11 +30,14 @@ export const StageCard = ({ stages, onChange }: StageCardProps) => {
         </Badge>
       }
     >
-      <div className='flex items-center gap-2'>
+      <div className='flex items-center gap-2 max-lg:flex-col max-lg:items-stretch'>
         {SELECTION_STAGES.map((stage, index) => (
           <Fragment key={stage.value}>
             {index > 0 && (
-              <ChevronRight aria-hidden='true' className='size-4 shrink-0 text-neutral-disabled' />
+              <ChevronRight
+                aria-hidden='true'
+                className='size-4 shrink-0 text-neutral-disabled max-lg:hidden'
+              />
             )}
             <StageResultSelect
               stage={stage.label}

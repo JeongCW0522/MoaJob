@@ -27,38 +27,41 @@ export const MypageContainer = () => {
   if (isError && !profile) throw error;
 
   return (
-    <div className='flex items-start gap-6 pb-6'>
-      <div className='flex min-w-0 flex-1 flex-col gap-5'>
+    <div className='flex items-start gap-6 pb-6 max-lg:flex-col max-lg:items-stretch max-lg:gap-4'>
+      {/* 모바일에서는 알림 설정이 계정 카드와 메뉴 사이로 들어온다. */}
+      <div className='flex min-w-0 flex-1 flex-col gap-5 max-lg:contents'>
         {profile ? <AccountCard profile={profile} /> : <AccountCardSkeleton />}
-        <MenuCard title='서비스'>
-          <MenuRow
-            icon={<FileText aria-hidden='true' />}
-            label='서비스 이용약관'
-            hasChevron
-            onClick={() => setPolicy(SERVICE_TERMS)}
-          />
-          <MenuRow
-            icon={<FileCheck aria-hidden='true' />}
-            label='개인정보 처리방침'
-            hasChevron
-            onClick={() => setPolicy(PRIVACY_POLICY)}
-          />
-          <MenuRow icon={<Info aria-hidden='true' />} label='버전 정보' value={APP_VERSION} />
-        </MenuCard>
+        <div className='flex flex-col gap-5 max-lg:order-1 max-lg:gap-4'>
+          <MenuCard title='서비스'>
+            <MenuRow
+              icon={<FileText aria-hidden='true' />}
+              label='서비스 이용약관'
+              hasChevron
+              onClick={() => setPolicy(SERVICE_TERMS)}
+            />
+            <MenuRow
+              icon={<FileCheck aria-hidden='true' />}
+              label='개인정보 처리방침'
+              hasChevron
+              onClick={() => setPolicy(PRIVACY_POLICY)}
+            />
+            <MenuRow icon={<Info aria-hidden='true' />} label='버전 정보' value={APP_VERSION} />
+          </MenuCard>
 
-        <MenuCard title='계정'>
-          <MenuRow
-            icon={<LogOut aria-hidden='true' />}
-            label='로그아웃'
-            onClick={() => setIsLogoutOpen(true)}
-          />
-          <MenuRow
-            type='Danger'
-            icon={<CircleX aria-hidden='true' />}
-            label='회원 탈퇴'
-            onClick={() => setIsWithdrawOpen(true)}
-          />
-        </MenuCard>
+          <MenuCard title='계정'>
+            <MenuRow
+              icon={<LogOut aria-hidden='true' />}
+              label='로그아웃'
+              onClick={() => setIsLogoutOpen(true)}
+            />
+            <MenuRow
+              type='Danger'
+              icon={<CircleX aria-hidden='true' />}
+              label='회원 탈퇴'
+              onClick={() => setIsWithdrawOpen(true)}
+            />
+          </MenuCard>
+        </div>
       </div>
       <NotificationSettings />
 
@@ -66,11 +69,7 @@ export const MypageContainer = () => {
 
       <LogoutModal open={isLogoutOpen} onOpenChange={setIsLogoutOpen} />
       {profile && (
-        <WithdrawModal
-          open={isWithdrawOpen}
-          onOpenChange={setIsWithdrawOpen}
-          profile={profile}
-        />
+        <WithdrawModal open={isWithdrawOpen} onOpenChange={setIsWithdrawOpen} profile={profile} />
       )}
     </div>
   );

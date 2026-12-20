@@ -13,7 +13,7 @@ import { ProfileButton } from '@/shared/layouts/ProfileButton';
 import { cn } from '@/shared/lib';
 import type { Notification } from '@/shared/types/notification';
 
-// Figma Composite > Header. 탭은 양옆 열의 폭을 같게 두어 가운데에 놓는다.
+// Figma Composite > Header. 탭은 양옆 열의 폭을 같게 두어 가운데에 놓고, 모바일에서는 TabBar 가 대신한다.
 const Header = () => {
   const pathname = usePathname();
   const router = useRouter();
@@ -30,15 +30,12 @@ const Header = () => {
   };
 
   return (
-    <header className='sticky top-0 z-10 grid grid-cols-[1fr_auto] items-center gap-x-3 border-b border-default bg-surface-card px-5 md:h-16 md:grid-cols-[1fr_auto_1fr] md:px-10'>
-      <Link href='/' aria-label='모아잡 홈' className='flex h-16 items-center justify-self-start'>
-        <LogoFullIcon aria-hidden='true' />
+    <header className='sticky top-0 z-10 grid h-14 grid-cols-[1fr_auto] items-center gap-x-3 border-b border-default bg-surface-card pr-2 pl-4 lg:h-16 lg:grid-cols-[1fr_auto_1fr] lg:px-10'>
+      <Link href='/' aria-label='모아잡 홈' className='flex h-full items-center justify-self-start'>
+        <LogoFullIcon aria-hidden='true' className='max-lg:h-auto max-lg:w-24.5' />
       </Link>
 
-      <nav
-        aria-label='주 메뉴'
-        className='col-span-2 row-start-2 -mx-5 overflow-x-auto px-5 pb-3 md:col-span-1 md:col-start-2 md:row-start-1 md:mx-0 md:p-0'
-      >
+      <nav aria-label='주 메뉴' className='max-lg:hidden'>
         <ul className='flex gap-1'>
           {NAVIGATION.map(({ label, href, icon: Icon }) => {
             const isActive = getIsActivePath(pathname, href);
@@ -64,7 +61,7 @@ const Header = () => {
         </ul>
       </nav>
 
-      <div className='flex items-center justify-end gap-3'>
+      <div className='flex items-center justify-end gap-1 lg:gap-3'>
         <NotificationBell
           count={unreadCount}
           popoverTarget={notificationPanelId}
@@ -77,7 +74,7 @@ const Header = () => {
           onSelect={handleNotificationClick}
           onReadAll={() => readNotification.mutate(undefined)}
         />
-        <div className='h-5 border-l border-default' />
+        <div className='h-5 border-l border-default max-lg:hidden' />
         <ProfileButton name={profile?.name} email={profile?.email} />
       </div>
     </header>

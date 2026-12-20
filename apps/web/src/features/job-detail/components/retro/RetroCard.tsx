@@ -21,7 +21,7 @@ export const RetroCard = ({ isOpen, value, onSave }: RetroCardProps) => {
       {isOpen ? (
         <Textarea aria-label='회고' {...field} maxLength={1000} placeholder='회고를 입력해주세요' />
       ) : (
-        <div className='flex items-center gap-3 rounded-xl border border-dashed border-neutral-400 bg-neutral-100 px-5 py-6'>
+        <div className='flex items-center gap-3 rounded-xl border border-dashed border-neutral-400 bg-neutral-100 px-5 py-6 max-lg:p-4'>
           <FileCheck aria-hidden='true' className='size-5.5 shrink-0 text-neutral-subtle' />
           <div className='flex flex-col gap-0.5'>
             <p className='typo-body-medium text-neutral-700'>

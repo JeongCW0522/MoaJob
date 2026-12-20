@@ -7,15 +7,15 @@ export const JobTimelineSkeleton = () => {
     <section
       aria-label='공고 타임라인'
       aria-busy='true'
-      className='flex flex-col gap-4 rounded-[16px] bg-surface-card px-6 py-5 shadow-sm'
+      className='flex flex-col gap-4 rounded-[16px] bg-surface-card px-6 py-5 shadow-sm max-lg:p-4'
     >
       <div aria-hidden='true' className='flex h-7 items-center justify-between'>
-        <span className='h-5 w-60 rounded-sm bg-neutral-200' />
+        <span className='h-5 w-35 lg:w-60 rounded-sm bg-neutral-200' />
         <span className='h-5 w-24 rounded-sm bg-neutral-200' />
       </div>
 
       <div aria-hidden='true' className='overflow-hidden rounded-xl border border-subtle'>
-        <div className='grid grid-cols-[repeat(21,minmax(0,1fr))] border-b border-subtle'>
+        <div className='grid grid-cols-[repeat(21,minmax(0,1fr))] border-b border-subtle max-lg:w-210'>
           {Array.from({ length: 21 }, (_, index) => (
             <div key={index} className='flex flex-col items-center gap-1.5 py-2.5'>
               <span className='h-3 w-3 rounded-sm bg-neutral-200' />
@@ -23,7 +23,7 @@ export const JobTimelineSkeleton = () => {
             </div>
           ))}
         </div>
-        <div className='grid auto-rows-[36px] grid-cols-[repeat(21,minmax(0,1fr))] py-2'>
+        <div className='grid auto-rows-[36px] grid-cols-[repeat(21,minmax(0,1fr))] py-2 max-lg:w-210'>
           {BARS.map((column, row) => (
             <span
               key={column + row}

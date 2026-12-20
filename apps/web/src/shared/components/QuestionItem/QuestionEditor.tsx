@@ -32,8 +32,8 @@ export const QuestionEditor = ({
   const handleSave = () => onSave({ question: draft.question.trim(), answer: draft.answer.trim() });
 
   return (
-    <li className='flex flex-col gap-3 rounded-xl border-[1.5px] border-input-focus bg-surface-card p-4'>
-      <div className='flex items-center gap-3'>
+    <li className='flex flex-col gap-3 rounded-xl border-[1.5px] border-input-focus bg-surface-card p-4 max-lg:gap-2 max-lg:p-3'>
+      <div className='flex items-center gap-3 max-lg:flex-wrap max-lg:gap-2'>
         <GripVertical aria-hidden='true' className='size-5 shrink-0 text-neutral-disabled' />
         {category}
         <input
@@ -42,7 +42,7 @@ export const QuestionEditor = ({
           value={draft.question}
           onChange={(event) => setDraft((prev) => ({ ...prev, question: event.target.value }))}
           placeholder='질문을 입력해주세요'
-          className='min-w-0 flex-1 rounded-lg border border-input-default bg-surface-card px-3 py-2.5 typo-body-medium text-neutral-default outline-none transition-colors placeholder:text-neutral-disabled focus:border-input-focus'
+          className='min-w-0 flex-1 max-lg:basis-full rounded-lg border border-input-default bg-surface-card px-3 py-2.5 typo-body-medium text-neutral-default outline-none transition-colors placeholder:text-neutral-disabled focus:border-input-focus'
         />
       </div>
       <Textarea

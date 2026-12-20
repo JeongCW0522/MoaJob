@@ -10,7 +10,7 @@ interface QuestionListEmptyProps {
 // Figma 면접 질문 > 빈 카테고리 · 검색 결과 없음
 export const QuestionListEmpty = ({ query, onAdd }: QuestionListEmptyProps) => {
   return (
-    <div className='flex justify-center py-15'>
+    <div className='flex justify-center py-15 max-lg:py-6'>
       {query ? (
         <EmptyState
           mascot={<MascotSearchIcon aria-hidden='true' width={144} height={120} />}

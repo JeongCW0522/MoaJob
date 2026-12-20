@@ -27,16 +27,19 @@ export const JobHeaderCard = ({ job, onDelete }: JobHeaderCardProps) => {
   const summary = getStageSummary(job.stages);
 
   return (
-    <section className='relative flex items-center gap-4 overflow-hidden rounded-[16px] bg-linear-to-r from-primary-100 via-[#fbf9ff] via-60% to-[#eee6ff] px-7 py-6 shadow-sm'>
-      <JobDetailDeco aria-hidden='true' className='absolute top-0 right-0' />
-      <div className='relative flex min-w-0 flex-1 flex-col gap-1.5'>
+    <section className='relative flex items-center gap-4 overflow-hidden rounded-[16px] bg-linear-to-r from-primary-100 via-[#fbf9ff] via-60% to-[#eee6ff] px-7 py-6 shadow-sm max-lg:flex-wrap max-lg:gap-x-2 max-lg:px-4 max-lg:py-5'>
+      <JobDetailDeco
+        aria-hidden='true'
+        className='absolute top-0 right-0 max-lg:[&>circle:last-child]:hidden'
+      />
+      <div className='relative flex min-w-0 flex-1 flex-col gap-1.5 max-lg:basis-full'>
         <p className='typo-body-medium text-neutral-subtle'>{job.company}</p>
-        <h1 className='truncate typo-headline-bold text-neutral-default'>{job.position}</h1>
+        <h1 className='typo-headline-bold text-neutral-default lg:truncate'>{job.position}</h1>
         {/* 카드 배경이 연보라 그라데이션이라 배지 배경을 흰색으로 띄운다. */}
-        <div className='flex gap-1.5 pt-1.5'>
+        <div className='flex gap-1.5 pt-1.5 max-lg:flex-wrap'>
           <Badge className='bg-surface-card'>{job.source}</Badge>
           <Badge color='Primary'>{job.employmentType}</Badge>
-          <Badge color={due.color} className='border border-gray-200'>
+          <Badge color={due.color} className='border border-default'>
             {due.label}
           </Badge>
           <Badge dot color={summary.color}>
@@ -49,7 +52,7 @@ export const JobHeaderCard = ({ job, onDelete }: JobHeaderCardProps) => {
         size='m'
         icon={<ExternalLink />}
         onClick={() => window.open(job.url, '_blank', 'noopener,noreferrer')}
-        className='relative'
+        className='relative max-lg:flex-1'
       >
         원문 공고 보기
       </Button>

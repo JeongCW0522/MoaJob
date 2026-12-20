@@ -4,7 +4,7 @@ import { ChevronRight } from 'lucide-react';
 import { cn } from '@/shared/lib';
 
 const menuRowVariants = cva(
-  'flex h-14 w-full items-center gap-3 pr-6 pl-7 text-left typo-body-regular [&>svg]:size-5 [&>svg]:shrink-0',
+  'flex h-14 w-full items-center gap-3 px-4 text-left lg:pr-6 lg:pl-7 typo-body-regular [&>svg]:size-5 [&>svg]:shrink-0',
   {
     variants: {
       type: {

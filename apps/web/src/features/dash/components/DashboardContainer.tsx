@@ -7,7 +7,9 @@ import { JobList } from '@/features/dash/components/list/JobList';
 import { JobListEmpty } from '@/features/dash/components/list/JobListEmpty';
 import { JobListSkeleton } from '@/features/dash/components/list/JobListSkeleton';
 import { JobTimeline } from '@/features/dash/components/timeline/JobTimeline';
+import { MobileAddButton } from '@/features/dash/components/MobileAddButton';
 import { JobTimelineSkeleton } from '@/features/dash/components/timeline/JobTimelineSkeleton';
+import { MobileTodoButton } from '@/features/dash/components/todo/MobileTodoButton';
 import { TodoPanel } from '@/features/dash/components/todo/TodoPanel';
 import { useTodos } from '@/features/dash/hooks/useTodos';
 import type { Job, JobFilter, JobStatus } from '@/shared/types/job';
@@ -42,7 +44,8 @@ export const DashboardContainer = () => {
   // 실행 취소할 수 있게 삭제 요청은 토스트가 사라진 뒤에 보내고, 그때까지는 화면에서만 숨긴다.
   const [hiddenIds, setHiddenIds] = useState<number[]>([]);
   const jobs = serverJobs.filter((job) => !hiddenIds.includes(job.id));
-  const { data: todos = [] } = useTodos();
+  const { data: serverTodos = [] } = useTodos();
+  const todos = serverTodos.filter((todo) => !hiddenIds.includes(todo.id));
   const [deleteTarget, setDeleteTarget] = useState<Job>();
   const deleteJob = useDeleteJob();
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -99,7 +102,11 @@ export const DashboardContainer = () => {
     }
     return {
       chip: `이번 주 마감 ${dueThisWeek.length}건`,
-      title: `${greeting}마감이 다가오는 공고가 있어요`,
+      title: (
+        <>
+          <span className='max-lg:block'>{greeting}</span>마감이 다가오는 공고가 있어요
+        </>
+      ),
       // 시안처럼 한 줄에 들어가게 포지션 끝의 괄호 설명은 뺀다.
       description: dueThisWeek
         .map((job) => `${job.company} ${job.position.replace(/\s*\(.*\)$/, '')} D-${job.dday}`)
@@ -109,29 +116,37 @@ export const DashboardContainer = () => {
   const hero = getHero();
 
   return (
-    <div className='flex flex-col gap-6 pb-6'>
-      <section className='relative flex h-30 items-center overflow-hidden rounded-[16px] bg-linear-to-r from-primary-100 to-primary-200 px-7 py-4.5'>
-        <div className='flex flex-col items-start gap-1.5'>
+    <div className='flex flex-col gap-4 pb-22 lg:gap-6 lg:pb-6'>
+      <section className='relative flex items-center overflow-hidden rounded-[16px] bg-linear-to-r from-primary-100 to-primary-200 px-5 py-4.5 lg:h-30 lg:px-7'>
+        {/* 모바일에서는 그림 대신 원 하나만 둔다. */}
+        <span
+          aria-hidden='true'
+          className='absolute -top-22.5 -right-15 size-55 rounded-full bg-[#c4a8fd]/35 lg:hidden'
+        />
+        <div className='relative flex flex-col items-start gap-1.5'>
           {hero.chip && (
             <span className='rounded-full bg-surface-card px-2.5 py-0.5 text-small leading-normal font-bold text-primary-default'>
               {hero.chip}
             </span>
           )}
           <h1 className='typo-title-bold text-neutral-default'>{hero.title}</h1>
-          <p className='typo-caption-regular whitespace-pre text-neutral-subtle'>
+          <p className='typo-caption-regular whitespace-pre-wrap text-neutral-subtle lg:whitespace-pre'>
             {hero.description}
           </p>
         </div>
-        <DashboardHeroDeco aria-hidden='true' className='absolute -top-17.5 -right-2.5' />
+        <DashboardHeroDeco
+          aria-hidden='true'
+          className='absolute -top-17.5 -right-2.5 max-lg:hidden'
+        />
       </section>
 
       {/* 오늘 날짜를 서버와 브라우저가 다르게 볼 수 있어 불러온 뒤에만 그린다. */}
       {isLoading ? <JobTimelineSkeleton /> : !isEmpty && <JobTimeline jobs={jobs} />}
 
-      <div className='flex items-start gap-5'>
-        <div className='flex min-w-0 flex-1 flex-col gap-6'>
-          <div className='flex items-center gap-4'>
-            <div className='flex flex-1 gap-2'>
+      <div className='flex items-start gap-5 max-lg:flex-col max-lg:items-stretch max-lg:gap-4'>
+        <div className='flex min-w-0 flex-1 flex-col gap-4 lg:gap-6'>
+          <div className='flex items-center gap-4 max-lg:flex-col max-lg:items-stretch max-lg:gap-3'>
+            <div className='hide-scrollbar flex flex-1 gap-2 max-lg:overflow-x-auto'>
               {FILTERS.map(({ label, value, status }) => (
                 <FilterTab
                   key={value}
@@ -150,7 +165,7 @@ export const DashboardContainer = () => {
               icon={<Search />}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className='w-55 h-10'
+              className='h-10 w-full lg:w-55'
             />
             <SortToggle value={sortOrder} onChange={setSortOrder} />
           </div>
@@ -163,7 +178,7 @@ export const DashboardContainer = () => {
           )}
         </div>
 
-        <aside className='flex w-68 shrink-0 flex-col gap-6.5'>
+        <aside className='flex w-68 shrink-0 flex-col gap-6.5 max-lg:hidden'>
           <Button
             size='m'
             icon={<Plus />}
@@ -172,9 +187,12 @@ export const DashboardContainer = () => {
           >
             공고 추가
           </Button>
-          <TodoPanel todos={todos.filter((todo) => !hiddenIds.includes(todo.id))} />
+          <TodoPanel todos={todos} />
         </aside>
       </div>
+
+      <MobileTodoButton todos={todos} />
+      <MobileAddButton onClick={() => setIsAddOpen(true)} />
 
       <AddJobModal open={isAddOpen} onOpenChange={setIsAddOpen} />
 

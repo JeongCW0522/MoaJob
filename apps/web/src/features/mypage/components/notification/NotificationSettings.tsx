@@ -19,7 +19,7 @@ export const NotificationSettings = () => {
   return (
     <section
       aria-busy={!settings}
-      className='flex w-90 flex-col gap-5 rounded-[16px] bg-surface-card px-6 py-7 shadow-sm'
+      className='flex w-full flex-col lg:w-90 gap-5 rounded-[16px] bg-surface-card px-6 py-7 shadow-sm'
     >
       <div className='flex flex-col gap-2'>
         <h2 className='flex items-center gap-2 text-subtitle leading-[1.4] font-bold text-neutral-default'>

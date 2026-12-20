@@ -15,7 +15,7 @@ export const ProfileMenu = ({ id, name, email }: ProfileMenuProps) => {
     <div
       id={id}
       popover='auto'
-      className='fixed inset-auto top-15 right-5 m-0 w-55 flex-col gap-1 rounded-xl border border-subtle bg-surface-card p-2 shadow-lg open:flex md:right-10'
+      className='fixed inset-auto top-13 right-4 m-0 w-55 flex-col gap-1 rounded-xl border border-subtle bg-surface-card p-2 shadow-lg open:flex lg:top-15 lg:right-10'
     >
       {name && (
         <>

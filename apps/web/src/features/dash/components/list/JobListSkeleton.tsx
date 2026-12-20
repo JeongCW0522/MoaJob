@@ -13,7 +13,7 @@ export const JobListSkeleton = () => {
     >
       <div
         aria-hidden='true'
-        className='flex h-10 items-center gap-3 bg-primary-100 px-4 typo-small-medium text-neutral-subtle'
+        className='flex h-10 items-center gap-3 max-lg:hidden bg-primary-100 px-4 typo-small-medium text-neutral-subtle'
       >
         <span className='flex-1'>회사 / 포지션</span>
         <span className='w-24'>출처</span>
@@ -25,7 +25,10 @@ export const JobListSkeleton = () => {
       </div>
       <ul>
         {Array.from({ length: 6 }, (_, row) => (
-          <li key={row} className='flex h-18 items-center gap-4 border-b border-subtle px-4'>
+          <li
+            key={row}
+            className='flex h-18 items-center gap-4 border-b border-subtle px-4 max-lg:h-auto max-lg:flex-col max-lg:items-start max-lg:gap-2.5 max-lg:py-4 max-lg:*:nth-[n+4]:hidden'
+          >
             {BARS.map((size, index) => (
               <span key={index} className={cn('shrink-0 rounded-sm bg-neutral-200', size)} />
             ))}

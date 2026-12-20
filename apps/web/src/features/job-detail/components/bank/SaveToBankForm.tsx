@@ -8,6 +8,7 @@ import type { JobQuestion } from '@/shared/types/question';
 import { Button } from '@/shared/components/Button/Button';
 import { Checkbox } from '@/shared/components/Checkbox/Checkbox';
 import { Input } from '@/shared/components/Input/Input';
+import { ModalFooter } from '@/shared/components/Modal/ModalFooter';
 import { Select } from '@/shared/components/Select/Select';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { useBankCategories } from '@/shared/hooks/useBankCategories';
@@ -53,7 +54,7 @@ export const SaveToBankForm = ({ question, onClose }: SaveToBankFormProps) => {
 
   return (
     <>
-      <div className='flex flex-col items-start gap-4 px-6 pt-5 pb-6'>
+      <div className='flex min-h-0 flex-col items-start gap-4 overflow-y-auto px-6 pt-5 pb-6 max-lg:px-4'>
         <div className='flex w-full flex-col gap-1.5 rounded-lg bg-neutral-100 px-4 py-3.5'>
           <p className='typo-caption-medium text-neutral-default'>Q. {question.question}</p>
           {hasAnswer && (
@@ -102,14 +103,14 @@ export const SaveToBankForm = ({ question, onClose }: SaveToBankFormProps) => {
           답변도 함께 저장
         </Checkbox>
       </div>
-      <div className='flex justify-end gap-2 border-t border-subtle px-6 py-4'>
+      <ModalFooter>
         <Dialog.Close asChild>
           <Button variant='Outline'>취소</Button>
         </Dialog.Close>
         <Button disabled={!categoryName || importQuestions.isPending} onClick={handleSave}>
           저장
         </Button>
-      </div>
+      </ModalFooter>
     </>
   );
 };

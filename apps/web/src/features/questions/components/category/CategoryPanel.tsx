@@ -23,7 +23,7 @@ export const CategoryPanel = ({
   return (
     <nav
       aria-label='질문 카테고리'
-      className='flex w-61 shrink-0 flex-col gap-0.5 rounded-[16px] bg-surface-card px-3 pt-4 pb-3 shadow-sm'
+      className='flex w-61 shrink-0 max-lg:hidden flex-col gap-0.5 rounded-[16px] bg-surface-card px-3 pt-4 pb-3 shadow-sm'
     >
       <div className='flex items-center pb-2 pl-2'>
         <p className='flex-1 typo-caption-medium text-neutral-subtle'>카테고리</p>

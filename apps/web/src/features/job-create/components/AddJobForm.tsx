@@ -11,6 +11,7 @@ import { Button } from '@/shared/components/Button/Button';
 import { Checkbox } from '@/shared/components/Checkbox/Checkbox';
 import { DatePicker } from '@/shared/components/DatePicker/DatePicker';
 import { Input } from '@/shared/components/Input/Input';
+import { ModalFooter } from '@/shared/components/Modal/ModalFooter';
 import { Select } from '@/shared/components/Select/Select';
 import { Spinner } from '@/shared/components/Spinner/Spinner';
 import { createToast } from '@/shared/components/Toast/toastStore';
@@ -135,7 +136,7 @@ export const AddJobForm = ({ onClose }: AddJobFormProps) => {
 
   return (
     <form noValidate onSubmit={handleSubmit} className='flex min-h-0 flex-col'>
-      <div className='flex min-h-0 flex-col gap-5 overflow-y-auto px-6 pt-5 pb-6'>
+      <div className='flex min-h-0 flex-col gap-5 overflow-y-auto px-6 pt-5 pb-6 max-lg:px-4'>
         {isInitial && (
           <p className='typo-caption-regular text-neutral-subtle'>
             채용 공고 링크를 붙여넣으면 출처와 마감일을 자동으로 채워드려요.
@@ -184,7 +185,7 @@ export const AddJobForm = ({ onClose }: AddJobFormProps) => {
 
         {hasFields && (
           <>
-            <div className='grid grid-cols-2 gap-3'>
+            <div className='grid grid-cols-2 gap-3 max-lg:grid-cols-1 max-lg:gap-5'>
               <Input
                 label='회사명'
                 placeholder='예: 토스'
@@ -237,14 +238,14 @@ export const AddJobForm = ({ onClose }: AddJobFormProps) => {
         )}
       </div>
 
-      <div className='flex justify-end gap-2 border-t border-subtle px-6 py-4'>
+      <ModalFooter>
         <Dialog.Close asChild>
           <Button variant='Outline'>취소</Button>
         </Dialog.Close>
         <Button type='submit' disabled={!hasFields || createJob.isPending}>
           추가하기
         </Button>
-      </div>
+      </ModalFooter>
     </form>
   );
 };

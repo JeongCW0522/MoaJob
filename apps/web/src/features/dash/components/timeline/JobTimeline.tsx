@@ -59,29 +59,29 @@ export const JobTimeline = ({ jobs }: JobTimelineProps) => {
   const middle = dates[Math.floor(DAYS / 2)];
 
   return (
-    <section className='flex flex-col gap-4 rounded-[16px] bg-surface-card px-6 py-5 shadow-sm'>
-      <div className='flex items-center justify-between'>
-        <div className='flex items-center gap-2'>
-          <Calendar aria-hidden='true' className='size-4 text-primary-default' />
-          <h2 className='text-body leading-normal font-bold text-neutral-default'>
+    <section className='flex flex-col gap-4 rounded-[16px] bg-surface-card px-6 py-5 shadow-sm max-lg:gap-3 max-lg:p-4'>
+      <div className='flex items-center gap-5 max-lg:flex-wrap max-lg:gap-x-2 max-lg:gap-y-3'>
+        <div className='flex items-center gap-2 max-lg:min-w-0 max-lg:flex-1'>
+          <Calendar aria-hidden='true' className='size-4 shrink-0 text-primary-default' />
+          <h2 className='shrink-0 text-body leading-normal font-bold text-neutral-default'>
             {`${middle.getFullYear()}년 ${middle.getMonth() + 1}월`}
           </h2>
-          <span className='typo-small-regular text-neutral-subtle'>
+          <span className='truncate typo-small-regular text-neutral-subtle'>
             {`${getShortLabel(dates[0])} – ${getShortLabel(dates[DAYS - 1])}`}
           </span>
-          <ul className='flex items-center gap-3 pl-3'>
-            {Object.values(TONE).map(({ label, swatch }) => (
-              <li
-                key={label}
-                className='flex items-center gap-1 typo-small-regular text-neutral-subtle'
-              >
-                <span aria-hidden='true' className={cn('size-2.5 rounded-[3px]', swatch)} />
-                {label}
-              </li>
-            ))}
-          </ul>
         </div>
-        <div className='flex items-center gap-1'>
+        <ul className='flex items-center gap-3 max-lg:order-last max-lg:w-full'>
+          {Object.values(TONE).map(({ label, swatch }) => (
+            <li
+              key={label}
+              className='flex items-center gap-1 typo-small-regular text-neutral-subtle'
+            >
+              <span aria-hidden='true' className={cn('size-2.5 rounded-[3px]', swatch)} />
+              {label}
+            </li>
+          ))}
+        </ul>
+        <div className='ml-auto flex items-center gap-1'>
           <Button variant='Outline' size='s' onClick={() => setWindowStart(getInitialStart(today))}>
             오늘
           </Button>
@@ -102,8 +102,8 @@ export const JobTimeline = ({ jobs }: JobTimelineProps) => {
         </div>
       </div>
 
-      <div className='overflow-hidden rounded-xl border border-subtle'>
-        <div className='grid grid-cols-21 border-b border-subtle'>
+      <div className='overflow-x-auto overflow-y-hidden rounded-xl border border-subtle'>
+        <div className='grid grid-cols-21 border-b border-subtle max-lg:w-210'>
           {dates.map((date, index) => {
             const day = date.getDay();
             const isToday = index === todayIndex;
@@ -130,7 +130,7 @@ export const JobTimeline = ({ jobs }: JobTimelineProps) => {
           })}
         </div>
 
-        <div className='relative grid auto-rows-9 grid-cols-21 py-2'>
+        <div className='relative grid auto-rows-9 grid-cols-21 py-2 max-lg:w-210'>
           <div aria-hidden='true' className='absolute inset-0 grid grid-cols-21'>
             {dates.map((date, index) => (
               <div
@@ -146,7 +146,7 @@ export const JobTimeline = ({ jobs }: JobTimelineProps) => {
           </div>
 
           {bars.length === 0 ? (
-            <p className='relative col-span-full py-2 text-center typo-small-regular text-neutral-subtle'>
+            <p className='relative col-span-full py-2 text-center typo-small-regular text-neutral-subtle max-lg:sticky max-lg:left-0 max-lg:w-[calc(100vw-66px)]'>
               이 기간에 걸친 공고가 없어요
             </p>
           ) : (

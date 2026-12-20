@@ -92,7 +92,7 @@ export const QuestionPanel = ({
   };
 
   return (
-    <section className='flex min-w-0 flex-1 flex-col gap-4 rounded-[16px] bg-surface-card px-7 pt-6 pb-7 shadow-sm'>
+    <section className='flex min-w-0 flex-1 flex-col gap-4 rounded-[16px] bg-surface-card px-7 pt-6 pb-7 shadow-sm max-lg:p-4'>
       <QuestionPanelHead
         title={category?.name ?? '전체'}
         countLabel={keyword ? `검색 결과 ${filteredQuestions.length}개` : `${questions.length}개`}

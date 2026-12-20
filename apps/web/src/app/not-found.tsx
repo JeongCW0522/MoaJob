@@ -14,8 +14,12 @@ const NotFoundPage = () => {
   if (/^\/jobs\/[^/]+$/.test(pathname)) return <JobNotFound />;
 
   return (
-    <main className='relative flex min-h-dvh flex-col items-center justify-center gap-6 bg-surface-page px-5 text-center'>
-      <LogoFullIcon role='img' aria-label='모아잡' className='absolute top-8 left-10' />
+    <main className='relative flex min-h-dvh flex-col items-center justify-center gap-6 bg-surface-page px-6 text-center'>
+      <LogoFullIcon
+        role='img'
+        aria-label='모아잡'
+        className='absolute top-6 left-6 max-lg:h-auto max-lg:w-24.5 lg:top-8 lg:left-10'
+      />
       <MascotLostIcon aria-hidden='true' />
       <h1 className='typo-headline-bold text-neutral-default'>페이지를 찾을 수 없어요</h1>
       <p className='typo-body-regular text-neutral-subtle'>

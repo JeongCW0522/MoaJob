@@ -22,7 +22,7 @@ export const QuestionPanelHead = ({
   onDelete,
 }: QuestionPanelHeadProps) => {
   return (
-    <div className='flex items-center gap-3'>
+    <div className='flex items-center gap-3 max-lg:flex-wrap max-lg:gap-y-4'>
       <div className='flex min-w-0 flex-1 items-center gap-2 whitespace-nowrap'>
         <h1 className='truncate typo-title-bold text-neutral-default'>{title}</h1>
         <p className='typo-body-regular text-neutral-subtle'>{countLabel}</p>
@@ -33,7 +33,7 @@ export const QuestionPanelHead = ({
         icon={<Search />}
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
-        className='w-70'
+        className='w-70 max-lg:order-last max-lg:w-full'
       />
       {onRename && onDelete && (
         <ActionMenu

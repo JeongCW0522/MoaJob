@@ -9,6 +9,7 @@ import { ImportFromPostingModal } from '@/features/questions/components/posting/
 import { useBankCategoryMutations } from '@/features/questions/hooks/useBankCategoryMutations';
 import type { CategoryFormMode, EditingQuestionId } from '@/features/questions/types/questions';
 import { Button } from '@/shared/components/Button/Button';
+import { CategoryTabs } from '@/shared/components/CategoryTabs/CategoryTabs';
 import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { useBankCategories } from '@/shared/hooks/useBankCategories';
 import { useBankQuestions } from '@/shared/hooks/useBankQuestions';
@@ -71,8 +72,8 @@ export const QuestionsContainer = () => {
   };
 
   return (
-    <div className='flex flex-col gap-6 pb-16'>
-      <div className='flex justify-end gap-2'>
+    <div className='flex flex-col gap-4 pb-6 lg:gap-6 lg:pb-16'>
+      <div className='flex justify-end gap-2 max-lg:*:flex-1'>
         <Button
           variant='Outline'
           size='m'
@@ -92,7 +93,24 @@ export const QuestionsContainer = () => {
         </Button>
       </div>
 
-      <div className='flex items-start gap-5'>
+      <div className='flex items-start gap-5 max-lg:flex-col max-lg:items-stretch max-lg:gap-3'>
+        <div className='flex items-center gap-2 lg:hidden'>
+          <CategoryTabs
+            categories={categories}
+            questions={questions}
+            activeId={categoryId}
+            onSelect={updateCategory}
+            className='min-w-0 flex-1'
+          />
+          <Button
+            variant='Outline'
+            size='m'
+            icon={<Plus />}
+            aria-label='카테고리 추가'
+            onClick={() => setCategoryFormMode('create')}
+            className='bg-surface-card'
+          />
+        </div>
         <CategoryPanel
           categories={categories}
           questions={questions}
