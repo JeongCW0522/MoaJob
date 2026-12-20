@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Modal } from '@/shared/components/Modal/Modal';
@@ -32,7 +32,10 @@ const updateIsMobile = (matches: boolean) =>
 Element.prototype.setPointerCapture = vi.fn();
 
 describe('Modal', () => {
-  afterEach(() => updateIsMobile(false));
+  afterEach(() => {
+    updateIsMobile(false);
+    vi.unstubAllGlobals();
+  });
 
   it('데스크톱에서는 가운데 모달로 열리고 취소로 닫힌다', async () => {
     render(<TestModal />);
@@ -52,5 +55,27 @@ describe('Modal', () => {
 
     await userEvent.click(screen.getByRole('button', { name: '취소' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('모바일 시트는 키보드 높이만큼 올라갔다가 닫히면 돌아온다', () => {
+    const viewport = Object.assign(new EventTarget(), {
+      height: window.innerHeight,
+      offsetTop: 0,
+      scale: 1,
+    });
+    vi.stubGlobal('visualViewport', viewport);
+    updateIsMobile(true);
+    render(<TestModal />);
+    const sheet = screen.getByRole('dialog', { name: '약관' });
+    const updateHeight = (height: number) =>
+      act(() => {
+        viewport.height = height;
+        viewport.dispatchEvent(new Event('resize'));
+      });
+
+    updateHeight(window.innerHeight - 300);
+    expect(sheet.style.getPropertyValue('--keyboard-height')).toBe('300px');
+    updateHeight(window.innerHeight);
+    expect(sheet.style.getPropertyValue('--keyboard-height')).toBe('0px');
   });
 });

@@ -57,6 +57,14 @@ span {
   }
 }
 
+/* iOS 는 16px 보다 작은 입력칸을 누르면 화면을 확대해서 좌우로 밀린다. */
+@media (pointer: coarse) {
+  input,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 /* 끄는 동안에는 포인터가 손잡이를 벗어나 다른 요소 위에 있어도 잡은 모양을 유지한다. */
 body:has([data-dragging]) * {
   cursor: grabbing !important;

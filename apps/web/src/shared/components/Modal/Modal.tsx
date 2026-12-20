@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { Drawer } from 'vaul';
 import { Button } from '@/shared/components/Button/Button';
 import { useIsMobile } from '@/shared/hooks/useIsMobile';
+import { useKeyboardHeight } from '@/shared/hooks/useKeyboardHeight';
 import { cn } from '@/shared/lib';
 
 interface ModalProps {
@@ -29,6 +30,7 @@ export const Modal = ({
   children,
 }: ModalProps) => {
   const isMobile = useIsMobile();
+  const keyboardHeight = useKeyboardHeight();
   const { Root, Portal, Overlay, Content } = isMobile ? Drawer : Dialog;
 
   // 닫는 순간 부모가 내용을 비워도 시트가 내려가는 동안에는 마지막 내용을 보여 준다.
@@ -58,10 +60,12 @@ export const Modal = ({
           // 설명이 없을 때만 Radix 의 Description 누락 경고를 끈다.
           {...(!view.description && { 'aria-describedby': undefined })}
           onOpenAutoFocus={handleOpenAutoFocus}
+          style={{ '--keyboard-height': `${keyboardHeight}px` } as CSSProperties}
           className={cn(
             'fixed z-50 flex flex-col bg-surface-card shadow-lg outline-none',
             isMobile
-              ? 'inset-x-0 bottom-0 max-h-[calc(100dvh-56px)] rounded-t-2xl'
+              ? // vaul 은 키보드가 닫힌 뒤에도 시트 높이를 px 로 묶어 둬서 내용이 늘어도 커지지 않는다. 높이와 위치는 여기서 정한다.
+                'inset-x-0 bottom-(--keyboard-height)! h-auto! max-h-[calc(100dvh-56px-var(--keyboard-height))] rounded-t-2xl'
               : [
                   'top-1/2 left-1/2 max-h-[calc(100dvh-32px)] max-w-[calc(100vw-32px)] -translate-1/2 overflow-hidden rounded-2xl',
                   className,
