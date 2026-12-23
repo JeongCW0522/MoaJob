@@ -58,7 +58,7 @@ const readText = async (res: Response) => {
   return decoder.decode(Buffer.concat(chunks));
 };
 
-/** 공개된 http(s) 페이지의 HTML 을 읽는다. 읽을 수 없으면 null 이다. */
+/** 공개된 http(s) 페이지의 HTML 을 읽는다. 부르면 안 되는 주소면 null 이고, 사이트가 거절하면 에러를 던진다. */
 export const fetchPage = async (url: string): Promise<string | null> => {
   let current = new URL(url);
   for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
@@ -68,14 +68,15 @@ export const fetchPage = async (url: string): Promise<string | null> => {
     const res = await fetch(current, {
       redirect: 'manual',
       headers: { 'user-agent': USER_AGENT, 'accept-language': 'ko-KR,ko' },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(15_000),
     });
     const location = res.headers.get('location');
     if (res.status >= 300 && res.status < 400 && location) {
       current = new URL(location, current);
       continue;
     }
-    return res.ok ? readText(res) : null;
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return readText(res);
   }
   return null;
 };

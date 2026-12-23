@@ -32,6 +32,9 @@ export class JobPreviewService {
       return null;
     });
     const job = html && parseJob(hostname, html);
+    if (html && !job) {
+      this.logger.warn(`공고 정보를 찾지 못했어요: ${url} (${html.length}자)`);
+    }
     return job ? { result: 'success', job: { ...job, source } } : { result: 'failed', source };
   }
 }
