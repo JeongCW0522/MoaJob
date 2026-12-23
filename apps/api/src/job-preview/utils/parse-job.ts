@@ -43,16 +43,21 @@ const toDueDate = (value: unknown) => {
 };
 
 // 웹의 고용 형태 선택지(EMPLOYMENT_TYPE_OPTIONS)에 맞춘다. 고를 수 없으면 null 로 두어 사용자가 고르게 한다.
+// 유형을 못 정해도 포지션에 정규직·신입·경력이 있으면 정규직으로 본다. 다른 고용 형태가 함께 적혀 있으면 제외한다.
+const REGULAR_TITLE = /정규직|신입|경력/;
+const IRREGULAR_TITLE = /비정규직|인턴|\bintern(ship)?\b|계약|파견|프리랜서|알바|아르바이트/i;
+
 const toEmploymentType = (value: unknown, title: string) => {
   const types = [value].flat().filter((type) => typeof type === 'string');
   if (types.some((type) => /intern|인턴/i.test(type))) {
     const months = /([36])개월/.exec(title)?.[1];
     if (/전환/.test(title)) return '전환형 인턴';
-    return months ? `${months}개월 인턴` : null;
+    if (months) return `${months}개월 인턴`;
   }
   if (types.some((type) => /full_time|정규직/i.test(type))) return '정규직';
   if (types.some((type) => /contract|temporary|계약직/i.test(type))) return '계약직';
-  return null;
+  if (types.some((type) => /part_time/i.test(type))) return null;
+  return REGULAR_TITLE.test(title) && !IRREGULAR_TITLE.test(title) ? '정규직' : null;
 };
 
 interface LdItem {
@@ -115,7 +120,7 @@ const fromRallit = (html: string): ParsedJob | null => {
     return {
       company: text(position.companyName) ?? '',
       position: text(position.title) ?? '',
-      employmentType: null,
+      employmentType: toEmploymentType(null, text(position.title) ?? ''),
       dueDate: toDueDate(position.endedAt),
     };
   } catch {
@@ -127,7 +132,7 @@ const fromRallit = (html: string): ParsedJob | null => {
 const fromMeta = (html: string): ParsedJob => ({
   company: getMeta(html, 'og:site_name') ?? '',
   position: getMeta(html, 'og:title') ?? '',
-  employmentType: null,
+  employmentType: toEmploymentType(null, getMeta(html, 'og:title') ?? ''),
   dueDate: null,
 });
 

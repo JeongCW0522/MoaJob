@@ -48,6 +48,25 @@ describe('parseJob', () => {
     });
   });
 
+  it.each([
+    ['웹 풀스택 개발자 (신입) - 유급 스프린트 후 정규직 합류', ['INTERN'], '정규직'],
+    ['백엔드 개발자 (경력 3년 이상)', undefined, '정규직'],
+    ['프론트엔드 신입 6개월 인턴', ['INTERN'], '6개월 인턴'],
+    ['프론트엔드 인턴 (신입)', ['INTERN'], null],
+    ['경력 개발자', 'CONTRACTOR', '계약직'],
+    ['비정규직 사무 보조', undefined, null],
+    ['신입 사무 보조', 'PART_TIME', null],
+    ['프론트엔드 개발자', undefined, null],
+  ])('포지션으로 고용 형태를 정한다: %s (%s) → %s', (title, employmentType, expected) => {
+    const html = ldJson({
+      '@type': 'JobPosting',
+      title,
+      employmentType,
+      hiringOrganization: { name: '회사' },
+    });
+    expect(parseJob('linkareer.com', html)?.employmentType).toBe(expected);
+  });
+
   it('사람인: og:title 과 og:description 에서 읽는다', () => {
     const html = `
       <meta property="og:title" content="[(주)미니게이트] [미니게이트] 프론트엔드 개발자 모집(D-27) - 사람인" >
