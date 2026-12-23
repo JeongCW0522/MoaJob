@@ -10,6 +10,13 @@ export const getSource = (hostname: string) => {
   return '자사 홈페이지';
 };
 
+/** 잡코리아 공고 링크면 공고 번호를, 아니면 undefined 를 준다. */
+export const getJobkoreaId = (url: string) => {
+  const { hostname, pathname } = new URL(url);
+  if (!/(^|\.)jobkorea\.co\.kr$/.test(hostname)) return undefined;
+  return /^\/Recruit\/GI_Read\/(\d{1,12})(\/|$)/i.exec(pathname)?.[1];
+};
+
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
 const decode = (text: string) =>

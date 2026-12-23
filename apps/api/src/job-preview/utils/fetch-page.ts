@@ -80,3 +80,14 @@ export const fetchPage = async (url: string): Promise<string | null> => {
   }
   return null;
 };
+
+/** 잡코리아 공고를 웹(Vercel 서울)의 /relay/jobkorea 를 거쳐 읽는다. Render 에서 직접 부르면 응답이 없다. */
+export const fetchJobkoreaRelay = async (id: string, webUrl: string, key: string) => {
+  const res = await fetch(`${webUrl}/relay/jobkorea?id=${id}`, {
+    redirect: 'error',
+    headers: { 'x-relay-key': key },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`relay HTTP ${res.status} ${(await readText(res)).slice(0, 200)}`);
+  return readText(res);
+};
