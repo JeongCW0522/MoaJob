@@ -94,6 +94,7 @@ enum QuestionCategory {
   company
   personality
   tech
+  resume
 }
 
 model JobQuestion {

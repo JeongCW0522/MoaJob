@@ -1,6 +1,6 @@
 import type { CommonResponse } from '@/shared/types/commonResponse';
 
-export type QuestionCategory = 'company' | 'personality' | 'tech';
+export type QuestionCategory = 'company' | 'personality' | 'tech' | 'resume';
 
 // 공고에 정리한 면접 예상 질문
 export type JobQuestion = {

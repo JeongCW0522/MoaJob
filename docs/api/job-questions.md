@@ -15,7 +15,7 @@
 
 | 필드 | 설명 |
 |---|---|
-| `category` | `company`(회사 정보), `personality`(인성), `tech`(기술) |
+| `category` | `company`(회사/직무), `personality`(인성), `tech`(기술), `resume`(이력서/포트폴리오) |
 | `answer` | 아직 안 썼으면 빈 문자열 |
 
 ## 질문 목록

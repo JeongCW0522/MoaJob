@@ -13,7 +13,7 @@ interface JobQuestionEditorProps {
   onSave: (question: Omit<JobQuestion, 'id'>) => void;
 }
 
-// 공고 질문은 작성 중에 카테고리 배지를 눌러 회사 정보·인성·기술 중에서 고른다.
+// 공고 질문은 작성 중에 카테고리 배지를 눌러 고른다.
 export const JobQuestionEditor = ({
   initialQuestion,
   isSaving,

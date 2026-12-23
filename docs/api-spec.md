@@ -92,7 +92,7 @@ API는 총 **37개**다.
 | 회고 저장 | `PUT /jobs/{id}/retrospect` | |
 | 공고 삭제 | `DELETE /jobs/{id}` | 바로 지운다(복구 없음). |
 | 면접 질문 조회 | `GET /jobs/{id}/questions` | 상세와 따로 받는다. |
-| 면접 질문 추가 | `POST /jobs/{id}/questions` | `category(company/personality/tech), question, answer` |
+| 면접 질문 추가 | `POST /jobs/{id}/questions` | `category(company/personality/tech/resume), question, answer` |
 | 면접 질문 수정 | `PATCH /jobs/{id}/questions/{qid}` | |
 | 면접 질문 삭제 | `DELETE /jobs/{id}/questions/{qid}` | |
 | 면접 질문 순서 변경 | `PUT /jobs/{id}/questions/order { ids[] }` | 웹의 dnd-kit 순서 바꾸기 |
