@@ -39,7 +39,7 @@ interface QuestionsCardProps {
 
 // Figma 공고 상세 > 면접 예상 질문
 export const QuestionsCard = ({ jobId, editingId, onEditingIdChange }: QuestionsCardProps) => {
-  const { data = NO_QUESTIONS, isPending, isError } = useJobQuestions(jobId);
+  const { data = NO_QUESTIONS, isPending, isLoadingError } = useJobQuestions(jobId);
   const { items: questions, updateItems } = useDropOrder(data);
   const { saveQuestion, deleteQuestion, updateOrder } = useJobQuestionMutations(jobId);
   const [filter, setFilter] = useState<QuestionCategory>();
@@ -116,7 +116,7 @@ export const QuestionsCard = ({ jobId, editingId, onEditingIdChange }: Questions
         </div>
       }
     >
-      {isError ? (
+      {isLoadingError ? (
         <p role='alert' className='py-6 text-center typo-caption-regular text-neutral-subtle'>
           질문을 불러오지 못했어요. 잠시 후 다시 시도해주세요
         </p>

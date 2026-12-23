@@ -33,11 +33,9 @@ export const JobDetailContainer = ({ jobId }: JobDetailContainerProps) => {
 
   // TODO(design): 로딩 시안이 정해지면 스켈레톤을 그린다.
   if (isPending) return null;
-  if (error) {
-    if (getIsNotFound(error)) notFound();
-    // 그 밖의 오류는 app/error.tsx 의 '일시적인 오류' 화면이 받는다.
-    throw error;
-  }
+  if (error && getIsNotFound(error)) notFound();
+  // 처음부터 못 받았을 때만 app/error.tsx 로 넘긴다. 다시 불러오기만 실패하면 작성 중인 글을 잃지 않게 화면을 둔다.
+  if (!job) throw error;
 
   const handleBack = (event: MouseEvent<HTMLAnchorElement>) => {
     if (editingId === null) return;
