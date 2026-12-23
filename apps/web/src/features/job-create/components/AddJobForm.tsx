@@ -176,7 +176,7 @@ export const AddJobForm = ({ onClose }: AddJobFormProps) => {
             <Spinner />
             <p className='typo-body-medium text-neutral-default'>공고 정보를 불러오는 중이에요</p>
             <p className='typo-caption-regular text-neutral-subtle'>
-              최대 15초 정도 걸릴 수 있어요
+              최대 10초 정도 걸릴 수 있어요
             </p>
           </div>
         )}

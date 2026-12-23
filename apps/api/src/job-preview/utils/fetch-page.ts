@@ -68,7 +68,7 @@ export const fetchPage = async (url: string): Promise<string | null> => {
     const res = await fetch(current, {
       redirect: 'manual',
       headers: { 'user-agent': USER_AGENT, 'accept-language': 'ko-KR,ko' },
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(10_000),
     });
     const location = res.headers.get('location');
     if (res.status >= 300 && res.status < 400 && location) {
@@ -86,7 +86,7 @@ export const fetchJobkoreaRelay = async (id: string, webUrl: string, key: string
   const res = await fetch(`${webUrl}/relay/jobkorea?id=${id}`, {
     redirect: 'error',
     headers: { 'x-relay-key': key },
-    signal: AbortSignal.timeout(15_000),
+    signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`relay HTTP ${res.status} ${(await readText(res)).slice(0, 200)}`);
   return readText(res);
