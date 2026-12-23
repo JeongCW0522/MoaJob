@@ -10,6 +10,7 @@ import {
   useSensors,
   type Announcements,
   type DragEndEvent,
+  type Modifier,
 } from '@dnd-kit/core';
 import {
   SortableContext,
@@ -26,6 +27,14 @@ const ANNOUNCEMENTS: Announcements = {
   onDragOver: () => '질문을 옮기고 있어요.',
   onDragEnd: ({ over }) => (over ? '질문을 내려놓았어요.' : '질문을 제자리에 두었어요.'),
   onDragCancel: () => '옮기기를 취소했어요.',
+};
+
+// 끄는 항목이 목록 밖으로 나가면 페이지가 계속 늘어나므로 목록의 위아래 끝에서 멈춘다.
+export const restrictToList: Modifier = ({ transform, draggingNodeRect, containerNodeRect }) => {
+  if (!draggingNodeRect || !containerNodeRect) return transform;
+  const minY = containerNodeRect.top - draggingNodeRect.top;
+  const maxY = containerNodeRect.bottom - draggingNodeRect.bottom;
+  return { ...transform, y: Math.min(Math.max(transform.y, minY), maxY) };
 };
 
 interface SortableListProps {
@@ -54,6 +63,7 @@ export const SortableList = ({ ids, onReorder, className, children }: SortableLi
       id={dndId}
       sensors={sensors}
       collisionDetection={closestCenter}
+      modifiers={[restrictToList]}
       accessibility={{
         screenReaderInstructions: SCREEN_READER_INSTRUCTIONS,
         announcements: ANNOUNCEMENTS,
