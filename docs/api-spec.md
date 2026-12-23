@@ -18,7 +18,7 @@ API는 총 **37개**다.
 | 항목 | 내용 |
 |---|---|
 | 인증 | 카카오·구글 OAuth2. 웹은 `/oauth2/authorization/{kakao\|google}` 으로 보낸다. |
-| 세션 | 액세스 토큰(JWT, 15분)은 응답 본문으로 주고 웹이 localStorage 에 두고 `Authorization: Bearer` 로 보낸다. 리프레시 토큰(14일)은 HttpOnly 쿠키로만 주고받는다. 웹은 Vercel(`moajob.vercel.app`), API는 Render 에 배포하고 도메인은 사지 않는다. 웹이 `/api/*` 를 API로 넘겨(Next.js `rewrites`) 브라우저에는 웹 주소 하나만 보이므로 쿠키를 `SameSite=Lax` 로 쓴다. |
+| 세션 | 액세스 토큰(JWT, 15분)은 응답 본문으로 주고 웹이 localStorage 에 두고 `Authorization: Bearer` 로 보낸다. 리프레시 토큰(14일)은 HttpOnly 쿠키로만 주고받는다. 웹은 Vercel(`moa-job.vercel.app`), API는 Render 에 배포하고 도메인은 사지 않는다. 웹이 `/api/*` 를 API로 넘겨(Next.js `rewrites`) 브라우저에는 웹 주소 하나만 보이므로 쿠키를 `SameSite=Lax` 로 쓴다. |
 | 권한 | 모든 데이터는 본인 것만 읽고 쓴다. 남의 id면 404를 준다. |
 | 응답 형식 | 성공·실패 모두 `{ isSuccess, code, message, data }`(`docs/api/README.md` 공통 규칙). 웹은 실패 시 `message` 를 에러 토스트로 보여 준다. |
 | 날짜 | `YYYY-MM-DD` 문자열. `dueDate: null` 은 상시 채용이다. |

@@ -32,7 +32,7 @@ XSS 와 CSRF 를 한쪽씩 막도록 두 토큰을 다른 곳에 둔다.
 | 액세스(JWT, 15분) | 웹 localStorage | `Authorization: Bearer` 헤더 | 쿠키가 아니라 다른 사이트가 요청에 실어 보낼 수 없다(CSRF). |
 | 리프레시(14일) | HttpOnly·Secure·`SameSite=Lax`·`Path=/api/auth` 쿠키 | 브라우저가 `/api/auth/*` 에만 자동으로 | 스크립트가 읽지 못한다(XSS). 다른 사이트가 `/auth/refresh` 를 부르게 해도 응답 본문의 새 토큰은 CORS 때문에 읽지 못한다. |
 
-브라우저는 웹 주소(`moajob.vercel.app`, 개발은 `localhost:3000`)만 보고, API로 넘기는 일은 Vercel 이 한다. 그래서 쿠키는 웹 주소에 붙는 같은 사이트 쿠키라 `SameSite=Lax` 로 오가고, CORS 설정도 필요 없다. 쿠키 `Path` 는 브라우저가 보는 경로라 `/api/auth` 다. 웹이 API 주소(Render)를 직접 부르면 다른 사이트라 쿠키가 막히므로 그렇게 부르지 않는다.
+브라우저는 웹 주소(`moa-job.vercel.app`, 개발은 `localhost:3000`)만 보고, API로 넘기는 일은 Vercel 이 한다. 그래서 쿠키는 웹 주소에 붙는 같은 사이트 쿠키라 `SameSite=Lax` 로 오가고, CORS 설정도 필요 없다. 쿠키 `Path` 는 브라우저가 보는 경로라 `/api/auth` 다. 웹이 API 주소(Render)를 직접 부르면 다른 사이트라 쿠키가 막히므로 그렇게 부르지 않는다.
 
 XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서 액세스 토큰 수명을 짧게 두고, 리프레시 토큰은 쓸 때마다 바꾼다([auth.md](auth.md#토큰-재발급)).
 
