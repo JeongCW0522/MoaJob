@@ -108,6 +108,17 @@ describe('parseJob', () => {
     });
   });
 
+  it.each([
+    ['[Doers] AX 인턴 (6개월 인턴)', '6개월 인턴'],
+    ['프론트엔드 채용전환형 인턴', '전환형 인턴'],
+    ['Frontend Intern (3개월)', '3개월 인턴'],
+    ['프론트엔드 인턴', null],
+    ['International Sales (6개월)', null],
+  ])('회사 홈페이지: 제목만으로 인턴 유형을 정한다: %s → %s', (title, expected) => {
+    const html = `<meta content="Doers Corp." property="og:site_name"/><meta content="${title}" property="og:title"/>`;
+    expect(parseJob('doers.career.greetinghr.com', html)?.employmentType).toBe(expected);
+  });
+
   it('회사명이나 포지션을 못 읽으면 null 이다', () => {
     expect(parseJob('www.saramin.co.kr', '<meta property="og:title" content="사람인">')).toBeNull();
     expect(parseJob('www.wanted.co.kr', '<meta property="og:title" content="원티드">')).toBeNull();

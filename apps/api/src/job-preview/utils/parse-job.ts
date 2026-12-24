@@ -53,10 +53,11 @@ const toDueDate = (value: unknown) => {
 // 유형을 못 정해도 포지션에 정규직·신입·경력이 있으면 정규직으로 본다. 다른 고용 형태가 함께 적혀 있으면 제외한다.
 const REGULAR_TITLE = /정규직|신입|경력/;
 const IRREGULAR_TITLE = /비정규직|인턴|\bintern(ship)?\b|계약|파견|프리랜서|알바|아르바이트/i;
+const INTERN_TITLE = /인턴|\bintern(ship)?\b/i;
 
 const toEmploymentType = (value: unknown, title: string) => {
   const types = [value].flat().filter((type) => typeof type === 'string');
-  if (types.some((type) => /intern|인턴/i.test(type))) {
+  if (INTERN_TITLE.test(title) || types.some((type) => /intern|인턴/i.test(type))) {
     const months = /([36])개월/.exec(title)?.[1];
     if (/전환/.test(title)) return '전환형 인턴';
     if (months) return `${months}개월 인턴`;
