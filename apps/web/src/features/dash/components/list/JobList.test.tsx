@@ -36,7 +36,7 @@ it('지원한 공고는 마감돼도 상태 배지에 지원 상태를 보여 �
   expect(within(applied).getByRole('link', { name: 'FE' })).toHaveClass('text-neutral-default');
 });
 
-it('상시 채용은 배지 하나만, 마감일이 있으면 날짜 옆에 배지를 보여 준다', () => {
+it('상시 채용은 배지 없이 글자만, 마감일이 있으면 날짜 옆에 배지를 보여 준다', () => {
   render(
     <JobList
       jobs={[
@@ -49,7 +49,7 @@ it('상시 채용은 배지 하나만, 마감일이 있으면 날짜 옆에 배�
   const [alwaysOpen, dated] = screen.getAllByRole('listitem');
 
   expect(within(alwaysOpen).getAllByText(/상시/)).toHaveLength(1);
-  expect(within(alwaysOpen).getByText('상시 채용')).toBeInTheDocument();
+  expect(within(alwaysOpen).getByText('상시 채용')).toHaveClass('typo-caption-regular');
   expect(within(dated).getByText('2026-12-15')).toBeInTheDocument();
   expect(within(dated).getByText('D-1')).toBeInTheDocument();
 });
