@@ -79,15 +79,18 @@ export const JobList = ({ jobs, onDelete }: JobListProps) => {
                 <Badge color={isExpired ? 'Neutral' : 'Primary'}>{job.employmentType}</Badge>
               </div>
               <div className='flex w-30 shrink-0 items-center gap-1.5 max-lg:order-2 max-lg:mr-2 max-lg:w-auto'>
-                <span
-                  className={cn(
-                    'typo-caption-regular whitespace-nowrap',
-                    isExpired ? 'text-neutral-disabled' : 'text-neutral-default',
-                  )}
-                >
-                  {job.dueDate ?? '상시 채용'}
-                </span>
-                <Badge size='s' color={dday.color}>
+                {job.dueDate && (
+                  <span
+                    className={cn(
+                      'typo-caption-regular whitespace-nowrap',
+                      isExpired ? 'text-neutral-disabled' : 'text-neutral-default',
+                    )}
+                  >
+                    {job.dueDate}
+                  </span>
+                )}
+                {/* 상시 채용은 날짜 없이 뱃지만 두므로 같은 행의 다른 뱃지와 크기를 맞춘다. */}
+                <Badge size={job.dueDate ? 's' : 'm'} color={dday.color}>
                   {dday.label}
                 </Badge>
               </div>

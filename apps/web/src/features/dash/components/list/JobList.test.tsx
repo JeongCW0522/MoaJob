@@ -35,3 +35,21 @@ it('지원한 공고는 마감돼도 상태 배지에 지원 상태를 보여 �
   expect(within(notApplied).getByRole('link', { name: 'FE' })).toHaveClass('text-neutral-disabled');
   expect(within(applied).getByRole('link', { name: 'FE' })).toHaveClass('text-neutral-default');
 });
+
+it('상시 채용은 배지 하나만, 마감일이 있으면 날짜 옆에 배지를 보여 준다', () => {
+  render(
+    <JobList
+      jobs={[
+        { ...JOB, dueDate: null, dday: null, status: 'planned' },
+        { ...JOB, id: 2, dday: 1, status: 'planned' },
+      ]}
+      onDelete={vi.fn()}
+    />,
+  );
+  const [alwaysOpen, dated] = screen.getAllByRole('listitem');
+
+  expect(within(alwaysOpen).getAllByText(/상시/)).toHaveLength(1);
+  expect(within(alwaysOpen).getByText('상시 채용')).toBeInTheDocument();
+  expect(within(dated).getByText('2026-12-15')).toBeInTheDocument();
+  expect(within(dated).getByText('D-1')).toBeInTheDocument();
+});

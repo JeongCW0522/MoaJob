@@ -9,7 +9,7 @@ import { getStageSummary } from '@/features/job-detail/utils/stage';
 
 const getDueBadge = (job: JobDetail) => {
   if (job.isClosed) return getDdayBadge(-1);
-  if (!job.dueDate) return { label: '상시 채용', color: 'Primary' as const };
+  if (!job.dueDate) return getDdayBadge(null);
   const dueDate = getDateFromString(job.dueDate);
   const badge = getDdayBadge(getDday(dueDate));
   // 2026.12.06 (일) 에서 연도를 뺀 12.06 (일)
