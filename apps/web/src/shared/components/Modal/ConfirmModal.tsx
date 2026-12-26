@@ -63,7 +63,8 @@ export const ConfirmModal = ({
         >
           <div className='flex flex-col gap-3'>
             <span className={iconWrapVariants({ type })}>
-              {icon ?? (type === 'Danger' ? <Trash2 aria-hidden='true' /> : <Info aria-hidden='true' />)}
+              {icon ??
+                (type === 'Danger' ? <Trash2 aria-hidden='true' /> : <Info aria-hidden='true' />)}
             </span>
             <Dialog.Title className='typo-subtitle-medium text-neutral-default'>
               {title}
@@ -74,13 +75,13 @@ export const ConfirmModal = ({
           </div>
           <div className='flex gap-2'>
             <Dialog.Close asChild>
-              <Button variant='Outline' className='flex-1'>
+              <Button variant='Outline' className='flex-1 h-10'>
                 {cancelLabel}
               </Button>
             </Dialog.Close>
             <Button
               variant={type === 'Danger' ? 'Danger' : 'Primary'}
-              className='flex-1'
+              className='flex-1 h-10'
               disabled={isPending}
               onClick={onConfirm}
             >
