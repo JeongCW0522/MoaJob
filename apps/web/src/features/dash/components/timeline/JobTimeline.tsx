@@ -46,11 +46,13 @@ const getShortLabel = (date: Date) => `${date.getMonth() + 1}.${date.getDate()}`
 
 interface JobTimelineProps {
   jobs: Job[];
+  // 날짜를 고정해 보여 주는 랜딩 예시에서만 넘긴다.
+  today?: Date;
 }
 
 // Figma Screens > 02 대시보드 > "Dashboard – 타임라인 캘린더" WeekCalendar
-export const JobTimeline = ({ jobs }: JobTimelineProps) => {
-  const [today] = useState(() => new Date());
+export const JobTimeline = ({ jobs, today: fixedToday }: JobTimelineProps) => {
+  const [today] = useState(() => fixedToday ?? new Date());
   const [windowStart, setWindowStart] = useState(() => getInitialStart(today));
 
   const dates = Array.from({ length: DAYS }, (_, index) => getShiftedDate(windowStart, index));

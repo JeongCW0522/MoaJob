@@ -1,4 +1,4 @@
-const ACCESS_TOKEN_KEY = 'accessToken';
+export const ACCESS_TOKEN_KEY = 'accessToken';
 const POLICY_AGREED_KEY = 'policyAgreed';
 
 // 리프레시 토큰은 HttpOnly 쿠키라 웹이 다루지 않는다(docs/api/README.md 토큰 보관).

@@ -31,7 +31,7 @@ const Header = () => {
 
   return (
     <header className='sticky top-0 z-10 grid h-14 grid-cols-[1fr_auto] items-center gap-x-3 border-b border-default bg-surface-card pr-2 pl-4 lg:h-16 lg:grid-cols-[1fr_auto_1fr] lg:px-10'>
-      <Link href='/' aria-label='모아잡 홈' className='flex h-full items-center justify-self-start'>
+      <Link href='/jobs' aria-label='모아잡 홈' className='flex h-full items-center justify-self-start'>
         <LogoFullIcon aria-hidden='true' className='max-lg:h-auto max-lg:w-24.5' />
       </Link>
 

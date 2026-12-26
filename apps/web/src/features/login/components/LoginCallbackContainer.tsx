@@ -18,7 +18,7 @@ export const LoginCallbackContainer = () => {
     updateAccessToken()
       .then(() => {
         if (ignore) return;
-        router.replace('/');
+        router.replace('/jobs');
         // Toaster 는 루트 layout 에 있어 화면이 바뀌어도 토스트가 남는다.
         createToast({ type: 'Success', message: '로그인에 성공했어요' });
       })

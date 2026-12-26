@@ -113,9 +113,9 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 
 | 언제 | API | 웹 파일 |
 |---|---|---|
-| 카카오·구글 버튼 | 이 브라우저에서 약관에 동의한 적이 없으면 `/login/agree` 에서 먼저 동의를 받는다(API 없음, localStorage `policyAgreed`). 그다음 브라우저를 `GET /oauth2/authorization/{kakao\|google}` 로 보낸다(axios 아님). 로그인이 끝나면 서버가 `/login/callback` 으로 돌려보내고, 그 화면이 `POST /auth/refresh` 로 토큰을 받아 `/` 로 간다. | `features/login/api/getOAuthLoginUrl.ts`, `features/login/components/PolicyAgreeContainer.tsx`, `features/login/components/LoginCallbackContainer.tsx` |
+| 카카오·구글 버튼 | 이 브라우저에서 약관에 동의한 적이 없으면 `/login/agree` 에서 먼저 동의를 받는다(API 없음, localStorage `policyAgreed`). 그다음 브라우저를 `GET /oauth2/authorization/{kakao\|google}` 로 보낸다(axios 아님). 로그인이 끝나면 서버가 `/login/callback` 으로 돌려보내고, 그 화면이 `POST /auth/refresh` 로 토큰을 받아 `/jobs` 로 간다. | `features/login/api/getOAuthLoginUrl.ts`, `features/login/components/PolicyAgreeContainer.tsx`, `features/login/components/LoginCallbackContainer.tsx` |
 
-### 대시보드 `/`
+### 대시보드 `/jobs`
 
 | 언제 | API | 웹 파일 |
 |---|---|---|
@@ -144,7 +144,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | 전형 결과를 고칠 때 | `PATCH /jobs/{jobId}/stages` | 연결 완료(`hooks/useUpdateJobDetail.ts`) |
 | 회고를 쓸 때 | `PUT /jobs/{jobId}/retrospect` (입력을 0.8초 멈추거나 칸을 벗어나면 저장) | 연결 완료(`hooks/useUpdateJobDetail.ts`) |
 | "자동 저장됨 · 방금 전" | 마지막으로 받은 `updatedAt` 으로 표시 | `components/header/JobDetailTopRow.tsx` |
-| 공고 삭제 | `DELETE /jobs/{jobId}` 후 `/` | 연결 완료(`shared/hooks/useDeleteJob.ts`) |
+| 공고 삭제 | `DELETE /jobs/{jobId}` 후 `/jobs` | 연결 완료(`shared/hooks/useDeleteJob.ts`) |
 | 질문 추가·수정·삭제 | `POST`·`PATCH`·`DELETE /jobs/{jobId}/questions/...` | 연결 완료(`hooks/useJobQuestionMutations.ts`) |
 | 질문 끌어서 순서 바꾸기 | `PUT /jobs/{jobId}/questions/order` | 연결 완료(`hooks/useJobQuestionMutations.ts`) |
 | "질문 은행에서 가져오기" 모달 | `GET /bank/categories`, `GET /bank/questions` 로 고르고 `POST /jobs/{jobId}/questions/import` | 연결 완료(`shared/hooks/useImportBankQuestions.ts`) |

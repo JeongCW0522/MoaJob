@@ -14,7 +14,7 @@ export const JobDetailTopRow = ({ updatedAt, onBack }: JobDetailTopRowProps) => 
   return (
     <div className='flex items-center gap-1'>
       <Link
-        href='/'
+        href='/jobs'
         onClick={onBack}
         className='flex items-center gap-1 typo-caption-medium text-neutral-subtle transition-colors hover:text-neutral-default'
       >

@@ -1,0 +1,19 @@
+import { LandingScreen } from '@/features/landing/components/LandingScreen';
+import { ACCESS_TOKEN_KEY } from '@/shared/hooks/useLocalStorage';
+
+// 로그인한 사람은 대시보드로 보낸다. 리프레시 쿠키는 Path 가 /api/auth 라 서버가 볼 수 없어,
+// 브라우저에 남은 토큰을 랜딩을 그리기 전에 확인한다.
+const LOGGED_IN_REDIRECT_SCRIPT = `try {
+  if (localStorage.getItem('${ACCESS_TOKEN_KEY}')) location.replace('/jobs');
+} catch {}`;
+
+const LandingPage = () => {
+  return (
+    <>
+      <script dangerouslySetInnerHTML={{ __html: LOGGED_IN_REDIRECT_SCRIPT }} />
+      <LandingScreen />
+    </>
+  );
+};
+
+export default LandingPage;

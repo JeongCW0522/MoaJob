@@ -47,7 +47,7 @@ export const JobDetailContainer = ({ jobId }: JobDetailContainerProps) => {
     deleteJob.mutate(jobId, {
       onSuccess: () => {
         createToast({ type: 'Success', message: '공고를 삭제했어요' });
-        router.push('/');
+        router.push('/jobs');
       },
     });
 
@@ -73,7 +73,7 @@ export const JobDetailContainer = ({ jobId }: JobDetailContainerProps) => {
         title='작성 중인 질문이 있어요'
         description='저장하지 않고 페이지를 나가면 작성한 내용이 사라져요.'
         confirmLabel='나가기'
-        onConfirm={() => router.push('/')}
+        onConfirm={() => router.push('/jobs')}
       />
       <ConfirmModal
         open={isDeleteOpen}

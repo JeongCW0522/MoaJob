@@ -122,3 +122,15 @@
     }
   }
 }
+
+/* 랜딩 – ScrollRevealContainer 가 화면 아래 요소를 숨겼다가 화면에 들어오면 떠오르게 한다. */
+[data-reveal='hidden'] {
+  opacity: 0;
+  translate: 0 80px;
+}
+
+[data-reveal='shown'] {
+  transition:
+    opacity 0.8s var(--ease-jump-up),
+    translate 0.8s var(--ease-jump-up);
+}

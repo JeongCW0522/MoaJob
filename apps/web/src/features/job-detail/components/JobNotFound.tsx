@@ -23,7 +23,7 @@ export const JobNotFound = () => {
         이미 삭제되었을 수 있어요.
       </p>
       <div className='pt-2'>
-        <Button onClick={() => router.push('/')}>대시보드로 이동</Button>
+        <Button onClick={() => router.push('/jobs')}>대시보드로 이동</Button>
       </div>
     </main>
   );
