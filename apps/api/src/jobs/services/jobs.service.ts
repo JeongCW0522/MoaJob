@@ -135,7 +135,7 @@ export class JobsService {
     });
   }
 
-  // 전형 단계·면접 질문·알림은 DB 에서 같이 지워진다.
+  // 전형 단계·면접 질문·자기소개서·알림은 DB 에서 같이 지워진다.
   async remove(userId: number, jobId: number) {
     const { count } = await this.prisma.job.deleteMany({ where: { id: jobId, userId } });
     if (count === 0) throw notFound('공고를');

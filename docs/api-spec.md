@@ -2,7 +2,7 @@
 
 웹(`apps/web`)의 화면과 타입(`features/*/types`)에서 뽑은 서버 기능 목록이다. API마다 요청·응답 모양과 화면별 호출 위치는 [`docs/api/`](api/README.md)에 있다.
 
-API는 총 **43개**다. 이 가운데 자기소개서 6개는 아직 만들지 않았다.
+API는 총 **43개**다. 모두 구현했고, 자기소개서만 웹 화면이 아직 없다.
 
 | 영역 | 개수 |
 |---|---|
@@ -11,7 +11,7 @@ API는 총 **43개**다. 이 가운데 자기소개서 6개는 아직 만들지 
 | 3. 대시보드 | 2 |
 | 4. 공고 상세 | 12 |
 | 5. 면접 질문 은행 | 10 |
-| 6. 자기소개서 (개발 예정) | 6 |
+| 6. 자기소개서 | 6 |
 | 7. 알림 | 3 |
 
 ## 0. 공통
@@ -119,7 +119,7 @@ API는 총 **43개**다. 이 가운데 자기소개서 6개는 아직 만들지 
 
 ## 6. 자기소개서 (6)
 
-> 개발 예정. 시안은 Figma Screens > 05 자기소개서에 있다.
+> 서버는 구현했고 웹 화면은 개발 예정이다. 시안은 Figma Screens > 05 자기소개서에 있다.
 
 공고마다 지원서의 문항과 답변을 정리하는 화면(`/cover-letters`)이다. 메뉴는 "공고 관리" 와 "면접 질문" 사이에 둔다. API별 요청·응답은 [cover-letters.md](api/cover-letters.md)에 있다.
 
@@ -177,7 +177,7 @@ Job(id, userId, url, company, position, source, employmentType, dueDate, applied
     isClosed, retrospect, createdAt, updatedAt)  -- (userId, url) unique. createdAt 은 등록할 때 서버가 넣는다.
 JobStage(jobId, stage, result)             -- 공고마다 5행
 JobQuestion(id, jobId, category, question, answer, sortOrder)
-CoverLetter(id, jobId, question, answer, sortOrder)  -- 개발 예정. 공고를 지우면 같이 지운다(onDelete: Cascade).
+CoverLetter(id, jobId, question, answer, sortOrder)  -- 공고를 지우면 같이 지운다(onDelete: Cascade).
 BankCategory(id, userId, name)
 BankQuestion(id, categoryId, question, answer, sortOrder)
 Notification(id, userId, type, jobId, dueDate, readAt, createdAt)  -- (jobId, type, dueDate) unique. 같은 마감일로 두 번 알리지 않는다.
@@ -196,8 +196,8 @@ RefreshToken(id, userId, tokenHash, expiresAt, usedAt)  -- 원문 대신 해시�
 | `job-preview` | 링크 미리보기, 사이트별 크롤러, 중복 URL 확인 |
 | `job-questions` | 공고 면접 질문 CRUD, 순서 변경, 질문 은행과 주고받기 |
 | `bank` | 질문 은행 카테고리·질문 CRUD |
-| `cover-letters` | (개발 예정) 공고별 자기소개서 목록, 문항 CRUD, 순서 변경 |
+| `cover-letters` | 공고별 자기소개서 목록, 문항 CRUD, 순서 변경 |
 | `todos` | 할 일 계산 |
 | `notifications` | `@nestjs/schedule` 크론(마감 처리, 하루 전 알림, 오래된 알림·만료된 리프레시 토큰 정리), 알림 내역 |
 
-`cover-letters` 를 뺀 모든 모듈을 구현했고 웹의 목데이터도 API 호출로 바꿨다.
+모든 모듈을 구현했고 웹의 목데이터도 API 호출로 바꿨다. 자기소개서는 웹 화면이 아직 없다.

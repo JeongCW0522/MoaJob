@@ -8,6 +8,7 @@ import { AuthModule } from '@/auth/modules/auth.module.js';
 import { BankModule } from '@/bank/modules/bank.module.js';
 import { CommonExceptionFilter } from '@/common/filters/common-exception.filter.js';
 import { CommonResponseInterceptor } from '@/common/interceptors/common-response.interceptor.js';
+import { CoverLettersModule } from '@/cover-letters/modules/cover-letters.module.js';
 import { JobPreviewModule } from '@/job-preview/modules/job-preview.module.js';
 import { JobQuestionsModule } from '@/job-questions/modules/job-questions.module.js';
 import { JobsModule } from '@/jobs/modules/jobs.module.js';
@@ -28,6 +29,7 @@ import { UsersModule } from '@/users/modules/users.module.js';
     TodosModule,
     JobQuestionsModule,
     BankModule,
+    CoverLettersModule,
     NotificationsModule,
   ],
   controllers: [AppController],

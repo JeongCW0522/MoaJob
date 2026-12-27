@@ -1,0 +1,117 @@
+import { Injectable } from '@nestjs/common';
+import { invalid, isPrismaError, notFound } from '@/common/utils/validation.js';
+import { getDday } from '@/jobs/utils/job-status.js';
+import { PrismaService } from '@/prisma/prisma.service.js';
+
+const select = { id: true, question: true, answer: true } as const;
+
+interface CoverLetterInput {
+  question: string;
+  answer: string;
+}
+
+@Injectable()
+export class CoverLettersService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  // 문항이 없는 공고도 준다. 화면에서 바로 골라 문항을 추가한다.
+  async findJobs(userId: number) {
+    const jobs = await this.prisma.job.findMany({
+      where: { userId },
+      select: {
+        id: true,
+        company: true,
+        position: true,
+        dueDate: true,
+        stages: { where: { stage: 'document', result: 'Pass' }, select: { stage: true } },
+        _count: { select: { coverLetters: true } },
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    });
+
+    const now = new Date();
+    return jobs.map((job) => ({
+      jobId: job.id,
+      company: job.company,
+      position: job.position,
+      dday: getDday(job.dueDate, now),
+      isDocumentPassed: job.stages.length > 0,
+      questionCount: job._count.coverLetters,
+    }));
+  }
+
+  async findAll(userId: number, jobId: number) {
+    await this.checkJob(userId, jobId);
+    return this.prisma.coverLetter.findMany({
+      where: { jobId },
+      select,
+      orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+    });
+  }
+
+  // 지원서 순서대로 옮겨 적으므로 목록 맨 아래에 넣는다.
+  async create(userId: number, jobId: number, coverLetter: CoverLetterInput) {
+    await this.checkJob(userId, jobId);
+    const { _max } = await this.prisma.coverLetter.aggregate({
+      where: { jobId },
+      _max: { sortOrder: true },
+    });
+    return this.prisma.coverLetter.create({
+      data: { ...coverLetter, jobId, sortOrder: (_max.sortOrder ?? 0) + 1 },
+      select,
+    });
+  }
+
+  async update(
+    userId: number,
+    jobId: number,
+    coverLetterId: number,
+    data: Partial<CoverLetterInput>,
+  ) {
+    try {
+      return await this.prisma.coverLetter.update({
+        where: { id: coverLetterId, jobId, job: { userId } },
+        data,
+        select,
+      });
+    } catch (error) {
+      if (isPrismaError(error, 'P2025')) throw notFound('문항을');
+      throw error;
+    }
+  }
+
+  async remove(userId: number, jobId: number, coverLetterId: number) {
+    const { count } = await this.prisma.coverLetter.deleteMany({
+      where: { id: coverLetterId, jobId, job: { userId } },
+    });
+    if (count === 0) throw notFound('문항을');
+    return null;
+  }
+
+  async updateOrder(userId: number, jobId: number, ids: number[]) {
+    await this.checkJob(userId, jobId);
+    const coverLetters = await this.prisma.coverLetter.findMany({
+      where: { jobId },
+      select: { id: true },
+    });
+    const owned = new Set(coverLetters.map(({ id }) => id));
+    if (owned.size !== ids.length || !ids.every((id) => owned.has(id))) {
+      throw invalid('문항 순서를');
+    }
+    // 문항마다 UPDATE 를 보내지 않고 한 번에 바꾼다. 남의 id 는 위에서 걸렀다.
+    await this.prisma.$executeRaw`
+      UPDATE "CoverLetter" AS c SET "sortOrder" = o.position
+      FROM unnest(${ids}::int[]) WITH ORDINALITY AS o(id, position)
+      WHERE c.id = o.id`;
+    return null;
+  }
+
+  // 남의 공고도 404 로 답해 있는지조차 알리지 않는다.
+  private async checkJob(userId: number, jobId: number) {
+    const job = await this.prisma.job.findFirst({
+      where: { id: jobId, userId },
+      select: { id: true },
+    });
+    if (!job) throw notFound('공고를');
+  }
+}
