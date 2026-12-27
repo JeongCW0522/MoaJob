@@ -42,9 +42,8 @@ export const JobPanel = ({ jobs, activeId, onSelect, onAdd }: JobPanelProps) => 
         onChange={(event) => setQuery(event.target.value)}
       />
       {visibleJobs.length > 0 ? (
-        // 공고 10개 높이(63px × 10 + 간격 8px × 9)까지만 보여 주고 넘치면 스크롤한다.
-        // 스크롤바는 패널 여백 쪽으로 6px 밀어 공고와 간격을 둔다.
-        <ul className='thin-scrollbar -mr-1.5 flex max-h-[702px] min-h-0 flex-col gap-2 overflow-y-auto pr-1.5'>
+        // 스크롤바 대신 7번째 공고를 포지션 글자 중간에서 잘라(63px × 6 + 간격 8px × 6 + 42px) 더 있다는 것을 알린다.
+        <ul className='hide-scrollbar flex max-h-[468px] min-h-0 flex-col gap-2 overflow-y-auto'>
           {visibleJobs.map((job) => (
             <li key={job.jobId}>
               <JobItem
