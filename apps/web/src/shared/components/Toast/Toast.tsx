@@ -14,7 +14,7 @@ interface ToastProps extends Omit<ToastItem, 'id'> {
 }
 
 // Figma Components > Toast
-export const Toast = ({ type, message, action, onClose }: ToastProps) => {
+export const Toast = ({ type, message, action, isClosing, onClose }: ToastProps) => {
   const { icon: Icon, className } = ICONS[type];
 
   const handleActionClick = () => {
@@ -23,8 +23,15 @@ export const Toast = ({ type, message, action, onClose }: ToastProps) => {
   };
 
   return (
-    // 나타날 때 아래에서 위로 올라온다. @starting-style 이라 따로 상태를 두지 않는다.
-    <div className='flex w-100 max-w-[calc(100vw-32px)] items-center gap-3 rounded-xl bg-neutral-800 px-4 py-3.5 shadow-lg transition-[translate,opacity] duration-300 ease-out starting:translate-y-4 starting:opacity-0 motion-reduce:transition-none'>
+    // 아래에서 올라오며 나타나고, 닫힐 때는 아래로 내려가며 사라진다.
+    <div
+      // 사라지는 중에 액션을 누르면 이미 끝난 일을 되돌리게 되므로 막는다.
+      inert={isClosing}
+      className={cn(
+        'flex w-100 max-w-[calc(100vw-32px)] items-center gap-3 rounded-xl bg-neutral-800 px-4 py-3.5 shadow-lg transition-[translate,opacity] duration-300 ease-out starting:translate-y-4 starting:opacity-0 motion-reduce:transition-none',
+        { 'translate-y-4 opacity-0': isClosing },
+      )}
+    >
       <Icon aria-hidden='true' className={cn('size-5 shrink-0', className)} />
       <p className='min-w-0 flex-1 typo-caption-medium text-on-primary-default'>{message}</p>
       {action && (

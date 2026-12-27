@@ -2,6 +2,8 @@ export type ToastType = 'Success' | 'Error' | 'Info' | 'Warning';
 
 export type ToastItem = {
   id: number;
+  // 사라지는 애니메이션이 나오는 중이다.
+  isClosing?: boolean;
   type: ToastType;
   message: string;
   action?: { label: string; onClick: () => void };
