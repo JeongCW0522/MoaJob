@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
+import { Plus } from 'lucide-react';
 import { CoverLetterActions } from '@/features/cover-letters/components/list/CoverLetterActions';
 import { CoverLetterEditor } from '@/features/cover-letters/components/list/CoverLetterEditor';
 import { CoverLetterItem } from '@/features/cover-letters/components/list/CoverLetterItem';
@@ -14,7 +15,6 @@ import type {
   CoverLetterJob,
   EditingCoverLetterId,
 } from '@/features/cover-letters/types/coverLetters';
-import { AddNextButton } from '@/shared/components/AddNextButton/AddNextButton';
 import { Badge } from '@/shared/components/Badge/Badge';
 import { Button } from '@/shared/components/Button/Button';
 import { EmptyState } from '@/shared/components/EmptyState/EmptyState';
@@ -167,7 +167,14 @@ export const CoverLetterPanel = ({
           </SortableList>
         )}
         {coverLetters.length > 0 && editingId === null && (
-          <AddNextButton label='문항 추가' onClick={() => onEditingIdChange('new')} />
+          // Figma Components > AddNextButton. 위로 올라가지 않고 다음 문항을 추가한다.
+          <Button
+            variant='Outline'
+            icon={<Plus aria-hidden='true' />}
+            aria-label='문항 추가'
+            onClick={() => onEditingIdChange('new')}
+            className='size-11 self-center rounded-full'
+          />
         )}
       </section>
 

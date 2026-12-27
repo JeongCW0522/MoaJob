@@ -8,7 +8,6 @@ import { QuestionPanelHead } from '@/features/questions/components/list/Question
 import { SendToJobModal } from '@/features/questions/components/posting/SendToJobModal';
 import { useBankQuestionMutations } from '@/features/questions/hooks/useBankQuestionMutations';
 import type { EditingQuestionId } from '@/features/questions/types/questions';
-import { AddNextButton } from '@/shared/components/AddNextButton/AddNextButton';
 import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { Pagination } from '@/shared/components/Pagination/Pagination';
 import { QuestionItem } from '@/shared/components/QuestionItem/QuestionItem';
@@ -162,9 +161,6 @@ export const QuestionPanel = ({
               ),
             )}
           </SortableList>
-          {editingId === null && (
-            <AddNextButton label='질문 추가' onClick={() => onEditingIdChange('new')} />
-          )}
           {totalPages > 1 && (
             <div className='flex justify-center pt-2'>
               <Pagination page={currentPage} totalPages={totalPages} onPageChange={setPage} />
