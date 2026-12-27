@@ -1,3 +1,4 @@
+import { Activity } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -25,11 +26,15 @@ const renderScreen = (jobs = JOBS, letters = LETTERS) => {
     data: { data: url === '/cover-letters' ? jobs : letters },
   }));
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(
+  const getScreen = (mode: 'visible' | 'hidden') => (
     <QueryClientProvider client={queryClient}>
-      <CoverLettersContainer />
-    </QueryClientProvider>,
+      <Activity mode={mode}>
+        <CoverLettersContainer />
+      </Activity>
+    </QueryClientProvider>
   );
+  const { rerender } = render(getScreen('visible'));
+  return { updateMode: (mode: 'visible' | 'hidden') => rerender(getScreen(mode)) };
 };
 const getJobPanel = () => within(screen.getByRole('navigation', { name: '공고' }));
 
@@ -43,9 +48,30 @@ describe('CoverLettersContainer', () => {
     vi.restoreAllMocks();
   });
 
+  it('문항은 모두 접힌 채로 시작하고, 펼친 뒤 나갔다 돌아와도 접혀 있다', async () => {
+    // Next.js 는 나간 페이지를 Activity 로 숨겨 둔다.
+    const { updateMode } = renderScreen(JOBS, [
+      ...LETTERS,
+      { id: 13, question: '포부', answer: '' },
+    ]);
+    const first = await screen.findByRole('button', { name: '지원 동기' });
+    expect(screen.queryAllByRole('button', { expanded: true })).toHaveLength(0);
+
+    await user.click(first);
+    expect(screen.getByText('첫 답변')).toBeInTheDocument();
+
+    updateMode('hidden');
+    updateMode('visible');
+    expect(screen.getByRole('button', { name: '지원 동기' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+  });
+
   it('작성 중에 다른 공고를 고르면 확인을 받고, 취소하면 쓰던 글을 남긴다', async () => {
     renderScreen();
-    await user.click(await screen.findByRole('button', { name: '수정' }));
+    await user.click(await screen.findByRole('button', { name: '지원 동기' }));
+    await user.click(screen.getByRole('button', { name: '수정' }));
     await user.type(screen.getByRole('textbox', { name: '답변' }), ' 추가');
 
     await user.click(getJobPanel().getByRole('button', { name: /토스/ }));
@@ -61,7 +87,7 @@ describe('CoverLettersContainer', () => {
   it('저장에 실패하면 쓰던 새 문항을 남기고, 성공하면 닫는다', async () => {
     renderScreen();
     const post = vi.spyOn(axiosInstance, 'post').mockRejectedValueOnce(new Error('500'));
-    await screen.findByText('첫 답변');
+    await screen.findByText('지원 동기');
     await user.click(screen.getAllByRole('button', { name: '문항 추가' })[0]);
     await user.type(screen.getByRole('textbox', { name: '문항' }), '포부');
     await user.click(screen.getByRole('button', { name: '저장' }));
@@ -77,7 +103,7 @@ describe('CoverLettersContainer', () => {
 
   it('목록 아래의 + 버튼으로 새 문항을 쓰고, 쓰는 동안에는 숨긴다', async () => {
     renderScreen();
-    await screen.findByText('첫 답변');
+    await screen.findByText('지원 동기');
     const getAddButtons = () => screen.getAllByRole('button', { name: '문항 추가' });
     const count = getAddButtons().length;
     await user.click(getAddButtons().at(-1)!);
@@ -99,19 +125,19 @@ describe('CoverLettersContainer', () => {
 
   it('검색 결과가 없어도 열어 둔 자기소개서는 그대로 둔다', async () => {
     renderScreen();
-    await screen.findByText('첫 답변');
+    await screen.findByText('지원 동기');
     await user.type(screen.getByRole('textbox', { name: '공고 검색' }), '라인');
 
     // 입력하는 도중에는 띄우지 않고, 멈춘 뒤에 띄운다.
     expect(screen.queryByText(/검색 결과가 없어요/)).not.toBeInTheDocument();
     expect(await screen.findByText('‘라인’에 대한 검색 결과가 없어요')).toBeInTheDocument();
-    expect(screen.getByText('첫 답변')).toBeInTheDocument();
+    expect(screen.getByText('지원 동기')).toBeInTheDocument();
   });
 
   it('지원한 공고에만 지원 완료·서류 합격·합격·불합격 배지를 보여 준다', async () => {
     const statuses = ['planned', 'closed', 'applied', 'second', 'final', 'rejected'] as const;
     renderScreen(statuses.map((status, i) => ({ ...JOB, jobId: i + 1, company: status, status })));
-    await screen.findByText('첫 답변');
+    await screen.findByText('지원 동기');
 
     const badges = getJobPanel()
       .getAllByRole('button')

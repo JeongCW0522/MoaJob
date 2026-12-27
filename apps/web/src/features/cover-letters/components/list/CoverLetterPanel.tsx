@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
 import { Plus } from 'lucide-react';
 import { CoverLetterActions } from '@/features/cover-letters/components/list/CoverLetterActions';
@@ -33,7 +33,7 @@ interface CoverLetterPanelProps {
   onEdit: (id: number) => void;
 }
 
-// Figma 자기소개서 > CoverLetterPanel. 공고를 바꾸면 펼친 문항이 처음 상태로 돌아간다.
+// Figma 자기소개서 > CoverLetterPanel. 문항은 모두 접힌 채로 시작하고, 공고를 바꾸면 다시 접힌다.
 export const CoverLetterPanel = ({
   job,
   editingId,
@@ -43,20 +43,21 @@ export const CoverLetterPanel = ({
   const { data, error } = useCoverLetters(job.jobId);
   const { items: coverLetters, updateItems } = useDropOrder(data ?? NO_COVER_LETTERS);
   const { saveCoverLetter, removeCoverLetter, updateOrder } = useCoverLetterMutations(job.jobId);
-  // 직접 여닫은 문항만 기억한다. 나머지는 첫 문항과 답변이 없는 문항을 펼쳐 둔다.
-  const [toggled, setToggled] = useState<Record<number, boolean>>({});
+  const [expandedIds, setExpandedIds] = useState<number[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<CoverLetter>();
+
+  // Next.js 는 나간 페이지를 상태째 숨겨 두므로, 숨길 때 접어야 돌아왔을 때 접혀 있다.
+  useLayoutEffect(() => () => setExpandedIds([]), []);
 
   // 처음부터 못 받았을 때만 app/error.tsx 로 넘긴다. 다시 불러오기만 실패하면 작성 중인 글을 둔다.
   if (!data && error) throw error;
 
   const ddayBadge = getDdayBadge(job.dday);
-  const firstId = data?.[0]?.id;
 
-  const getIsExpanded = ({ id, answer }: CoverLetter) =>
-    toggled[id] ?? (id === firstId || !answer.trim());
-  const updateExpanded = (id: number, isExpanded: boolean) =>
-    setToggled((prev) => ({ ...prev, [id]: isExpanded }));
+  const updateExpanded = (id: number) =>
+    setExpandedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
 
   // 저장에 실패하면 쓰던 내용을 잃지 않게 성공한 뒤에만 작성 칸을 닫는다.
   const handleSave = (id: number | undefined, draft: CoverLetterDraft) =>
@@ -64,7 +65,7 @@ export const CoverLetterPanel = ({
       { ...draft, id },
       {
         onSuccess: ({ data: saved }) => {
-          updateExpanded(saved.id, true);
+          setExpandedIds((prev) => [...prev.filter((item) => item !== saved.id), saved.id]);
           onEditingIdChange(null);
         },
       },
@@ -81,8 +82,6 @@ export const CoverLetterPanel = ({
       coverLetters.findIndex(({ id }) => id === activeId),
       coverLetters.findIndex(({ id }) => id === overId),
     );
-    // 첫 문항이 바뀌어도 펼친 상태가 달라지지 않게 지금 상태를 남긴다.
-    setToggled(Object.fromEntries(coverLetters.map((item) => [item.id, getIsExpanded(item)])));
     updateItems(next);
     updateOrder.mutate(next);
   };
@@ -149,8 +148,8 @@ export const CoverLetterPanel = ({
                   key={coverLetter.id}
                   coverLetter={coverLetter}
                   number={index + 1}
-                  isExpanded={getIsExpanded(coverLetter)}
-                  onToggle={() => updateExpanded(coverLetter.id, !getIsExpanded(coverLetter))}
+                  isExpanded={expandedIds.includes(coverLetter.id)}
+                  onToggle={() => updateExpanded(coverLetter.id)}
                   onEdit={() => onEdit(coverLetter.id)}
                   onDelete={() => setDeleteTarget(coverLetter)}
                 />
