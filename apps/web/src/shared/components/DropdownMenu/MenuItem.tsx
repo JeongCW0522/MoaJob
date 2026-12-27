@@ -8,7 +8,7 @@ export const MenuItem = ({ children, className, ...props }: ComponentProps<typeo
   return (
     <SelectPrimitive.Item
       className={cn(
-        'flex h-10 cursor-pointer items-center gap-2 rounded-lg px-3 typo-caption-regular text-neutral-default outline-none data-highlighted:bg-action-ghost-hover data-[state=checked]:bg-action-ghost-selected data-[state=checked]:font-medium data-[state=checked]:text-primary-default',
+        'flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3 typo-caption-regular text-neutral-default outline-none data-highlighted:bg-action-ghost-hover data-[state=checked]:bg-action-ghost-selected data-[state=checked]:font-medium data-[state=checked]:text-primary-default',
         className,
       )}
       {...props}
