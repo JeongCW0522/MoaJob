@@ -28,7 +28,9 @@ export const PolicyModal = ({ policy, onClose }: PolicyModalProps) => {
               {policy.clauses.map((clause) => (
                 <section key={clause.title} className='flex flex-col gap-1.5'>
                   <h3 className='typo-body-medium text-neutral-default'>{clause.title}</h3>
-                  <p className='typo-caption-regular text-neutral-700'>{clause.content}</p>
+                  <p className='typo-caption-regular whitespace-pre-line text-neutral-700'>
+                    {clause.content}
+                  </p>
                 </section>
               ))}
             </div>
