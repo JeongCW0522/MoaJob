@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, type ReactNode } from 'react';
+import { useId, useRef, type MouseEvent, type ReactNode } from 'react';
 import * as SelectPrimitive from '@radix-ui/react-select';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/shared/lib';
@@ -39,6 +39,23 @@ export const Select = <T extends string>({
 }: SelectProps<T>) => {
   const triggerId = useId();
   const errorId = `${triggerId}-error`;
+  const isClosingTapRef = useRef(false);
+
+  // 터치하면 pointerdown 에 메뉴가 닫히고, 뒤따르는 click 이 트리거에 닿아 다시 열린다. 그 click 만 무시한다.
+  const handlePointerDownOutside = () => {
+    isClosingTapRef.current = true;
+    document.addEventListener(
+      'pointerdown',
+      () => {
+        isClosingTapRef.current = false;
+      },
+      { capture: true, once: true },
+    );
+  };
+
+  const handleTriggerClick = (event: MouseEvent) => {
+    if (isClosingTapRef.current) event.preventDefault();
+  };
 
   return (
     <div className={className}>
@@ -56,6 +73,7 @@ export const Select = <T extends string>({
           )}
           <SelectPrimitive.Trigger
             id={triggerId}
+            onClick={handleTriggerClick}
             aria-label={ariaLabel}
             aria-invalid={!!error}
             aria-describedby={error ? errorId : undefined}
@@ -79,7 +97,7 @@ export const Select = <T extends string>({
             </p>
           )}
         </div>
-        <DropdownMenu>
+        <DropdownMenu onPointerDownOutside={handlePointerDownOutside}>
           {options.map((option) => (
             <MenuItem key={option.value} value={option.value}>
               {option.label}
