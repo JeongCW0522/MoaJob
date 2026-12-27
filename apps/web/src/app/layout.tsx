@@ -15,7 +15,7 @@ const pretendardJP = localFont({
 
 const SHARE_TITLE = '모아잡 | 흩어진 채용 공고, 한 곳에 모아잡';
 const DESCRIPTION =
-  '여러 채용 사이트의 공고를 모으고 마감일부터 전형 결과, 면접 준비까지 관리하는 채용 공고 관리 서비스, 모아잡';
+  '여러 채용 사이트의 공고를 모으고 마감일부터 전형 결과, 자기소개서, 면접 준비까지 관리하는 채용 공고 관리 서비스, 모아잡';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
