@@ -93,10 +93,10 @@ body:has([data-dragging]) * {
 }
 
 .thin-scrollbar::-webkit-scrollbar-thumb {
-  background-color: var(--color-primary-300);
+  background-color: var(--color-primary-200);
   border-radius: 4px;
 }
 
 .thin-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-primary-400);
+  background-color: var(--color-primary-300);
 }
