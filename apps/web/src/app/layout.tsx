@@ -4,6 +4,7 @@ import './globals.css';
 import clsx from 'clsx';
 import { QueryProvider } from '@/app/_providers/QueryProvider';
 import { Toaster } from '@/shared/components/Toast/Toaster';
+import { SITE_URL } from '@/shared/constants/site';
 
 const pretendardJP = localFont({
   src: '../assets/fonts/PretendardJPVariable.woff2',
@@ -12,9 +13,28 @@ const pretendardJP = localFont({
   variable: '--font-pretendard-jp',
 });
 
+const SHARE_TITLE = '모아잡 | 흩어진 채용 공고, 한 곳에 모아잡';
+const DESCRIPTION =
+  '여러 채용 사이트의 공고를 모으고 마감일부터 전형 결과, 면접 준비까지 관리하는 채용 공고 관리 서비스, 모아잡';
+
 export const metadata: Metadata = {
-  title: 'MoaJob',
-  description: '채용 공고 관리 서비스',
+  metadataBase: new URL(SITE_URL),
+  title: '모아잡',
+  description: DESCRIPTION,
+  applicationName: '모아잡',
+  manifest: '/manifest.json',
+  appleWebApp: { capable: true, statusBarStyle: 'default', title: '모아잡' },
+  openGraph: {
+    type: 'website',
+    locale: 'ko_KR',
+    siteName: '모아잡',
+    title: SHARE_TITLE,
+    description: DESCRIPTION,
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: SHARE_TITLE }],
+  },
+  twitter: { card: 'summary_large_image' },
+  icons: { icon: '/favicon.ico', apple: '/apple-touch-icon.png' },
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
 };
 
 // 스크롤 잠금 때 비워 둘 스크롤바 폭을 잰다. 브라우저 확대로 폭이 바뀌어 resize 때 다시 잰다.
