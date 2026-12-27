@@ -4,6 +4,7 @@ import { Plus, Search } from 'lucide-react';
 import { LogoFullIcon } from '@/assets';
 import { DashboardHero } from '@/features/dash/components/DashboardHero';
 import { JobList } from '@/features/dash/components/list/JobList';
+import { ViewToggle } from '@/features/dash/components/list/ViewToggle';
 import { MobileAddButton } from '@/features/dash/components/MobileAddButton';
 import { JobTimeline } from '@/features/dash/components/timeline/JobTimeline';
 import { MobileTodoButton } from '@/features/dash/components/todo/MobileTodoButton';
@@ -64,7 +65,7 @@ export const DashboardDemoContainer = () => {
         <JobTimeline jobs={DEMO_JOBS} today={DEMO_TODAY} />
         <div className='flex items-start gap-5 max-lg:flex-col max-lg:items-stretch'>
           <div className='flex min-w-0 flex-1 flex-col gap-4 lg:gap-6'>
-            <div className='flex items-center gap-4 max-lg:flex-col max-lg:items-stretch max-lg:gap-3'>
+            <div className='flex items-center gap-4 max-lg:flex-col max-lg:items-stretch max-lg:gap-3 lg:flex-wrap'>
               <div className='flex flex-1 gap-2 max-lg:overflow-hidden'>
                 {FILTERS.map(({ label, count }, index) => (
                   <FilterTab key={label} selected={index === 0} count={count}>
@@ -78,7 +79,10 @@ export const DashboardDemoContainer = () => {
                 icon={<Search />}
                 className='h-10 w-full lg:w-55'
               />
-              <SortToggle value='latest' onChange={handleNothing} />
+              <div className='flex shrink-0 justify-between lg:ml-auto lg:gap-4'>
+                <SortToggle value='latest' onChange={handleNothing} />
+                <ViewToggle value='list' onChange={handleNothing} />
+              </div>
             </div>
             <JobList jobs={DEMO_JOBS} onDelete={handleNothing} />
           </div>
