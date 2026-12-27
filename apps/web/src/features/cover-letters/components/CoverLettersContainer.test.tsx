@@ -1,0 +1,108 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CoverLettersContainer } from '@/features/cover-letters/components/CoverLettersContainer';
+import type { CoverLetter, CoverLetterJob } from '@/features/cover-letters/types/coverLetters';
+import { axiosInstance } from '@/shared/lib/api';
+
+// Vitest 는 svgr 를 거치지 않아 SVG 를 컴포넌트로 못 그린다.
+vi.mock('@/assets', () => ({ MascotHappyIcon: () => null }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
+const JOB = { position: 'FE', dday: 3, isDocumentPassed: false, questionCount: 2 };
+const JOBS: CoverLetterJob[] = [
+  { ...JOB, jobId: 1, company: '당근' },
+  { ...JOB, jobId: 2, company: '토스', isDocumentPassed: true },
+];
+const LETTERS: CoverLetter[] = [
+  { id: 11, question: '지원 동기', answer: '첫 답변' },
+  { id: 12, question: '협업 경험', answer: '둘째 답변' },
+];
+
+const renderScreen = (jobs = JOBS, letters = LETTERS) => {
+  vi.spyOn(axiosInstance, 'get').mockImplementation(async (url) => ({
+    data: { data: url === '/cover-letters' ? jobs : letters },
+  }));
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={queryClient}>
+      <CoverLettersContainer />
+    </QueryClientProvider>,
+  );
+};
+const getJobPanel = () => within(screen.getByRole('navigation', { name: '공고' }));
+
+describe('CoverLettersContainer', () => {
+  // PC 와 모바일 버튼이 함께 그려져 이름이 같은 버튼은 첫 번째를 쓴다.
+  let user: ReturnType<typeof userEvent.setup>;
+  beforeEach(() => {
+    user = userEvent.setup();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('작성 중에 다른 공고를 고르면 확인을 받고, 취소하면 쓰던 글을 남긴다', async () => {
+    renderScreen();
+    await user.click(await screen.findByRole('button', { name: '수정' }));
+    await user.type(screen.getByRole('textbox', { name: '답변' }), ' 추가');
+
+    await user.click(getJobPanel().getByRole('button', { name: /토스/ }));
+    await user.click(screen.getByRole('button', { name: '취소' }));
+    expect(screen.getByRole('textbox', { name: '답변' })).toHaveValue('첫 답변 추가');
+
+    await user.click(getJobPanel().getByRole('button', { name: /토스/ }));
+    await user.click(screen.getByRole('button', { name: '나가기' }));
+    expect(await screen.findByRole('heading', { name: /토스/ })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: '답변' })).not.toBeInTheDocument();
+  });
+
+  it('저장에 실패하면 쓰던 새 문항을 남기고, 성공하면 닫는다', async () => {
+    renderScreen();
+    const post = vi.spyOn(axiosInstance, 'post').mockRejectedValueOnce(new Error('500'));
+    await screen.findByText('첫 답변');
+    await user.click(screen.getAllByRole('button', { name: '문항 추가' })[0]);
+    await user.type(screen.getByRole('textbox', { name: '문항' }), '포부');
+    await user.click(screen.getByRole('button', { name: '저장' }));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: '저장' })).toBeEnabled());
+    expect(screen.getByRole('textbox', { name: '문항' })).toHaveValue('포부');
+
+    post.mockResolvedValue({ data: { data: { id: 13, question: '포부', answer: '' } } });
+    await user.click(screen.getByRole('button', { name: '저장' }));
+    await waitFor(() => expect(screen.queryByRole('textbox', { name: '문항' })).toBeNull());
+    expect(post).toHaveBeenLastCalledWith('/jobs/1/cover-letters', { question: '포부', answer: '' });
+  });
+
+  it('접힌 문항의 답변과 전체 답변을 복사한다', async () => {
+    renderScreen();
+    await user.click(await screen.findByRole('button', { name: '2번 답변 복사' }));
+    expect(await navigator.clipboard.readText()).toBe('둘째 답변');
+
+    await user.click(screen.getAllByRole('button', { name: '전체 복사' })[0]);
+    expect(await navigator.clipboard.readText()).toBe(
+      '1. 지원 동기\n첫 답변\n\n2. 협업 경험\n둘째 답변',
+    );
+  });
+
+  it('검색 결과가 없어도 열어 둔 자기소개서는 그대로 둔다', async () => {
+    renderScreen();
+    await screen.findByText('첫 답변');
+    await user.type(screen.getByRole('textbox', { name: '공고 검색' }), '라인');
+
+    expect(screen.getByText('‘라인’에 대한 검색 결과가 없어요')).toBeInTheDocument();
+    expect(screen.getByText('첫 답변')).toBeInTheDocument();
+  });
+
+  it('공고가 없으면 공고 추가로 안내한다', async () => {
+    renderScreen([]);
+    expect(await screen.findByRole('button', { name: '공고 추가하기' })).toBeInTheDocument();
+  });
+
+  it('문항이 없으면 전체 복사를 숨기고 문항 추가로 안내한다', async () => {
+    renderScreen(JOBS, []);
+    expect(await screen.findByRole('button', { name: '문항 추가하기' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '전체 복사' })).not.toBeInTheDocument();
+  });
+});

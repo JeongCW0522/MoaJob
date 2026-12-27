@@ -1,7 +1,8 @@
-import { LayoutDashboard, MessageCircleQuestion, User } from 'lucide-react';
+import { FileText, LayoutDashboard, MessageCircleQuestion, User } from 'lucide-react';
 
 export const NAVIGATION = [
   { label: '공고 관리', href: '/jobs', icon: LayoutDashboard },
+  { label: '자기소개서', href: '/cover-letters', icon: FileText },
   { label: '면접 질문', href: '/questions', icon: MessageCircleQuestion },
   { label: '마이페이지', href: '/mypage', icon: User },
 ];

@@ -41,7 +41,7 @@ export const WithdrawModal = ({ open, onOpenChange, profile }: WithdrawModalProp
             탈퇴 시 아래 데이터가 즉시 삭제되며 복구할 수 없어요.
           </p>
           <p>· 등록한 공고 {profile.jobCount}개와 전형 결과·회고</p>
-          <p>· 공고별 면접 질문과 답변</p>
+          <p>· 공고별 자기소개서, 면접 질문과 답변</p>
           <p>· 질문 은행의 카테고리와 질문 {profile.questionCount}개</p>
           <p>· 알림 내역</p>
         </div>

@@ -102,7 +102,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 
 ## 화면별로 부르는 API
 
-화면이 어느 API를 어디서 부르는지 보는 표다. 화면을 아직 만들지 않은 자기소개서를 빼고 목데이터는 모두 API로 바꿨다. 경로는 `apps/web/src` 기준이다.
+화면이 어느 API를 어디서 부르는지 보는 표다. 목데이터는 모두 API로 바꿨다. 경로는 `apps/web/src` 기준이다.
 
 ### 공통 헤더 (로그인 뒤 모든 화면)
 
@@ -168,19 +168,17 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | "공고에서 가져오기" 모달 | `GET /jobs/questions` 로 고르고 `POST /bank/questions/import` | 연결 완료(`hooks/usePostings.ts`, `shared/hooks/useImportJobQuestions.ts`) |
 | 질문의 "공고로 보내기" 모달 | `GET /jobs` 로 공고를 고르고 `POST /jobs/{jobId}/questions/import` | 연결 완료(`shared/hooks/useImportBankQuestions.ts`) |
 
-### 자기소개서 `/cover-letters` (화면 개발 예정)
-
-웹 파일은 화면을 만들면서 채운다.
+### 자기소개서 `/cover-letters`
 
 | 언제 | API | 웹 파일 |
 |---|---|---|
-| 화면을 열 때 | `GET /cover-letters` → 공고 목록, 서류 합격 뱃지, 문항 수 | 예정 |
-| 공고를 고를 때(처음에는 첫 공고) | `GET /jobs/{jobId}/cover-letters` | 예정 |
-| 문항 추가·수정·삭제 | `POST`·`PATCH`·`DELETE /jobs/{jobId}/cover-letters/...` 추가·삭제한 뒤에는 `GET /cover-letters` 도 invalidate(문항 수) | 예정 |
-| 문항 끌어서 순서 바꾸기 | `PUT /jobs/{jobId}/cover-letters/order` | 예정 |
-| 공고 검색, 답변 복사, 전체 복사 | 없음. 웹에서 처리한다. | 예정 |
+| 화면을 열 때 | `GET /cover-letters` → 공고 목록, 서류 합격 뱃지, 문항 수 | 연결 완료(`hooks/useCoverLetterJobs.ts`) |
+| 공고를 고를 때(처음에는 첫 공고) | `GET /jobs/{jobId}/cover-letters` | 연결 완료(`hooks/useCoverLetters.ts`) |
+| 문항 추가·수정·삭제 | `POST`·`PATCH`·`DELETE /jobs/{jobId}/cover-letters/...` 추가·삭제한 뒤에는 `GET /cover-letters` 도 invalidate(문항 수) | 연결 완료(`hooks/useCoverLetterMutations.ts`) |
+| 문항 끌어서 순서 바꾸기 | `PUT /jobs/{jobId}/cover-letters/order` | 연결 완료(`hooks/useCoverLetterMutations.ts`) |
+| 공고 검색, 답변 복사, 전체 복사 | 없음. 웹에서 처리한다. | `components/job/JobPanel.tsx`, `utils/text.ts` |
 
-공고를 추가·수정·삭제하거나 전형 결과를 바꾸면 회사명과 뱃지가 달라지므로 `GET /cover-letters` 도 invalidate 한다.
+공고를 추가·수정·삭제하거나 전형 결과를 바꾸면 회사명과 뱃지가 달라지므로 `GET /cover-letters` 도 invalidate 한다. 쿼리 키를 `['jobs', 'cover-letters']` 로 두어 `['jobs']` 와 함께 갱신된다.
 
 ### 마이페이지 `/mypage`
 
@@ -207,7 +205,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | 공고 면접 질문 | `JobQuestion` (`shared/types/question.ts`) |
 | 질문 은행 | `BankCategory`, `BankQuestion` (`shared/types/questionBank.ts`) |
 | 공고별 질문 묶음 | `Posting` (`features/questions/types/questions.ts`) |
-| 공고별 자기소개서, 문항 | `CoverLetterJob`, `CoverLetter` (화면 개발 예정, `features/cover-letters/types/coverLetters.ts`) |
+| 공고별 자기소개서, 문항 | `CoverLetterJob`, `CoverLetter` (`features/cover-letters/types/coverLetters.ts`) |
 | 내 정보 | `MyProfile` (`shared/types/myProfile.ts`) |
 | 알림 설정 | `NotificationSettings` (`features/mypage/types/notificationSettings.ts`) |
 | 알림 | `Notification` (`shared/types/notification.ts`) |

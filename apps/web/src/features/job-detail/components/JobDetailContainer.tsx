@@ -80,7 +80,7 @@ export const JobDetailContainer = ({ jobId }: JobDetailContainerProps) => {
         onOpenChange={setIsDeleteOpen}
         type='Danger'
         title={`[${job.company}] ${job.position} 공고를 삭제할까요?`}
-        description='공고에 작성한 면접 질문과 회고도 함께 삭제되며, 복구할 수 없어요.'
+        description='공고에 작성한 자기소개서, 면접 질문, 회고도 함께 삭제되며, 복구할 수 없어요.'
         confirmLabel='삭제'
         isPending={deleteJob.isPending}
         onConfirm={handleDeleteConfirm}
