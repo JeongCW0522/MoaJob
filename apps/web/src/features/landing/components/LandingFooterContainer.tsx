@@ -4,10 +4,9 @@ import { useState } from 'react';
 import { LogoFullIcon } from '@/assets';
 import { PolicyModal } from '@/shared/components/Modal/PolicyModal';
 import { PRIVACY_POLICY, SERVICE_TERMS } from '@/shared/constants/policies';
+import { CONTACT_EMAIL } from '@/shared/constants/site';
 import { cn } from '@/shared/lib';
 import type { Policy } from '@/shared/types/policy';
-
-const CONTACT_EMAIL = 'jcw052244@gmail.com';
 
 export const LandingFooterContainer = () => {
   const [policy, setPolicy] = useState<Policy>();

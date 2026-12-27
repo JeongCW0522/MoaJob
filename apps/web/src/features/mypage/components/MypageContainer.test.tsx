@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MypageContainer } from '@/features/mypage/components/MypageContainer';
 import { useToastStore } from '@/shared/components/Toast/toastStore';
+import { CONTACT_EMAIL } from '@/shared/constants/site';
 import { axiosInstance } from '@/shared/lib/api';
 
 // Vitest 는 svgr 를 거치지 않아 SVG 를 컴포넌트로 못 그린다.
@@ -108,6 +109,25 @@ describe('MypageContainer', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: '탈퇴하기' })).toBeEnabled());
     expect(localStorage.getItem('accessToken')).toBe('token');
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('문의하기를 누르면 이메일 주소를 복사하고, 실패하면 알려 준다', async () => {
+    const user = userEvent.setup();
+    mockGet();
+    renderMypage();
+    const contact = screen.getByRole('button', { name: /문의하기/ });
+
+    await user.click(contact);
+    expect(await navigator.clipboard.readText()).toBe(CONTACT_EMAIL);
+    expect(useToastStore.getState().toasts).toContainEqual(
+      expect.objectContaining({ type: 'Success', message: '이메일 주소를 복사했어요' }),
+    );
+
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'));
+    await user.click(contact);
+    expect(useToastStore.getState().toasts).toContainEqual(
+      expect.objectContaining({ type: 'Error', message: '이메일 주소를 복사하지 못했어요' }),
+    );
   });
 
   it('알림 스위치는 서버 값을 보여 주고, 누르면 그 설정만 저장한다', async () => {

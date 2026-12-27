@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '@/shared/lib';
@@ -21,33 +22,49 @@ interface MenuRowProps extends VariantProps<typeof menuRowVariants> {
   label: string;
   value?: string;
   hasChevron?: boolean;
+  href?: string;
   onClick?: () => void;
 }
 
 // Figma 마이페이지 > Row
-export const MenuRow = ({ type, icon, label, value, hasChevron, onClick }: MenuRowProps) => {
+export const MenuRow = ({ type, icon, label, value, hasChevron, href, onClick }: MenuRowProps) => {
   const content = (
     <>
       {icon}
       <span className='flex-1'>{label}</span>
-      {value && <span className='typo-caption-regular text-neutral-disabled'>{value}</span>}
+      {value && (
+        <span
+          className={cn(
+            'typo-caption-regular text-neutral-disabled',
+            onClick && 'text-neutral-subtle',
+          )}
+        >
+          {value}
+        </span>
+      )}
       {hasChevron && (
         <ChevronRight aria-hidden='true' className='size-4.5! text-neutral-disabled!' />
       )}
     </>
   );
 
+  const interactiveClassName = cn(
+    menuRowVariants({ type }),
+    'cursor-pointer outline-none transition-colors hover:bg-action-ghost-hover focus-visible:bg-action-ghost-hover',
+  );
+
+  if (href) {
+    return (
+      <Link href={href} className={interactiveClassName}>
+        {content}
+      </Link>
+    );
+  }
+
   if (!onClick) return <div className={menuRowVariants({ type })}>{content}</div>;
 
   return (
-    <button
-      type='button'
-      onClick={onClick}
-      className={cn(
-        menuRowVariants({ type }),
-        'cursor-pointer outline-none transition-colors hover:bg-action-ghost-hover focus-visible:bg-action-ghost-hover',
-      )}
-    >
+    <button type='button' onClick={onClick} className={interactiveClassName}>
       {content}
     </button>
   );
