@@ -20,14 +20,14 @@ export const FaqItemContainer = ({
   const answerId = useId();
 
   return (
-    <div className='border-t border-default'>
+    <div className='border-t border-default transition-colors hover:bg-action-ghost-hover has-focus-visible:bg-action-ghost-hover'>
       <h3>
         <button
           type='button'
           aria-expanded={isOpen}
           aria-controls={answerId}
           onClick={() => setIsOpen(!isOpen)}
-          className='flex w-full cursor-pointer items-center gap-3 px-4 py-4 text-left typo-body-medium text-neutral-default outline-none transition-colors hover:bg-action-ghost-hover focus-visible:bg-action-ghost-hover lg:px-7 lg:py-5'
+          className='flex w-full cursor-pointer items-center gap-3 px-4 py-4 text-left typo-body-medium text-neutral-default outline-none lg:px-7 lg:py-5'
         >
           <span className='flex-1 break-keep max-lg:text-balance'>{question}</span>
           <ChevronDown
