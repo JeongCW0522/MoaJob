@@ -37,7 +37,8 @@ export const JobPanel = ({ jobs, activeId, onSelect }: JobPanelProps) => {
         onChange={(event) => setQuery(event.target.value)}
       />
       {visibleJobs.length > 0 ? (
-        <ul className='flex min-h-0 flex-col gap-2 overflow-y-auto'>
+        // 공고 10개 높이(63px × 10 + 간격 8px × 9)까지만 보여 주고 넘치면 스크롤한다.
+        <ul className='thin-scrollbar flex max-h-[702px] min-h-0 flex-col gap-2 overflow-y-auto'>
           {visibleJobs.map((job) => (
             <li key={job.jobId}>
               <JobItem
