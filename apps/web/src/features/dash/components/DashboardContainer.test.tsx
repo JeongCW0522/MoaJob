@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DashboardContainer } from '@/features/dash/components/DashboardContainer';
 import { axiosInstance } from '@/shared/lib/api';
@@ -60,5 +61,38 @@ describe('DashboardContainer', () => {
 
     await waitFor(() => expect(queryClient.getQueryState(['jobs'])?.status).toBe('error'));
     expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+  });
+
+  it('카드 보기로 바꿔도 같은 공고를 보여 주고, 다시 리스트로 돌아온다', async () => {
+    const job = {
+      id: 1,
+      company: '토스',
+      position: 'FE',
+      source: '원티드',
+      employmentType: '정규직',
+      dueDate: null,
+      dday: null,
+      status: 'planned',
+      isClosed: false,
+      url: 'https://example.com',
+      createdAt: '2026-12-01',
+      appliedDate: null,
+    };
+    vi.spyOn(axiosInstance, 'get').mockImplementation(async (url) => ({
+      data: { data: url === '/me' ? { name: '홍길동' } : url === '/jobs' ? [job] : [] },
+    }));
+    renderDashboard();
+
+    // '회사 / 포지션' 은 리스트 보기에만 있는 머리글이다.
+    expect(await screen.findByText('회사 / 포지션')).toBeInTheDocument();
+    await screen.findByRole('link', { name: 'FE' });
+
+    await userEvent.click(screen.getByRole('button', { name: '카드로 보기' }));
+    expect(screen.queryByText('회사 / 포지션')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'FE' })).toHaveAttribute('href', '/jobs/1');
+    expect(screen.getByRole('button', { name: '토스 공고 삭제' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: '리스트로 보기' }));
+    expect(screen.getByText('회사 / 포지션')).toBeInTheDocument();
   });
 });

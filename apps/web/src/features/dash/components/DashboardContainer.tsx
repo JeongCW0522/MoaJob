@@ -3,15 +3,19 @@
 import { useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { DashboardHero } from '@/features/dash/components/DashboardHero';
+import { JobGrid } from '@/features/dash/components/list/JobGrid';
+import { JobGridSkeleton } from '@/features/dash/components/list/JobGridSkeleton';
 import { JobList } from '@/features/dash/components/list/JobList';
 import { JobListEmpty } from '@/features/dash/components/list/JobListEmpty';
 import { JobListSkeleton } from '@/features/dash/components/list/JobListSkeleton';
+import { ViewToggle } from '@/features/dash/components/list/ViewToggle';
 import { JobTimeline } from '@/features/dash/components/timeline/JobTimeline';
 import { MobileAddButton } from '@/features/dash/components/MobileAddButton';
 import { JobTimelineSkeleton } from '@/features/dash/components/timeline/JobTimelineSkeleton';
 import { MobileTodoButton } from '@/features/dash/components/todo/MobileTodoButton';
 import { TodoPanel } from '@/features/dash/components/todo/TodoPanel';
 import { useTodos } from '@/features/dash/hooks/useTodos';
+import type { ViewMode } from '@/features/dash/types/viewMode';
 import type { Job, JobFilter, JobStatus } from '@/shared/types/job';
 import { AddJobModal } from '@/features/job-create/components/AddJobModal';
 import { Button } from '@/shared/components/Button/Button';
@@ -39,6 +43,7 @@ export const DashboardContainer = () => {
   const { data: profile, isPending: isProfilePending } = useMyProfile();
   const [filter, setFilter] = useState<JobFilter>('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('latest');
+  const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [query, setQuery] = useState('');
   const { data: serverJobs = [], isPending: isLoading, isLoadingError, error } = useJobs();
   // 실행 취소할 수 있게 삭제 요청은 토스트가 사라진 뒤에 보내고, 그때까지는 화면에서만 숨긴다.
@@ -83,6 +88,8 @@ export const DashboardContainer = () => {
       sortOrder === 'deadline' ? getDeadlineRank(a.dday) - getDeadlineRank(b.dday) : 0,
     );
 
+  const JobView = viewMode === 'card' ? JobGrid : JobList;
+  const JobViewSkeleton = viewMode === 'card' ? JobGridSkeleton : JobListSkeleton;
   const isEmpty = jobs.length === 0;
 
   return (
@@ -94,7 +101,7 @@ export const DashboardContainer = () => {
 
       <div className='flex items-start gap-5 max-lg:flex-col max-lg:items-stretch max-lg:gap-4'>
         <div className='flex min-w-0 flex-1 flex-col gap-4 lg:gap-6'>
-          <div className='flex items-center gap-4 max-lg:flex-col max-lg:items-stretch max-lg:gap-3'>
+          <div className='flex items-center gap-4 max-lg:flex-col max-lg:items-stretch max-lg:gap-3 lg:flex-wrap'>
             <div className='hide-scrollbar flex flex-1 gap-2 max-lg:overflow-x-auto'>
               {FILTERS.map(({ label, value, status }) => (
                 <FilterTab
@@ -114,14 +121,17 @@ export const DashboardContainer = () => {
               icon={<Search />}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className='h-10 w-full lg:w-55'
+              className='h-10 w-full lg:w-50 min-[1440px]:w-55'
             />
-            <SortToggle value={sortOrder} onChange={setSortOrder} />
+            <div className='flex shrink-0 justify-between lg:ml-auto lg:gap-4'>
+              <SortToggle value={sortOrder} onChange={setSortOrder} />
+              <ViewToggle value={viewMode} onChange={setViewMode} />
+            </div>
           </div>
           {isLoading ? (
-            <JobListSkeleton />
+            <JobViewSkeleton />
           ) : visibleJobs.length > 0 ? (
-            <JobList jobs={visibleJobs} onDelete={setDeleteTarget} />
+            <JobView jobs={visibleJobs} onDelete={setDeleteTarget} />
           ) : (
             <JobListEmpty
               isEmpty={isEmpty}
