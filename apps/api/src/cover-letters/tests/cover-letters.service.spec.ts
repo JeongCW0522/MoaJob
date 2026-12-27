@@ -2,7 +2,7 @@ import { CoverLettersService } from '@/cover-letters/services/cover-letters.serv
 import type { PrismaService } from '@/prisma/prisma.service.js';
 
 describe('CoverLettersService', () => {
-  const job = { findFirst: vi.fn(), findMany: vi.fn() };
+  const job = { findFirst: vi.fn(), findMany: vi.fn(), count: vi.fn() };
   const coverLetter = {
     findMany: vi.fn(),
     aggregate: vi.fn(),
@@ -21,18 +21,38 @@ describe('CoverLettersService', () => {
     job.findFirst.mockResolvedValue({ id: 1 });
   });
 
-  it('공고 목록에 지원 상태와 문항 수를 담고, 문항이 없는 공고도 준다', async () => {
-    const base = { company: '토스', position: 'FE', dueDate: null, appliedDate: null, isClosed: false };
+  it('공고 목록에 지원 상태와 문항 수를 담고, 지원했거나 추가했거나 문항이 있으면 isAdded 다', async () => {
+    const base = { company: '토스', position: 'FE', dueDate: null, appliedDate: null, isClosed: false, isCoverLetterAdded: false };
+    const empty = { stages: [], _count: { coverLetters: 0 } };
     job.findMany.mockResolvedValue([
       { ...base, id: 2, stages: [{ stage: 'document', result: 'Pass' }], _count: { coverLetters: 3 } },
-      { ...base, id: 1, stages: [], _count: { coverLetters: 0 } },
+      { ...base, ...empty, id: 1 },
+      { ...base, ...empty, id: 3, isClosed: true },
+      { ...base, ...empty, id: 4, isCoverLetterAdded: true },
+      { ...base, ...empty, id: 5, _count: { coverLetters: 1 } },
+      { ...base, ...empty, id: 6, appliedDate: new Date() },
     ]);
 
     const common = { company: '토스', position: 'FE', dday: null };
     expect(await service.findJobs(7)).toEqual([
-      { ...common, jobId: 2, status: 'document', questionCount: 3 },
-      { ...common, jobId: 1, status: 'planned', questionCount: 0 },
+      { ...common, jobId: 2, status: 'document', questionCount: 3, isAdded: true },
+      { ...common, jobId: 1, status: 'planned', questionCount: 0, isAdded: false },
+      { ...common, jobId: 3, status: 'closed', questionCount: 0, isAdded: false },
+      { ...common, jobId: 4, status: 'planned', questionCount: 0, isAdded: true },
+      { ...common, jobId: 5, status: 'planned', questionCount: 1, isAdded: true },
+      { ...common, jobId: 6, status: 'applied', questionCount: 0, isAdded: true },
     ]);
+  });
+
+  it('공고를 직접 추가하고, 남의 공고가 섞이면 404 이고 아무것도 바꾸지 않는다', async () => {
+    job.count.mockResolvedValue(1);
+    await expect(service.addJobs(7, [1, 2])).rejects.toMatchObject({ status: 404 });
+    expect(executeRaw).not.toHaveBeenCalled();
+
+    job.count.mockResolvedValue(2);
+    await service.addJobs(7, [1, 2]);
+    expect(job.count).toHaveBeenLastCalledWith({ where: { id: { in: [1, 2] }, userId: 7 } });
+    expect(executeRaw.mock.calls[0].slice(1)).toEqual([[1, 2], 7]);
   });
 
   it.each([

@@ -2,7 +2,7 @@
 
 웹(`apps/web`)의 화면과 타입(`features/*/types`)에서 뽑은 서버 기능 목록이다. API마다 요청·응답 모양과 화면별 호출 위치는 [`docs/api/`](api/README.md)에 있다.
 
-API는 총 **43개**다. 모두 구현했다.
+API는 총 **44개**다. 모두 구현했다.
 
 | 영역 | 개수 |
 |---|---|
@@ -11,7 +11,7 @@ API는 총 **43개**다. 모두 구현했다.
 | 3. 대시보드 | 2 |
 | 4. 공고 상세 | 12 |
 | 5. 면접 질문 은행 | 10 |
-| 6. 자기소개서 | 6 |
+| 6. 자기소개서 | 7 |
 | 7. 알림 | 3 |
 
 ## 0. 공통
@@ -126,13 +126,14 @@ API는 총 **43개**다. 모두 구현했다.
 | 질문 순서 변경 | `PUT /bank/questions/order { ids[] }` | 웹의 dnd-kit 순서 바꾸기 |
 | 공고별 질문 묶음 | `GET /jobs/questions` | "공고에서 가져오기"용. `{ id, company, position, questions[] }[]` |
 
-## 6. 자기소개서 (6)
+## 6. 자기소개서 (7)
 
 공고마다 지원서의 문항과 답변을 정리하는 화면(`/cover-letters`)이다. 메뉴는 "공고 관리" 와 "면접 질문" 사이에 둔다. API별 요청·응답은 [cover-letters.md](api/cover-letters.md)에 있다.
 
 | 기능 | API | 비고 |
 |---|---|---|
-| 공고별 자기소개서 목록 | `GET /cover-letters` | 등록한 공고 전체. `status` 와 문항 수를 담는다. |
+| 공고별 자기소개서 목록 | `GET /cover-letters` | 등록한 공고 전체. `status`, 문항 수, 목록에 두는지(`isAdded`)를 담는다. |
+| 공고 직접 추가 | `POST /cover-letters/jobs { jobIds[] }` | 지원 전인 공고를 목록에 넣는다. |
 | 문항 목록 | `GET /jobs/{id}/cover-letters` | |
 | 문항 추가 | `POST /jobs/{id}/cover-letters` | `question, answer`. 목록 맨 아래에 넣는다. |
 | 문항 수정 | `PATCH /jobs/{id}/cover-letters/{cid}` | |
@@ -141,7 +142,8 @@ API는 총 **43개**다. 모두 구현했다.
 
 **화면 규칙(웹에서 처리)**
 
-- **공고 선택**: 등록한 공고가 모두 나오므로 자기소개서를 따로 만드는 단계가 없다. 처음에는 목록의 첫 공고를 연다. PC는 왼쪽 목록에서 회사명·포지션으로 검색하고, 목록은 공고 10개 높이까지만 보여 준 뒤 그 안에서 스크롤한다. 모바일은 검색 없이 선택 상자로 고른다. 검색 결과가 없어도 오른쪽에 열어 둔 자기소개서는 그대로 둔다.
+- **공고 선택**: 지원했거나(지원 완료·서류 합격·합격·불합격) 문항을 쓴 공고는 자동으로 나온다. 처음에는 목록의 첫 공고를 연다. PC는 왼쪽 목록에서 회사명·포지션으로 검색하고, 목록은 공고 10개 높이까지만 보여 준 뒤 그 안에서 스크롤한다. 모바일은 검색 없이 선택 상자로 고른다. 검색 결과가 없어도 오른쪽에 열어 둔 자기소개서는 그대로 둔다.
+- **공고 추가**: 지원 전이거나 지원하지 않고 마감된 공고는 "공고" 옆(모바일은 선택 상자 옆) + 버튼의 모달에서 여러 개를 골라 추가한다. 이미 목록에 있는 공고는 모달에 나오지 않는다. 목록에서 빼는 기능은 없다.
 - **번호**: 목록 순서대로 1부터 매긴다. 순서를 바꾸거나 지우면 다시 매긴다.
 - **글자 수**: "공백 포함 1,192자 / 제외 919자". 포함은 줄바꿈도 한 글자로 세고, 제외는 띄어쓰기와 줄바꿈을 모두 뺀다. 글자 수 제한은 두지 않는다. 펼친 문항과 작성 칸 아래에만 보이고 접힌 문항에는 없다.
 - **복사**: "답변 복사" 와 접힌 문항의 복사 아이콘은 답변만 복사한다. "전체 복사" 는 답변을 쓴 문항만 `1. 문항`, 줄바꿈, 답변 순서로 이어 붙이고 문항 사이에 빈 줄을 하나 둔다. 답변이 하나도 없으면 "전체 복사" 를 누를 수 없고, 답변이 없는 문항에는 복사 버튼이 없다. 복사하면 토스트를 띄운다.
@@ -149,7 +151,7 @@ API는 총 **43개**다. 모두 구현했다.
 - **이어서 추가**: 목록 아래 가운데의 동그란 + 버튼으로도 문항을 추가한다. 작성 중에는 숨긴다.
 - **상태 뱃지**: `applied` 는 지원 완료, `document`·`assignment`·`first`·`second` 는 서류 합격, `final` 은 합격, `rejected` 는 불합격으로 붙인다. 지원 예정(`planned`)과 지원하지 않고 마감된 공고(`closed`)에는 붙이지 않는다.
 - **펼침**: 처음에는 문항을 모두 접어 둔다. 펼친 상태는 저장하지 않아, 새로고침하거나 다른 화면·공고에 다녀오면 다시 모두 접힌다.
-- **빈 상태**: 공고가 없으면 공고 추가로, 문항이 없으면 문항 추가로 안내한다.
+- **빈 상태**: 목록에 공고가 없으면, 등록한 공고가 있을 때는 고르는 모달로, 없을 때는 공고 등록 모달로 안내한다. 문항이 없으면 문항 추가로 안내한다.
 
 **넣지 않는 것**: AI 글 추천·첨삭, 예전 답변 불러오기, 문항별 글자 수 제한.
 
@@ -173,7 +175,7 @@ API는 총 **43개**다. 모두 구현했다.
 ```
 User(id, provider, providerId, name, email, joinedAt, notifyDeadline, notifyClosed)
 Job(id, userId, url, company, position, source, employmentType, dueDate, appliedDate,
-    isClosed, retrospect, sortOrder, createdAt, updatedAt)  -- (userId, url) unique. createdAt 은 등록할 때 서버가 넣는다.
+    isClosed, retrospect, isCoverLetterAdded, sortOrder, createdAt, updatedAt)  -- (userId, url) unique. createdAt 은 등록할 때 서버가 넣는다.
 JobStage(jobId, stage, result)             -- 공고마다 5행
 JobQuestion(id, jobId, category, question, answer, sortOrder)
 CoverLetter(id, jobId, question, answer, sortOrder)  -- 공고를 지우면 같이 지운다(onDelete: Cascade).

@@ -11,7 +11,7 @@ import { axiosInstance } from '@/shared/lib/api';
 vi.mock('@/assets', () => ({ MascotHappyIcon: () => null }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
-const JOB = { position: 'FE', dday: 3, status: 'planned', questionCount: 2 } as const;
+const JOB = { position: 'FE', dday: 3, status: 'planned', questionCount: 2, isAdded: true } as const;
 const JOBS: CoverLetterJob[] = [
   { ...JOB, jobId: 1, company: '당근' },
   { ...JOB, jobId: 2, company: '토스', status: 'document' },
@@ -140,9 +140,40 @@ describe('CoverLettersContainer', () => {
     await screen.findByText('지원 동기');
 
     const badges = getJobPanel()
-      .getAllByRole('button')
-      .map((button) => button.textContent.match(/지원 완료|서류 합격|불합격|합격/)?.[0]);
+      .getAllByRole('listitem')
+      .map((item) => item.textContent.match(/지원 완료|서류 합격|불합격|합격/)?.[0]);
     expect(badges).toEqual([undefined, undefined, '지원 완료', '서류 합격', '합격', '불합격']);
+  });
+
+  it('추가하지 않은 공고만 골라 추가한다', async () => {
+    const jobs = [...JOBS, { ...JOB, jobId: 3, company: '라인', isAdded: false }];
+    renderScreen(jobs);
+    const post = vi.spyOn(axiosInstance, 'post').mockImplementation(async () => {
+      jobs[2].isAdded = true;
+      return { data: { data: null } };
+    });
+    await screen.findByText('지원 동기');
+    expect(getJobPanel().queryByText('라인')).not.toBeInTheDocument();
+
+    await user.click(getJobPanel().getByRole('button', { name: '공고 추가' }));
+    const modal = within(screen.getByRole('dialog', { name: '공고 추가' }));
+    expect(modal.getAllByRole('checkbox')).toHaveLength(1);
+    expect(modal.getByRole('button', { name: '0개 추가하기' })).toBeDisabled();
+    await user.click(modal.getByRole('checkbox', { name: /라인/ }));
+    await user.click(modal.getByRole('button', { name: '1개 추가하기' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(post).toHaveBeenCalledWith('/cover-letters/jobs', { jobIds: [3] });
+    expect(getJobPanel().getByText('라인')).toBeInTheDocument();
+
+    await user.click(getJobPanel().getByRole('button', { name: '공고 추가' }));
+    expect(screen.getByText('추가할 수 있는 공고가 없어요')).toBeInTheDocument();
+  });
+
+  it('추가한 공고가 없어도 등록한 공고가 있으면 그중에서 고르게 한다', async () => {
+    renderScreen([{ ...JOB, jobId: 3, company: '라인', isAdded: false }]);
+    await user.click(await screen.findByRole('button', { name: '공고 추가하기' }));
+    expect(screen.getByRole('checkbox', { name: /라인/ })).toBeInTheDocument();
   });
 
   it('공고가 없으면 공고 추가로 안내한다', async () => {

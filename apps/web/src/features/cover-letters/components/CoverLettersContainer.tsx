@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { Plus } from 'lucide-react';
 import { CoverLettersSkeleton } from '@/features/cover-letters/components/CoverLettersSkeleton';
 import { JobPanel } from '@/features/cover-letters/components/job/JobPanel';
+import { SelectJobsModal } from '@/features/cover-letters/components/job/SelectJobsModal';
 import { CoverLetterPanel } from '@/features/cover-letters/components/list/CoverLetterPanel';
 import { useCoverLetterJobs } from '@/features/cover-letters/hooks/useCoverLetterJobs';
 import type { EditingCoverLetterId } from '@/features/cover-letters/types/coverLetters';
@@ -16,15 +18,19 @@ import { Select } from '@/shared/components/Select/Select';
 type LeaveTarget = { jobId: number; editingId: EditingCoverLetterId };
 
 export const CoverLettersContainer = () => {
-  const { data: jobs, error } = useCoverLetterJobs();
+  const { data, error } = useCoverLetterJobs();
   const [selectedId, setSelectedId] = useState<number>();
   const [editingId, setEditingId] = useState<EditingCoverLetterId>(null);
   const [leaveTarget, setLeaveTarget] = useState<LeaveTarget>();
   const [isAddJobOpen, setIsAddJobOpen] = useState(false);
+  const [isSelectJobsOpen, setIsSelectJobsOpen] = useState(false);
 
   // 처음부터 못 받았을 때만 app/error.tsx 로 넘긴다. 다시 불러오기만 실패하면 작성 중인 글을 둔다.
-  if (!jobs && error) throw error;
-  if (!jobs) return <CoverLettersSkeleton />;
+  if (!data && error) throw error;
+  if (!data) return <CoverLettersSkeleton />;
+
+  const jobs = data.filter(({ isAdded }) => isAdded);
+  const addableJobs = data.filter(({ isAdded }) => !isAdded);
 
   // 공고가 없으면 undefined 다. React Compiler 가 핸들러 안의 값도 렌더링 중에 읽으므로 핸들러에서도 확인한다.
   const job = jobs.find(({ jobId }) => jobId === selectedId) ?? jobs.at(0);
@@ -45,17 +51,31 @@ export const CoverLettersContainer = () => {
     <div className='flex items-start gap-5 pb-6 max-lg:flex-col max-lg:items-stretch max-lg:gap-3 lg:pb-16'>
       {job ? (
         <>
-          <Select
-            aria-label='공고'
-            options={jobs.map(({ jobId, company, position }) => ({
-              value: String(jobId),
-              label: `${company} · ${position}`,
-            }))}
-            value={String(job.jobId)}
-            onValueChange={(value) => handleJobSelect(Number(value))}
-            className='lg:hidden'
+          <div className='flex gap-2 lg:hidden'>
+            <Select
+              aria-label='공고'
+              options={jobs.map(({ jobId, company, position }) => ({
+                value: String(jobId),
+                label: `${company} · ${position}`,
+              }))}
+              value={String(job.jobId)}
+              onValueChange={(value) => handleJobSelect(Number(value))}
+              className='min-w-0 flex-1'
+            />
+            <Button
+              variant='Outline'
+              icon={<Plus />}
+              aria-label='공고 추가'
+              onClick={() => setIsSelectJobsOpen(true)}
+              className='size-11 bg-action-ghost-default'
+            />
+          </div>
+          <JobPanel
+            jobs={jobs}
+            activeId={job.jobId}
+            onSelect={handleJobSelect}
+            onAdd={() => setIsSelectJobsOpen(true)}
           />
-          <JobPanel jobs={jobs} activeId={job.jobId} onSelect={handleJobSelect} />
           <CoverLetterPanel
             key={job.jobId}
             job={job}
@@ -70,7 +90,13 @@ export const CoverLettersContainer = () => {
             title='아직 추가된 공고가 없어요'
             description={'공고를 추가하면 기업별로\n자기소개서를 정리할 수 있어요'}
             action={
-              <Button size='m' onClick={() => setIsAddJobOpen(true)}>
+              // 등록한 공고가 있으면 고르게 하고, 없으면 새로 등록하게 한다.
+              <Button
+                size='m'
+                onClick={() =>
+                  addableJobs.length > 0 ? setIsSelectJobsOpen(true) : setIsAddJobOpen(true)
+                }
+              >
                 공고 추가하기
               </Button>
             }
@@ -78,6 +104,11 @@ export const CoverLettersContainer = () => {
         </section>
       )}
 
+      <SelectJobsModal
+        open={isSelectJobsOpen}
+        onOpenChange={setIsSelectJobsOpen}
+        jobs={addableJobs}
+      />
       <AddJobModal open={isAddJobOpen} onOpenChange={setIsAddJobOpen} />
       <ConfirmModal
         open={!!leaveTarget}

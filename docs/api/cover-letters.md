@@ -1,6 +1,6 @@
 # 자기소개서 API
 
-자기소개서 화면(`/cover-letters`)에서 쓰는 API다. 공고마다 지원서의 문항과 답변을 정리한다. 화면 동작(번호, 글자 수, 복사)은 [`../api-spec.md`](../api-spec.md#6-자기소개서-6)를 따른다.
+자기소개서 화면(`/cover-letters`)에서 쓰는 API다. 공고마다 지원서의 문항과 답변을 정리한다. 화면 동작(번호, 글자 수, 복사)은 [`../api-spec.md`](../api-spec.md#6-자기소개서-7)를 따른다.
 
 문항 하나의 모양(`CoverLetter`):
 
@@ -29,7 +29,7 @@
 | 화면 | 자기소개서 왼쪽 공고 목록, 모바일 공고 선택 상자 |
 | 웹 타입 | `CoverLetterJob[]` |
 
-등록한 공고를 모두, 대시보드에서 정한 순서로 준다. 문항이 없는 공고도 넣는다. 공고 검색은 웹에서 한다.
+등록한 공고를 모두, 대시보드에서 정한 순서로 준다. 화면은 `isAdded` 인 공고만 목록에 두고, 나머지는 공고 추가 모달에 보여 준다. 공고 검색은 웹에서 한다.
 
 **Response 200**
 
@@ -42,7 +42,8 @@
       "position": "Frontend Developer",
       "dday": 3,
       "status": "document",
-      "questionCount": 4
+      "questionCount": 4,
+      "isAdded": true
     }
   ]
 }
@@ -53,6 +54,24 @@
 | `dday` | number \| null | 공고 목록의 `dday` 와 같은 값([계산 규칙](../api-spec.md#3-대시보드-3)) |
 | `status` | JobStatus | 공고 목록의 `status` 와 같은 값. 상태 뱃지에 쓴다([표시 규칙](../api-spec.md)의 "상태 뱃지"). |
 | `questionCount` | number | 문항 수 |
+| `isAdded` | boolean | 자기소개서 목록에 두는지. 직접 추가했거나, 문항이 있거나, `status` 가 `planned`·`closed` 가 아니면 `true` 다. |
+
+## 공고 직접 추가
+
+| 항목 | 내용 |
+|---|---|
+| 메서드 | `POST` |
+| 엔드포인트 | `/cover-letters/jobs` |
+| 인증 | 필요 |
+| 화면 | 공고 추가 모달 |
+
+**Request Body**
+
+```json
+{ "jobIds": [3, 5] }
+```
+
+`201`(`data: null`). `jobIds` 가 비었으면 `400 VALIDATION_ERROR`, 없거나 남의 공고가 섞이면 `404 NOT_FOUND` 이고 하나도 추가하지 않는다.
 
 ## 문항 목록
 

@@ -1,7 +1,7 @@
 import type { CommonResponse } from '@/shared/types/commonResponse';
 import type { JobStatus } from '@/shared/types/job';
 
-// 자기소개서를 정리할 공고. 문항이 없는 공고도 온다.
+// 등록한 공고가 모두 온다. 목록에는 isAdded 인 공고만 두고, 나머지는 직접 추가한다.
 export type CoverLetterJob = {
   jobId: number;
   company: string;
@@ -9,6 +9,7 @@ export type CoverLetterJob = {
   dday: number | null;
   status: JobStatus;
   questionCount: number;
+  isAdded: boolean;
 };
 
 export type CoverLetter = {

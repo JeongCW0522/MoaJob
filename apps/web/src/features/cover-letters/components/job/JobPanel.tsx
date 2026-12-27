@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { JobItem } from '@/features/cover-letters/components/job/JobItem';
 import type { CoverLetterJob } from '@/features/cover-letters/types/coverLetters';
+import { Button } from '@/shared/components/Button/Button';
 import { Input } from '@/shared/components/Input/Input';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 
@@ -11,10 +12,11 @@ interface JobPanelProps {
   jobs: CoverLetterJob[];
   activeId: number;
   onSelect: (jobId: number) => void;
+  onAdd: () => void;
 }
 
 // Figma 자기소개서 > JobPanel. 모바일에서는 Select 가 대신한다.
-export const JobPanel = ({ jobs, activeId, onSelect }: JobPanelProps) => {
+export const JobPanel = ({ jobs, activeId, onSelect, onAdd }: JobPanelProps) => {
   const [query, setQuery] = useState('');
   const searchQuery = useDebouncedValue(query).trim();
   const keyword = searchQuery.toLowerCase();
@@ -28,7 +30,10 @@ export const JobPanel = ({ jobs, activeId, onSelect }: JobPanelProps) => {
       // 공고가 많아도 고른 자기소개서가 화면 밖으로 밀리지 않게 목록만 스크롤한다.
       className='sticky top-24 flex max-h-[calc(100dvh-128px)] w-70 shrink-0 flex-col gap-2 rounded-[16px] bg-surface-card px-3 pt-4 pb-3 shadow-sm max-lg:hidden'
     >
-      <p className='pb-2 pl-2 typo-caption-medium text-neutral-subtle'>공고</p>
+      <div className='flex items-start pb-2 pl-2'>
+        <p className='flex-1 typo-caption-medium text-neutral-subtle'>공고</p>
+        <Button variant='Ghost' size='s' icon={<Plus />} aria-label='공고 추가' onClick={onAdd} />
+      </div>
       <Input
         aria-label='공고 검색'
         placeholder='기업, 포지션 검색'

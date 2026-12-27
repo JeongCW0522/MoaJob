@@ -44,25 +44,26 @@ model RefreshToken {
 }
 
 model Job {
-  id             Int            @id @default(autoincrement())
-  userId         Int
-  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  url            String
-  company        String
-  position       String
-  source         String
-  employmentType String
-  dueDate        DateTime?      @db.Date // null 은 상시 채용이다.
-  appliedDate    DateTime?      @db.Date
-  isClosed       Boolean        @default(false)
-  retrospect     String         @default("")
-  sortOrder      Int            @default(0) // 작을수록 위. 옮긴 공고는 1부터라 새 공고(0)가 맨 위에 온다.
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  stages         JobStage[]
-  questions      JobQuestion[]
-  coverLetters   CoverLetter[]
-  notifications  Notification[]
+  id                 Int            @id @default(autoincrement())
+  userId             Int
+  user               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  url                String
+  company            String
+  position           String
+  source             String
+  employmentType     String
+  dueDate            DateTime?      @db.Date // null 은 상시 채용이다.
+  appliedDate        DateTime?      @db.Date
+  isClosed           Boolean        @default(false)
+  retrospect         String         @default("")
+  isCoverLetterAdded Boolean        @default(false) // 지원 전에 자기소개서 목록에 직접 추가했는지.
+  sortOrder          Int            @default(0) // 작을수록 위. 옮긴 공고는 1부터라 새 공고(0)가 맨 위에 온다.
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  stages             JobStage[]
+  questions          JobQuestion[]
+  coverLetters       CoverLetter[]
+  notifications      Notification[]
 
   @@unique([userId, url])
 }

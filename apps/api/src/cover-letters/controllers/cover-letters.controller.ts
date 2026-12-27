@@ -17,6 +17,12 @@ export class CoverLettersController {
     return this.coverLetters.findJobs(userId);
   }
 
+  @Post('cover-letters/jobs')
+  addJobs(@UserId() userId: number, @Body() body?: { jobIds?: unknown }) {
+    if (!isIds(body?.jobIds) || body.jobIds.length === 0) throw invalid('공고를');
+    return this.coverLetters.addJobs(userId, body.jobIds);
+  }
+
   @Get('jobs/:jobId/cover-letters')
   findAll(@UserId() userId: number, @Param('jobId') jobId: string) {
     return this.coverLetters.findAll(userId, toId(jobId));
