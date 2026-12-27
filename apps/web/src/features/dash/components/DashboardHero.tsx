@@ -9,7 +9,9 @@ interface DashboardHeroProps {
 
 // Figma Screens > 02 대시보드 상단 배너
 export const DashboardHero = ({ jobs, name, isLoading }: DashboardHeroProps) => {
-  const dueThisWeek = jobs.filter((job) => job.dday !== null && job.dday >= 0 && job.dday <= 7);
+  const dueThisWeek = jobs.flatMap(({ dday }) =>
+    dday !== null && dday >= 0 && dday <= 7 ? [dday] : [],
+  );
 
   // 이름을 못 받아도 공고는 볼 수 있으니 호칭만 뺀다.
   const greeting = name ? `${name}님, ` : '';
@@ -28,17 +30,32 @@ export const DashboardHero = ({ jobs, name, isLoading }: DashboardHeroProps) => 
         description: '채용 공고 링크만 붙여넣으면 출처와 마감일을 자동으로 채워드려요.',
       };
     }
+    const chip = `이번 주 마감 ${dueThisWeek.length}건`;
+    const getTitle = (text: string) => (
+      <>
+        <span className='max-lg:block'>{greeting}</span>
+        {text}
+      </>
+    );
+    if (dueThisWeek.length === 0) {
+      return {
+        chip,
+        title: getTitle('이번 주에 마감되는 공고가 없어요'),
+        description: '새 공고를 추가하거나 면접을 준비해 보세요.',
+      };
+    }
+    const nearestDday = Math.min(...dueThisWeek);
+    if (nearestDday === 0) {
+      return {
+        chip,
+        title: getTitle('오늘 마감되는 공고가 있어요'),
+        description: '잊지 말고 확인해 보세요.',
+      };
+    }
     return {
-      chip: `이번 주 마감 ${dueThisWeek.length}건`,
-      title: (
-        <>
-          <span className='max-lg:block'>{greeting}</span>마감이 다가오는 공고가 있어요
-        </>
-      ),
-      // 시안처럼 한 줄에 들어가게 포지션 끝의 괄호 설명은 뺀다.
-      description: dueThisWeek
-        .map((job) => `${job.company} ${job.position.replace(/\s*\(.*\)$/, '')} D-${job.dday}`)
-        .join('  ·  '),
+      chip,
+      title: getTitle('마감이 다가오는 공고가 있어요'),
+      description: `가장 빠른 마감은 ${nearestDday}일 뒤예요.`,
     };
   };
   const hero = getHero();
@@ -57,9 +74,7 @@ export const DashboardHero = ({ jobs, name, isLoading }: DashboardHeroProps) => 
           </span>
         )}
         <h1 className='typo-title-bold text-neutral-default'>{hero.title}</h1>
-        <p className='typo-caption-regular whitespace-pre-wrap text-neutral-subtle lg:whitespace-pre'>
-          {hero.description}
-        </p>
+        <p className='typo-caption-regular text-neutral-subtle'>{hero.description}</p>
       </div>
       <DashboardHeroDeco
         aria-hidden='true'
