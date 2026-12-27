@@ -34,7 +34,10 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image' },
   icons: { icon: '/favicon.ico', apple: '/apple-touch-icon.png' },
-  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
+  verification: {
+    google: '1eU3wQ29GsHEvi6OM9t8vGzNsedS4wTt8u3pMC5J_8A',
+    other: { 'naver-site-verification': '33dc98d39ee52ba18d3980e0e273d31094451b11' },
+  },
 };
 
 // 스크롤 잠금 때 비워 둘 스크롤바 폭을 잰다. 브라우저 확대로 폭이 바뀌어 resize 때 다시 잰다.
