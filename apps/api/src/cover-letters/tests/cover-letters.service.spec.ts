@@ -21,17 +21,17 @@ describe('CoverLettersService', () => {
     job.findFirst.mockResolvedValue({ id: 1 });
   });
 
-  it('공고 목록에 서류 합격 여부와 문항 수를 담고, 문항이 없는 공고도 준다', async () => {
-    const base = { company: '토스', position: 'FE', dueDate: null };
+  it('공고 목록에 지원 상태와 문항 수를 담고, 문항이 없는 공고도 준다', async () => {
+    const base = { company: '토스', position: 'FE', dueDate: null, appliedDate: null, isClosed: false };
     job.findMany.mockResolvedValue([
-      { ...base, id: 2, stages: [{ stage: 'document' }], _count: { coverLetters: 3 } },
+      { ...base, id: 2, stages: [{ stage: 'document', result: 'Pass' }], _count: { coverLetters: 3 } },
       { ...base, id: 1, stages: [], _count: { coverLetters: 0 } },
     ]);
 
     const common = { company: '토스', position: 'FE', dday: null };
     expect(await service.findJobs(7)).toEqual([
-      { ...common, jobId: 2, isDocumentPassed: true, questionCount: 3 },
-      { ...common, jobId: 1, isDocumentPassed: false, questionCount: 0 },
+      { ...common, jobId: 2, status: 'document', questionCount: 3 },
+      { ...common, jobId: 1, status: 'planned', questionCount: 0 },
     ]);
   });
 

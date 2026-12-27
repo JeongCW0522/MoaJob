@@ -1,6 +1,20 @@
 import type { CoverLetterJob } from '@/features/cover-letters/types/coverLetters';
-import { Badge } from '@/shared/components/Badge/Badge';
+import { Badge, type BadgeColor } from '@/shared/components/Badge/Badge';
 import { cn } from '@/shared/lib';
+import type { JobStatus } from '@/shared/types/job';
+
+const DOCUMENT_PASSED = { label: '서류 합격', color: 'Success' } as const;
+
+// 지원 예정과 지원하지 않고 마감된 공고에는 배지를 붙이지 않는다.
+const STATUS_BADGE: Partial<Record<JobStatus, { label: string; color: BadgeColor }>> = {
+  applied: { label: '지원 완료', color: 'Primary' },
+  document: DOCUMENT_PASSED,
+  assignment: DOCUMENT_PASSED,
+  first: DOCUMENT_PASSED,
+  second: DOCUMENT_PASSED,
+  final: { label: '합격', color: 'Success' },
+  rejected: { label: '불합격', color: 'Danger' },
+};
 
 interface JobItemProps {
   job: CoverLetterJob;
@@ -10,6 +24,8 @@ interface JobItemProps {
 
 // Figma Components > CoverLetterJobItem
 export const JobItem = ({ job, isActive, onClick }: JobItemProps) => {
+  const badge = STATUS_BADGE[job.status];
+
   return (
     <button
       type='button'
@@ -24,9 +40,9 @@ export const JobItem = ({ job, isActive, onClick }: JobItemProps) => {
         <span className='min-w-0 flex-1 truncate typo-small-regular text-neutral-subtle'>
           {job.company}
         </span>
-        {job.isDocumentPassed && (
-          <Badge size='s' color='Success'>
-            서류 합격
+        {badge && (
+          <Badge size='s' color={badge.color}>
+            {badge.label}
           </Badge>
         )}
       </span>

@@ -41,7 +41,7 @@
       "company": "토스",
       "position": "Frontend Developer",
       "dday": 3,
-      "isDocumentPassed": true,
+      "status": "document",
       "questionCount": 4
     }
   ]
@@ -50,8 +50,8 @@
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
-| `dday` | number \| null | 공고 목록의 `dday` 와 같은 값([계산 규칙](../api-spec.md#3-대시보드-2)) |
-| `isDocumentPassed` | boolean | 서류 단계 결과가 `Pass` 인지. 뒤 단계에서 불합격해도 `true` 다. "서류 합격" 뱃지에 쓴다. |
+| `dday` | number \| null | 공고 목록의 `dday` 와 같은 값([계산 규칙](../api-spec.md#3-대시보드-3)) |
+| `status` | JobStatus | 공고 목록의 `status` 와 같은 값. 상태 뱃지에 쓴다([표시 규칙](../api-spec.md)의 "상태 뱃지"). |
 | `questionCount` | number | 문항 수 |
 
 ## 문항 목록

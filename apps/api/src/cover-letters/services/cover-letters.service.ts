@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { invalid, isPrismaError, notFound } from '@/common/utils/validation.js';
-import { getDday } from '@/jobs/utils/job-status.js';
+import { getDday, getStatus } from '@/jobs/utils/job-status.js';
 import { PrismaService } from '@/prisma/prisma.service.js';
 
 const select = { id: true, question: true, answer: true } as const;
@@ -23,7 +23,9 @@ export class CoverLettersService {
         company: true,
         position: true,
         dueDate: true,
-        stages: { where: { stage: 'document', result: 'Pass' }, select: { stage: true } },
+        appliedDate: true,
+        isClosed: true,
+        stages: { select: { stage: true, result: true } },
         _count: { select: { coverLetters: true } },
       },
       orderBy: [{ sortOrder: 'asc' }, { id: 'desc' }],
@@ -35,7 +37,7 @@ export class CoverLettersService {
       company: job.company,
       position: job.position,
       dday: getDday(job.dueDate, now),
-      isDocumentPassed: job.stages.length > 0,
+      status: getStatus(job),
       questionCount: job._count.coverLetters,
     }));
   }

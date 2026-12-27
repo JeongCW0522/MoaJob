@@ -10,10 +10,10 @@ import { axiosInstance } from '@/shared/lib/api';
 vi.mock('@/assets', () => ({ MascotHappyIcon: () => null }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
-const JOB = { position: 'FE', dday: 3, isDocumentPassed: false, questionCount: 2 };
+const JOB = { position: 'FE', dday: 3, status: 'planned', questionCount: 2 } as const;
 const JOBS: CoverLetterJob[] = [
   { ...JOB, jobId: 1, company: '당근' },
-  { ...JOB, jobId: 2, company: '토스', isDocumentPassed: true },
+  { ...JOB, jobId: 2, company: '토스', status: 'document' },
 ];
 const LETTERS: CoverLetter[] = [
   { id: 11, question: '지원 동기', answer: '첫 답변' },
@@ -106,6 +106,17 @@ describe('CoverLettersContainer', () => {
     expect(screen.queryByText(/검색 결과가 없어요/)).not.toBeInTheDocument();
     expect(await screen.findByText('‘라인’에 대한 검색 결과가 없어요')).toBeInTheDocument();
     expect(screen.getByText('첫 답변')).toBeInTheDocument();
+  });
+
+  it('지원한 공고에만 지원 완료·서류 합격·합격·불합격 배지를 보여 준다', async () => {
+    const statuses = ['planned', 'closed', 'applied', 'second', 'final', 'rejected'] as const;
+    renderScreen(statuses.map((status, i) => ({ ...JOB, jobId: i + 1, company: status, status })));
+    await screen.findByText('첫 답변');
+
+    const badges = getJobPanel()
+      .getAllByRole('button')
+      .map((button) => button.textContent.match(/지원 완료|서류 합격|불합격|합격/)?.[0]);
+    expect(badges).toEqual([undefined, undefined, '지원 완료', '서류 합격', '합격', '불합격']);
   });
 
   it('공고가 없으면 공고 추가로 안내한다', async () => {

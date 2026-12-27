@@ -174,7 +174,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 
 | 언제 | API | 웹 파일 |
 |---|---|---|
-| 화면을 열 때 | `GET /cover-letters` → 공고 목록, 서류 합격 뱃지, 문항 수 | 연결 완료(`hooks/useCoverLetterJobs.ts`) |
+| 화면을 열 때 | `GET /cover-letters` → 공고 목록, 상태 뱃지, 문항 수 | 연결 완료(`hooks/useCoverLetterJobs.ts`) |
 | 공고를 고를 때(처음에는 첫 공고) | `GET /jobs/{jobId}/cover-letters` | 연결 완료(`hooks/useCoverLetters.ts`) |
 | 문항 추가·수정·삭제 | `POST`·`PATCH`·`DELETE /jobs/{jobId}/cover-letters/...` 추가·삭제한 뒤에는 `GET /cover-letters` 도 invalidate(문항 수) | 연결 완료(`hooks/useCoverLetterMutations.ts`) |
 | 문항 끌어서 순서 바꾸기 | `PUT /jobs/{jobId}/cover-letters/order` | 연결 완료(`hooks/useCoverLetterMutations.ts`) |
