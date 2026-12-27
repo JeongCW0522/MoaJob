@@ -47,7 +47,8 @@ export const JobGridCard = ({ job, isSortable, onDelete }: JobGridCardProps) => 
     >
       {/* 뒤에 오는 상세 링크 영역이 카드 전체를 덮으므로 링크·삭제 버튼을 그 위로 올린다. */}
       <div className='flex items-center'>
-        <div className='flex-1'>
+        <div className='-ml-0.5 flex flex-1 items-center gap-0.5 lg:-ml-1.5 lg:gap-1'>
+          {isSortable && <JobDragHandle ref={setActivatorNodeRef} {...attributes} {...listeners} />}
           <Badge dot color={status.color}>
             {status.label}
           </Badge>
@@ -58,7 +59,7 @@ export const JobGridCard = ({ job, isSortable, onDelete }: JobGridCardProps) => 
           rel='noreferrer'
           aria-label={`${job.company} 공고 열기`}
           className={cn(
-            'relative z-1 flex size-7 shrink-0 items-center justify-center transition',
+            'relative z-1 flex size-7 shrink-0 items-center justify-center transition max-lg:w-6',
             isExpired ? 'text-neutral-disabled' : 'text-primary-default hover:text-primary-hover',
           )}
         >
@@ -68,16 +69,13 @@ export const JobGridCard = ({ job, isSortable, onDelete }: JobGridCardProps) => 
           variant='Danger'
           icon={<Trash2 />}
           aria-label={`${job.company} 공고 삭제`}
-          className='relative z-1 max-lg:size-7'
+          className='relative z-1 max-lg:-mr-1.5 max-lg:h-7 max-lg:w-6'
           onClick={() => onDelete(job)}
         />
       </div>
 
       <div className='flex flex-col gap-0.5 lg:pr-2'>
-        <div className='flex items-center gap-1'>
-          {isSortable && <JobDragHandle ref={setActivatorNodeRef} {...attributes} {...listeners} />}
-          <p className='truncate typo-small-regular text-neutral-subtle'>{job.company}</p>
-        </div>
+        <p className='truncate typo-small-regular text-neutral-subtle'>{job.company}</p>
         {/* 카드 전체를 누르면 상세로 가도록 링크 영역을 카드 크기로 넓힌다. */}
         <Link
           href={`/jobs/${job.id}`}
