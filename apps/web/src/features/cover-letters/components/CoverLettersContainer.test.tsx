@@ -102,7 +102,9 @@ describe('CoverLettersContainer', () => {
     await screen.findByText('첫 답변');
     await user.type(screen.getByRole('textbox', { name: '공고 검색' }), '라인');
 
-    expect(screen.getByText('‘라인’에 대한 검색 결과가 없어요')).toBeInTheDocument();
+    // 입력하는 도중에는 띄우지 않고, 멈춘 뒤에 띄운다.
+    expect(screen.queryByText(/검색 결과가 없어요/)).not.toBeInTheDocument();
+    expect(await screen.findByText('‘라인’에 대한 검색 결과가 없어요')).toBeInTheDocument();
     expect(screen.getByText('첫 답변')).toBeInTheDocument();
   });
 

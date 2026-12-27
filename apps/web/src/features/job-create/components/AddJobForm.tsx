@@ -16,6 +16,7 @@ import { Select } from '@/shared/components/Select/Select';
 import { Spinner } from '@/shared/components/Spinner/Spinner';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { EMPLOYMENT_TYPE_OPTIONS, JOB_SOURCE_OPTIONS } from '@/shared/constants/jobOptions';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { jobUrlSchema } from '@/shared/lib';
 import { getDateFromString, getDateString } from '@/shared/utils/date';
 import { getServerMessage } from '@/shared/utils/error';
@@ -64,6 +65,9 @@ export const AddJobForm = ({ onClose }: AddJobFormProps) => {
   const [urlError, setUrlError] = useState<string>();
   const [preview, setPreview] = useState<JobPreview>();
   const [form, setForm] = useState(EMPTY_FORM);
+  // 지우고 다시 쓰는 도중에는 빈칸 오류를 보여 주지 않는다.
+  const isTypingCompany = useDebouncedValue(form.company) !== form.company;
+  const isTypingPosition = useDebouncedValue(form.position) !== form.position;
   const [isSubmitted, setIsSubmitted] = useState(false);
   const jobPreview = useJobPreview();
   const createJob = useCreateJob();
@@ -191,14 +195,14 @@ export const AddJobForm = ({ onClose }: AddJobFormProps) => {
                 placeholder='예: 토스'
                 value={form.company}
                 onChange={(event) => updateForm({ company: event.target.value })}
-                error={errors.company}
+                error={isTypingCompany ? undefined : errors.company}
               />
               <Input
                 label='포지션'
                 placeholder='예: 프론트엔드 개발자'
                 value={form.position}
                 onChange={(event) => updateForm({ position: event.target.value })}
-                error={errors.position}
+                error={isTypingPosition ? undefined : errors.position}
               />
             </div>
             <div className='grid grid-cols-2 gap-3'>

@@ -12,6 +12,7 @@ import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { Pagination } from '@/shared/components/Pagination/Pagination';
 import { QuestionItem } from '@/shared/components/QuestionItem/QuestionItem';
 import { SortableList } from '@/shared/components/SortableList/SortableList';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import type { BankCategory, BankQuestion } from '@/shared/types/questionBank';
 
 const PAGE_SIZE = 10;
@@ -47,12 +48,13 @@ export const QuestionPanel = ({
 }: QuestionPanelProps) => {
   const { saveQuestion, deleteQuestion, updateOrder } = useBankQuestionMutations();
   const [query, setQuery] = useState('');
+  const searchQuery = useDebouncedValue(query).trim();
   const [page, setPage] = useState(1);
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<BankQuestion>();
   const [sendTarget, setSendTarget] = useState<BankQuestion>();
 
-  const keyword = query.trim().toLowerCase();
+  const keyword = searchQuery.toLowerCase();
   const filteredQuestions = questions.filter((question) =>
     question.question.toLowerCase().includes(keyword),
   );
@@ -108,7 +110,7 @@ export const QuestionPanel = ({
       {isEmpty ? (
         // 질문은 카테고리 안에만 둘 수 있어, 카테고리가 없으면 먼저 만들게 한다.
         <QuestionListEmpty
-          query={query.trim()}
+          query={searchQuery}
           onAdd={categories.length > 0 ? () => onEditingIdChange('new') : onAddCategory}
         />
       ) : (

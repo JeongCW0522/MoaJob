@@ -5,6 +5,7 @@ import { Search } from 'lucide-react';
 import { JobItem } from '@/features/cover-letters/components/job/JobItem';
 import type { CoverLetterJob } from '@/features/cover-letters/types/coverLetters';
 import { Input } from '@/shared/components/Input/Input';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 
 interface JobPanelProps {
   jobs: CoverLetterJob[];
@@ -15,7 +16,8 @@ interface JobPanelProps {
 // Figma 자기소개서 > JobPanel. 모바일에서는 Select 가 대신한다.
 export const JobPanel = ({ jobs, activeId, onSelect }: JobPanelProps) => {
   const [query, setQuery] = useState('');
-  const keyword = query.trim().toLowerCase();
+  const searchQuery = useDebouncedValue(query).trim();
+  const keyword = searchQuery.toLowerCase();
   const visibleJobs = jobs.filter(({ company, position }) =>
     `${company} ${position}`.toLowerCase().includes(keyword),
   );
@@ -49,7 +51,7 @@ export const JobPanel = ({ jobs, activeId, onSelect }: JobPanelProps) => {
       ) : (
         <div role='status' className='flex flex-col gap-1 py-8 text-center'>
           <p className='typo-caption-medium wrap-anywhere text-neutral-default'>
-            ‘{query.trim()}’에 대한 검색 결과가 없어요
+            ‘{searchQuery}’에 대한 검색 결과가 없어요
           </p>
           <p className='typo-small-regular text-neutral-subtle'>다른 키워드로 검색해보세요</p>
         </div>

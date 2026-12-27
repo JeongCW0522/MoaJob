@@ -14,6 +14,7 @@ import { createToast } from '@/shared/components/Toast/toastStore';
 import { QUESTION_CATEGORIES } from '@/shared/constants/questionCategories';
 import { useBankCategories } from '@/shared/hooks/useBankCategories';
 import { useBankQuestions } from '@/shared/hooks/useBankQuestions';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useImportBankQuestions } from '@/shared/hooks/useImportBankQuestions';
 import type { QuestionCategory } from '@/shared/types/question';
 
@@ -29,10 +30,11 @@ export const ImportFromBankForm = ({ jobId, onClose }: ImportFromBankFormProps) 
   const importQuestions = useImportBankQuestions();
   const [categoryId, setCategoryId] = useState<number>();
   const [query, setQuery] = useState('');
+  const searchQuery = useDebouncedValue(query).trim();
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [category, setCategory] = useState<QuestionCategory>('tech');
 
-  const keyword = query.trim().toLowerCase();
+  const keyword = searchQuery.toLowerCase();
   const visibleQuestions = questions.filter(
     (question) =>
       (categoryId === undefined || question.categoryId === categoryId) &&

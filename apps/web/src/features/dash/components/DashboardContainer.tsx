@@ -24,6 +24,7 @@ import { Input } from '@/shared/components/Input/Input';
 import { ConfirmModal } from '@/shared/components/Modal/ConfirmModal';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { SortToggle } from '@/shared/components/Toggle/SortToggle';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useDeleteJob } from '@/shared/hooks/useDeleteJob';
 import { useJobs } from '@/shared/hooks/useJobs';
 import { useMyProfile } from '@/shared/hooks/useMyProfile';
@@ -45,6 +46,7 @@ export const DashboardContainer = () => {
   const [sortOrder, setSortOrder] = useState<SortOrder>('latest');
   const viewMode = useViewModeStore((state) => state.viewMode);
   const [query, setQuery] = useState('');
+  const searchQuery = useDebouncedValue(query).trim();
   const { data: serverJobs = [], isPending: isLoading, isLoadingError, error } = useJobs();
   // 실행 취소할 수 있게 삭제 요청은 토스트가 사라진 뒤에 보내고, 그때까지는 화면에서만 숨긴다.
   const [hiddenIds, setHiddenIds] = useState<number[]>([]);
@@ -80,7 +82,7 @@ export const DashboardContainer = () => {
     status ? jobs.filter((job) => job.status === status).length : jobs.length;
 
   const filterStatus = FILTERS.find((item) => item.value === filter)?.status;
-  const keyword = query.trim().toLowerCase();
+  const keyword = searchQuery.toLowerCase();
   const visibleJobs = jobs
     .filter((job) => !filterStatus || job.status === filterStatus)
     .filter((job) => `${job.company} ${job.position}`.toLowerCase().includes(keyword))

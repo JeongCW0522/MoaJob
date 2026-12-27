@@ -6,6 +6,7 @@ import type { CategoryFormMode } from '@/features/questions/types/questions';
 import { Button } from '@/shared/components/Button/Button';
 import { Input } from '@/shared/components/Input/Input';
 import { ModalFooter } from '@/shared/components/Modal/ModalFooter';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 
 const MAX_LENGTH = 20;
 
@@ -26,6 +27,8 @@ export const CategoryForm = ({
   onSubmit,
 }: CategoryFormProps) => {
   const [name, setName] = useState(initialName);
+  // 'React Native' 를 쓰는 도중 'React' 에서 오류가 번쩍이지 않게, 오류 문구만 입력을 멈춘 뒤에 보여 준다.
+  const isTyping = useDebouncedValue(name) !== name;
   const trimmed = name.trim();
   const isDuplicate =
     trimmed.toLowerCase() !== initialName.toLowerCase() &&
@@ -47,7 +50,7 @@ export const CategoryForm = ({
           value={name}
           onChange={(event) => setName(event.target.value)}
           helper={`최대 ${MAX_LENGTH}자까지 입력할 수 있어요 (${name.length}/${MAX_LENGTH})`}
-          error={isDuplicate ? '이미 같은 이름의 카테고리가 있어요' : undefined}
+          error={isDuplicate && !isTyping ? '이미 같은 이름의 카테고리가 있어요' : undefined}
         />
       </div>
       <ModalFooter>
