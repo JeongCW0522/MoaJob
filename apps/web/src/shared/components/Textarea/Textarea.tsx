@@ -1,18 +1,16 @@
 'use client';
 
-import { useId, useState, type ChangeEvent, type ReactNode, type Ref } from 'react';
+import { useId, useState, type ChangeEvent, type Ref } from 'react';
 import TextareaAutosize, { type TextareaAutosizeProps } from 'react-textarea-autosize';
 import { cn } from '@/shared/lib';
 
 interface TextareaProps extends TextareaAutosizeProps {
   label?: string;
-  // 입력칸 안 아래에 보이는 글. maxLength 의 글자 수와 함께 쓰지 않는다.
-  footer?: ReactNode;
   ref?: Ref<HTMLTextAreaElement>;
 }
 
 // Figma Components > Textarea. 높이는 react-textarea-autosize 가 내용에 맞춰 늘리고 줄인다.
-export const Textarea = ({ label, footer, id, ref, maxLength, onChange, className, ...props }: TextareaProps) => {
+export const Textarea = ({ label, id, ref, maxLength, onChange, className, ...props }: TextareaProps) => {
   const generatedId = useId();
   const textareaId = id ?? generatedId;
   const [length, setLength] = useState(0);
@@ -45,7 +43,6 @@ export const Textarea = ({ label, footer, id, ref, maxLength, onChange, classNam
           className='grow resize-none break-keep bg-transparent typo-body-regular text-neutral-default outline-none placeholder:text-neutral-disabled'
           {...props}
         />
-        {footer && <p className='pt-4 typo-small-regular text-neutral-subtle'>{footer}</p>}
         {!!maxLength && (
           <p className='text-right typo-small-regular text-neutral-disabled'>
             {length} / {maxLength}

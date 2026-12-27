@@ -75,6 +75,17 @@ describe('CoverLettersContainer', () => {
     expect(post).toHaveBeenLastCalledWith('/jobs/1/cover-letters', { question: '포부', answer: '' });
   });
 
+  it('목록 아래의 + 버튼으로 새 문항을 쓰고, 쓰는 동안에는 숨긴다', async () => {
+    renderScreen();
+    await screen.findByText('첫 답변');
+    const getAddButtons = () => screen.getAllByRole('button', { name: '문항 추가' });
+    const count = getAddButtons().length;
+    await user.click(getAddButtons().at(-1)!);
+
+    expect(screen.getByRole('textbox', { name: '문항' })).toHaveFocus();
+    expect(getAddButtons()).toHaveLength(count - 1);
+  });
+
   it('접힌 문항의 답변과 전체 답변을 복사한다', async () => {
     renderScreen();
     await user.click(await screen.findByRole('button', { name: '2번 답변 복사' }));

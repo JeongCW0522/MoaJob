@@ -51,15 +51,19 @@ export const CoverLetterEditor = ({
         value={draft.answer}
         onChange={(event) => setDraft((prev) => ({ ...prev, answer: event.target.value }))}
         placeholder='답변을 입력해주세요'
-        footer={getCharacterCount(draft.answer)}
       />
-      <div className='flex justify-end gap-2'>
-        <Button variant='Outline' size='s' disabled={isSaving} onClick={onCancel}>
-          취소
-        </Button>
-        <Button size='s' disabled={!draft.question.trim() || isSaving} onClick={handleSave}>
-          저장
-        </Button>
+      <div className='flex items-center gap-2 max-lg:flex-col max-lg:items-stretch'>
+        <p className='flex-1 typo-small-regular text-neutral-subtle'>
+          {getCharacterCount(draft.answer)}
+        </p>
+        <div className='flex justify-end gap-2'>
+          <Button variant='Outline' size='s' disabled={isSaving} onClick={onCancel}>
+            취소
+          </Button>
+          <Button size='s' disabled={!draft.question.trim() || isSaving} onClick={handleSave}>
+            저장
+          </Button>
+        </div>
       </div>
     </li>
   );

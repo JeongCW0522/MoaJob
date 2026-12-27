@@ -37,7 +37,6 @@ export const CoverLetterItem = ({
     isDragging,
   } = useSortable({ id });
   const hasAnswer = !!answer.trim();
-  const characterCount = getCharacterCount(answer);
   const Chevron = isExpanded ? ChevronUp : ChevronDown;
 
   const handleCopy = () => copyText(answer, `${number}번 답변을 복사했어요`);
@@ -79,19 +78,14 @@ export const CoverLetterItem = ({
         </button>
         <div className='flex shrink-0 items-center gap-3 max-lg:ml-auto max-lg:gap-2'>
           {hasAnswer && !isExpanded && (
-            <>
-              <p className='typo-small-regular text-neutral-subtle max-lg:hidden'>
-                {characterCount}
-              </p>
-              <Button
-                variant='Ghost'
-                size='m'
-                icon={<Copy />}
-                aria-label={`${number}번 답변 복사`}
-                onClick={handleCopy}
-                className='relative z-1'
-              />
-            </>
+            <Button
+              variant='Ghost'
+              size='m'
+              icon={<Copy />}
+              aria-label={`${number}번 답변 복사`}
+              onClick={handleCopy}
+              className='relative z-1'
+            />
           )}
           {!hasAnswer && (
             <Badge size='s' color='Warning'>
@@ -113,11 +107,13 @@ export const CoverLetterItem = ({
 
       {isExpanded && hasAnswer && (
         <>
-          <p className='rounded-lg bg-neutral-100 p-4 typo-body-regular whitespace-pre-wrap wrap-anywhere text-neutral-700 max-lg:p-3'>
+          <p className='rounded-lg bg-neutral-100 p-4 typo-body-regular whitespace-pre-wrap wrap-anywhere text-neutral-800 max-lg:p-3'>
             {answer}
           </p>
           <div className='flex items-center gap-2 max-lg:flex-col max-lg:items-stretch'>
-            <p className='flex-1 typo-small-regular text-neutral-subtle'>{characterCount}</p>
+            <p className='flex-1 typo-small-regular text-neutral-subtle'>
+              {getCharacterCount(answer)}
+            </p>
             <div className='flex justify-end gap-2'>
               <Button variant='Ghost' size='s' icon={<Pencil />} onClick={onEdit}>
                 수정
@@ -132,7 +128,7 @@ export const CoverLetterItem = ({
 
       {isExpanded && !hasAnswer && (
         <div className='flex items-center gap-2 rounded-lg bg-neutral-100 p-4 max-lg:flex-col max-lg:items-start max-lg:gap-3 max-lg:p-3'>
-          <p className='flex-1 typo-caption-regular text-neutral-subtle'>
+          <p className='flex-1 typo-caption-regular text-neutral-700'>
             아직 답변이 없어요. 지원 전에 답변을 작성해보세요.
           </p>
           <Button variant='Secondary' size='s' icon={<Pencil />} onClick={onEdit}>

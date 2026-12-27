@@ -14,6 +14,7 @@ import type {
   CoverLetterJob,
   EditingCoverLetterId,
 } from '@/features/cover-letters/types/coverLetters';
+import { AddNextButton } from '@/shared/components/AddNextButton/AddNextButton';
 import { Badge } from '@/shared/components/Badge/Badge';
 import { Button } from '@/shared/components/Button/Button';
 import { EmptyState } from '@/shared/components/EmptyState/EmptyState';
@@ -164,6 +165,9 @@ export const CoverLetterPanel = ({
               />
             )}
           </SortableList>
+        )}
+        {coverLetters.length > 0 && editingId === null && (
+          <AddNextButton label='문항 추가' onClick={() => onEditingIdChange('new')} />
         )}
       </section>
 

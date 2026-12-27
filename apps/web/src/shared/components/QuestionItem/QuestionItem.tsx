@@ -119,7 +119,7 @@ export const QuestionItem = ({
         <>
           <div className='flex flex-col gap-2 rounded-lg bg-neutral-100 p-4 max-lg:p-3'>
             <p className='typo-caption-medium text-primary-default'>A.</p>
-            <p className='typo-body-regular whitespace-pre-line text-neutral-700'>{answer}</p>
+            <p className='typo-body-regular whitespace-pre-line text-neutral-800'>{answer}</p>
           </div>
           <div className='flex justify-end gap-2'>
             <Button variant='Ghost' size='s' icon={<Upload />} onClick={transfer.onClick}>
@@ -134,7 +134,7 @@ export const QuestionItem = ({
 
       {isExpanded && !hasAnswer && (
         <div className='flex items-center gap-3 rounded-lg bg-neutral-100 p-4 max-lg:flex-col max-lg:items-start max-lg:p-3'>
-          <p className='flex-1 typo-caption-regular text-neutral-subtle'>
+          <p className='flex-1 typo-caption-regular text-neutral-700'>
             아직 답변이 없어요. 면접 전에 답변을 정리해보세요.
           </p>
           <Button variant='Secondary' size='s' icon={<Pencil />} onClick={onEdit}>
