@@ -19,7 +19,7 @@ export const FaqItem = ({ question, answer, isOpen, onToggle }: FaqItemProps) =>
   };
 
   return (
-    <div className='border-t border-default transition-colors hover:bg-action-ghost-hover has-focus-visible:bg-action-ghost-hover'>
+    <div className='border-t border-default transition-colors has-focus-visible:bg-action-ghost-hover'>
       <h3>
         <button
           type='button'
