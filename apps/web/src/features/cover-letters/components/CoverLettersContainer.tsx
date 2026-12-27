@@ -49,10 +49,10 @@ export const CoverLettersContainer = () => {
   };
 
   return (
-    <div className='flex items-start gap-5 pb-6 max-lg:flex-col max-lg:items-stretch max-lg:gap-3 lg:pb-16'>
+    <div className='flex items-start gap-5 pb-6 max-lg:flex-col max-lg:items-stretch max-lg:gap-4 lg:pb-16'>
       {job ? (
         <>
-          <div className='flex gap-2 lg:hidden'>
+          <div className='flex items-center gap-2 lg:hidden'>
             <Select
               aria-label='공고'
               options={jobs.map(({ jobId, company, position }) => ({
@@ -61,14 +61,15 @@ export const CoverLettersContainer = () => {
               }))}
               value={String(job.jobId)}
               onValueChange={(value) => handleJobSelect(Number(value))}
-              className='min-w-0 flex-1'
+              // 면접 질문의 카테고리 탭(FilterTab)과 크기를 맞춘다.
+              className='min-w-0 flex-1 [&_button]:h-[38px] [&_button]:rounded-xl [&_button]:text-caption [&_button]:leading-[1.5] [&_button]:font-medium'
             />
             <Button
               variant='Outline'
               icon={<Plus />}
               aria-label='공고 추가'
               onClick={() => setIsSelectJobsOpen(true)}
-              className='size-11 bg-action-ghost-default'
+              className='bg-surface-card'
             />
           </div>
           <JobPanel

@@ -9,8 +9,8 @@ const POSITION_WIDTHS = ['w-35', 'w-40', 'w-37.5', 'w-32.5', 'w-36'];
 // Figma 자기소개서 > 로딩 (스켈레톤)
 export const CoverLettersSkeleton = () => {
   return (
-    <div className='flex items-start gap-5 pb-6 max-lg:flex-col max-lg:items-stretch max-lg:gap-3 lg:pb-16'>
-      <div className='h-11 rounded-lg bg-neutral-200 lg:hidden' />
+    <div className='flex items-start gap-5 pb-6 max-lg:flex-col max-lg:items-stretch max-lg:gap-4 lg:pb-16'>
+      <div className='h-[38px] rounded-xl bg-neutral-200 lg:hidden' />
       <div
         inert
         className='flex w-70 shrink-0 flex-col gap-2 rounded-[16px] bg-surface-card px-3 pt-4 pb-3 shadow-sm max-lg:hidden'
