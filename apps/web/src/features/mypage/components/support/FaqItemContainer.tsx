@@ -1,23 +1,21 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useLayoutEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/shared/lib';
 
 interface FaqItemContainerProps {
   question: string;
   answer: string;
-  isDefaultOpen?: boolean;
 }
 
 // Figma 고객 지원 > FaqItem
-export const FaqItemContainer = ({
-  question,
-  answer,
-  isDefaultOpen = false,
-}: FaqItemContainerProps) => {
-  const [isOpen, setIsOpen] = useState(isDefaultOpen);
+export const FaqItemContainer = ({ question, answer }: FaqItemContainerProps) => {
+  const [isOpen, setIsOpen] = useState(false);
   const answerId = useId();
+
+  // Next.js 가 나간 페이지의 상태를 남겨 두므로, 다시 왔을 때 닫혀 있도록 숨겨질 때 닫는다.
+  useLayoutEffect(() => () => setIsOpen(false), []);
 
   return (
     <div className='border-t border-default transition-colors hover:bg-action-ghost-hover has-focus-visible:bg-action-ghost-hover'>

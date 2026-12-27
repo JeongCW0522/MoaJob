@@ -20,8 +20,8 @@ export const SupportScreen = () => {
           <h2 className='px-4 pb-3 typo-subtitle-medium text-neutral-default lg:px-7 lg:pb-4'>
             자주 묻는 질문
           </h2>
-          {FAQS.map((faq, index) => (
-            <FaqItemContainer key={faq.question} {...faq} isDefaultOpen={index === 0} />
+          {FAQS.map((faq) => (
+            <FaqItemContainer key={faq.question} {...faq} />
           ))}
         </section>
         <section className='flex flex-col gap-4 rounded-[16px] bg-surface-card px-4 py-5 shadow-sm lg:w-90 lg:px-6 lg:py-7'>
