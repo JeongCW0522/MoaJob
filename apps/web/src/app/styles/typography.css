@@ -10,7 +10,8 @@
   --text-small: 12px;
 }
 
-@layer utilities {
+/* text-*, leading-* 유틸리티로 크기·행간을 덮어쓸 수 있게 utilities 보다 낮은 레이어에 둔다. */
+@layer components {
   .typo-headline-bold {
     @apply text-headline font-bold leading-[1.3];
   }

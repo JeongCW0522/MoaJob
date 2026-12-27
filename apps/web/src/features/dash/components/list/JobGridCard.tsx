@@ -50,11 +50,10 @@ export const JobGridCard = ({ job, onDelete }: JobGridCardProps) => {
       <div className='flex flex-col gap-0.5 lg:pr-2'>
         <p className='truncate typo-small-regular text-neutral-subtle'>{job.company}</p>
         {/* 카드 전체를 누르면 상세로 가도록 링크 영역을 카드 크기로 넓힌다. */}
-        {/* typo-* 클래스는 반응형 유틸리티보다 우선해서 크기를 못 바꾸므로 글자 크기·굵기·행간을 따로 쓴다. */}
         <Link
           href={`/jobs/${job.id}`}
           className={cn(
-            'line-clamp-2 min-h-[2lh] text-caption leading-normal font-medium break-keep wrap-anywhere outline-none after:absolute after:inset-0 focus-visible:underline lg:text-body',
+            'line-clamp-2 min-h-[2lh] typo-caption-medium break-keep wrap-anywhere outline-none after:absolute after:inset-0 focus-visible:underline lg:text-body',
             isExpired ? 'text-neutral-disabled' : 'text-neutral-default',
           )}
         >
