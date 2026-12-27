@@ -9,7 +9,9 @@ export const useDeleteJob = () => {
 
   return useMutation({
     mutationFn: deleteJob,
-    onSuccess: () => {
+    onSuccess: (_, jobId) => {
+      // 지운 공고를 캐시로 보여 주지 않게 한다. 열려 있는 상세 화면이 404 를 받지 않도록 바로 부르지는 않는다.
+      void queryClient.invalidateQueries({ queryKey: ['job', jobId], refetchType: 'none' });
       for (const key of ['todos', 'postings', 'notifications', 'me']) {
         void queryClient.invalidateQueries({ queryKey: [key] });
       }

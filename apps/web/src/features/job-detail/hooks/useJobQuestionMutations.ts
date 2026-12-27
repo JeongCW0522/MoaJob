@@ -49,6 +49,10 @@ export const useJobQuestionMutations = (jobId: number) => {
         (prev) => prev && { ...prev, data: questions },
       );
     },
+    // '공고에서 가져오기' 의 질문도 같은 순서로 보여 준다.
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['postings'] });
+    },
     onError: (error) => {
       handleError('순서를 바꾸지 못했어요. 다시 시도해주세요')(error);
       return updateQueries();
