@@ -1,7 +1,7 @@
 import type { CommonResponse } from '@/shared/types/commonResponse';
 import type { JobStatus } from '@/shared/types/job';
 
-// 등록한 공고가 모두 온다. 목록에는 isAdded 인 공고만 두고, 나머지는 직접 추가한다.
+// 등록한 공고가 모두 온다. 목록에는 isAdded 인 공고만 두고, 지원 전인 공고는 직접 넣고 뺀다.
 export type CoverLetterJob = {
   jobId: number;
   company: string;
@@ -10,6 +10,11 @@ export type CoverLetterJob = {
   status: JobStatus;
   questionCount: number;
   isAdded: boolean;
+};
+
+export type CoverLetterJobChanges = {
+  addedIds: number[];
+  removedIds: number[];
 };
 
 export type CoverLetter = {

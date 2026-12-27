@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { JobOption } from '@/features/cover-letters/components/job/JobOption';
-import { useCreateCoverLetterJobs } from '@/features/cover-letters/hooks/useCreateCoverLetterJobs';
+import { useUpdateCoverLetterJobs } from '@/features/cover-letters/hooks/useUpdateCoverLetterJobs';
 import type { CoverLetterJob } from '@/features/cover-letters/types/coverLetters';
 import { Button } from '@/shared/components/Button/Button';
 import { ModalFooter } from '@/shared/components/Modal/ModalFooter';
@@ -11,24 +11,35 @@ import { createToast } from '@/shared/components/Toast/toastStore';
 
 interface SelectJobsFormProps {
   jobs: CoverLetterJob[];
+  // 문항을 쓰는 중인 공고. 빼면 쓰던 글이 사라져서 고르지 못하게 한다.
+  writingJobId?: number;
   onClose: () => void;
 }
 
 // 모달이 닫히면 함께 사라져 선택한 공고가 처음 상태로 돌아간다.
-export const SelectJobsForm = ({ jobs, onClose }: SelectJobsFormProps) => {
-  const createJobs = useCreateCoverLetterJobs();
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+export const SelectJobsForm = ({ jobs, writingJobId, onClose }: SelectJobsFormProps) => {
+  const updateJobs = useUpdateCoverLetterJobs();
+  const [selectedIds, setSelectedIds] = useState(() =>
+    jobs.filter(({ isAdded }) => isAdded).map(({ jobId }) => jobId),
+  );
+  const changedJobs = jobs.filter(({ jobId, isAdded }) => isAdded !== selectedIds.includes(jobId));
 
   const updateSelected = (id: number, checked: boolean) =>
     setSelectedIds((prev) => (checked ? [...prev, id] : prev.filter((item) => item !== id)));
 
-  const handleAdd = () =>
-    createJobs.mutate(selectedIds, {
-      onSuccess: () => {
-        createToast({ type: 'Success', message: `공고 ${selectedIds.length}개를 추가했어요` });
-        onClose();
+  const handleSave = () =>
+    updateJobs.mutate(
+      {
+        addedIds: changedJobs.filter(({ isAdded }) => !isAdded).map(({ jobId }) => jobId),
+        removedIds: changedJobs.filter(({ isAdded }) => isAdded).map(({ jobId }) => jobId),
       },
-    });
+      {
+        onSuccess: () => {
+          createToast({ type: 'Success', message: '공고 목록을 저장했어요' });
+          onClose();
+        },
+      },
+    );
 
   return (
     <>
@@ -38,6 +49,7 @@ export const SelectJobsForm = ({ jobs, onClose }: SelectJobsFormProps) => {
             key={job.jobId}
             job={job}
             checked={selectedIds.includes(job.jobId)}
+            disabled={job.jobId === writingJobId}
             onCheckedChange={(checked) => updateSelected(job.jobId, checked)}
           />
         ))}
@@ -52,8 +64,8 @@ export const SelectJobsForm = ({ jobs, onClose }: SelectJobsFormProps) => {
         <Dialog.Close asChild>
           <Button variant='Outline'>취소</Button>
         </Dialog.Close>
-        <Button disabled={selectedIds.length === 0 || createJobs.isPending} onClick={handleAdd}>
-          {selectedIds.length}개 추가하기
+        <Button disabled={changedJobs.length === 0 || updateJobs.isPending} onClick={handleSave}>
+          저장
         </Button>
       </ModalFooter>
     </>

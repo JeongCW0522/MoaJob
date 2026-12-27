@@ -14,7 +14,7 @@ interface CoverLetterInput {
 export class CoverLettersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // 등록한 공고를 모두 준다. 화면은 isAdded 인 공고만 목록에 두고, 나머지는 직접 추가하게 한다.
+  // 등록한 공고를 모두 준다. 화면은 isAdded 인 공고만 목록에 두고, 지원 전인 공고는 직접 넣고 빼게 한다.
   async findJobs(userId: number) {
     const jobs = await this.prisma.job.findMany({
       where: { userId },
@@ -42,22 +42,21 @@ export class CoverLettersService {
         dday: getDday(job.dueDate, now),
         status,
         questionCount: job._count.coverLetters,
-        // 지원한 공고는 자동으로 들어간다. 지원을 취소해도 써 둔 문항이 가려지지 않게 문항 수도 본다.
-        isAdded:
-          job.isCoverLetterAdded ||
-          job._count.coverLetters > 0 ||
-          (status !== 'planned' && status !== 'closed'),
+        // 지원한 공고는 자동으로 들어간다.
+        isAdded: job.isCoverLetterAdded || (status !== 'planned' && status !== 'closed'),
       };
     });
   }
 
-  async addJobs(userId: number, jobIds: number[]) {
-    const count = await this.prisma.job.count({ where: { id: { in: jobIds }, userId } });
-    if (count !== jobIds.length) throw notFound('공고를');
+  // 목록에서 빼도 문항은 지우지 않는다. 다시 넣으면 그대로 보인다.
+  async updateJobs(userId: number, addedIds: number[], removedIds: number[]) {
+    const ids = [...addedIds, ...removedIds];
+    const count = await this.prisma.job.count({ where: { id: { in: ids }, userId } });
+    if (count !== ids.length) throw notFound('공고를');
     // updateMany 는 updatedAt 도 바꿔서 공고 상세의 "자동 저장됨" 시각이 달라진다.
     await this.prisma.$executeRaw`
-      UPDATE "Job" SET "isCoverLetterAdded" = true
-      WHERE id = ANY(${jobIds}::int[]) AND "userId" = ${userId}`;
+      UPDATE "Job" SET "isCoverLetterAdded" = (id = ANY(${addedIds}::int[]))
+      WHERE id = ANY(${ids}::int[]) AND "userId" = ${userId}`;
     return null;
   }
 

@@ -17,10 +17,17 @@ export class CoverLettersController {
     return this.coverLetters.findJobs(userId);
   }
 
-  @Post('cover-letters/jobs')
-  addJobs(@UserId() userId: number, @Body() body?: { jobIds?: unknown }) {
-    if (!isIds(body?.jobIds) || body.jobIds.length === 0) throw invalid('공고를');
-    return this.coverLetters.addJobs(userId, body.jobIds);
+  @Patch('cover-letters/jobs')
+  updateJobs(
+    @UserId() userId: number,
+    @Body() body?: { addedIds?: unknown; removedIds?: unknown },
+  ) {
+    const { addedIds, removedIds } = body ?? {};
+    // 같은 공고가 양쪽에 있으면 넣을지 뺄지 알 수 없다.
+    if (!isIds(addedIds) || !isIds(removedIds) || !isIds([...addedIds, ...removedIds])) {
+      throw invalid('공고를');
+    }
+    return this.coverLetters.updateJobs(userId, addedIds, removedIds);
   }
 
   @Get('jobs/:jobId/cover-letters')

@@ -91,7 +91,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | bank | PUT | `/bank/questions/order` | 질문 순서 변경 | 완료 |
 | bank | GET | `/jobs/questions` | 공고별 질문 묶음 | 완료 |
 | cover-letters | GET | `/cover-letters` | 공고별 자기소개서 목록 | 완료 |
-| cover-letters | POST | `/cover-letters/jobs` | 공고 직접 추가 | 완료 |
+| cover-letters | PATCH | `/cover-letters/jobs` | 공고 넣고 빼기 | 완료 |
 | cover-letters | GET | `/jobs/{jobId}/cover-letters` | 문항 목록 | 완료 |
 | cover-letters | POST | `/jobs/{jobId}/cover-letters` | 문항 추가 | 완료 |
 | cover-letters | PATCH | `/jobs/{jobId}/cover-letters/{coverLetterId}` | 문항 수정 | 완료 |
@@ -178,7 +178,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | 언제 | API | 웹 파일 |
 |---|---|---|
 | 화면을 열 때 | `GET /cover-letters` → 공고 목록, 상태 뱃지, 문항 수 | 연결 완료(`hooks/useCoverLetterJobs.ts`) |
-| 공고 추가 모달 | `POST /cover-letters/jobs` 성공하면 `GET /cover-letters` 를 invalidate | 연결 완료(`hooks/useCreateCoverLetterJobs.ts`) |
+| 공고 선택 모달 | `PATCH /cover-letters/jobs` 성공하면 `GET /cover-letters` 를 invalidate | 연결 완료(`hooks/useUpdateCoverLetterJobs.ts`) |
 | 공고를 고를 때(처음에는 첫 공고) | `GET /jobs/{jobId}/cover-letters` | 연결 완료(`hooks/useCoverLetters.ts`) |
 | 문항 추가·수정·삭제 | `POST`·`PATCH`·`DELETE /jobs/{jobId}/cover-letters/...` 추가·삭제한 뒤에는 `GET /cover-letters` 도 invalidate(문항 수) | 연결 완료(`hooks/useCoverLetterMutations.ts`) |
 | 문항 끌어서 순서 바꾸기 | `PUT /jobs/{jobId}/cover-letters/order` | 연결 완료(`hooks/useCoverLetterMutations.ts`) |

@@ -145,10 +145,11 @@ describe('CoverLettersContainer', () => {
     expect(badges).toEqual([undefined, undefined, '지원 완료', '서류 합격', '합격', '불합격']);
   });
 
-  it('추가하지 않은 공고만 골라 추가한다', async () => {
-    const jobs = [...JOBS, { ...JOB, jobId: 3, company: '라인', isAdded: false }];
+  it('지원 전인 공고를 모달에서 추가하고 뺀다', async () => {
+    const jobs = [...JOBS, { ...JOB, jobId: 3, company: '라인', isAdded: false }].map((job) => ({ ...job }));
     renderScreen(jobs);
-    const post = vi.spyOn(axiosInstance, 'post').mockImplementation(async () => {
+    const patch = vi.spyOn(axiosInstance, 'patch').mockImplementation(async () => {
+      jobs[0].isAdded = false;
       jobs[2].isAdded = true;
       return { data: { data: null } };
     });
@@ -156,16 +157,44 @@ describe('CoverLettersContainer', () => {
     expect(getJobPanel().queryByText('라인')).not.toBeInTheDocument();
 
     await user.click(getJobPanel().getByRole('button', { name: '공고 추가' }));
-    const modal = within(screen.getByRole('dialog', { name: '공고 추가' }));
-    expect(modal.getAllByRole('checkbox')).toHaveLength(1);
-    expect(modal.getByRole('button', { name: '0개 추가하기' })).toBeDisabled();
+    const modal = within(screen.getByRole('dialog', { name: '공고 선택' }));
+    // 지원한 토스는 나오지 않고, 이미 목록에 있는 당근은 체크돼 있다.
+    expect(modal.getAllByRole('checkbox')).toHaveLength(2);
+    expect(modal.getByRole('checkbox', { name: /당근/ })).toBeChecked();
+    expect(modal.getByRole('button', { name: '저장' })).toBeDisabled();
+    await user.click(modal.getByRole('checkbox', { name: /당근/ }));
     await user.click(modal.getByRole('checkbox', { name: /라인/ }));
-    await user.click(modal.getByRole('button', { name: '1개 추가하기' }));
+    await user.click(modal.getByRole('button', { name: '저장' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(post).toHaveBeenCalledWith('/cover-letters/jobs', { jobIds: [3] });
+    expect(patch).toHaveBeenCalledWith('/cover-letters/jobs', { addedIds: [3], removedIds: [1] });
     expect(getJobPanel().getByText('라인')).toBeInTheDocument();
+    expect(getJobPanel().queryByText('당근')).not.toBeInTheDocument();
+  });
 
+  it('문항을 쓰는 중인 공고는 빼지 못하고, 앞 순서의 공고를 추가해도 쓰던 글을 남긴다', async () => {
+    const line = { ...JOB, jobId: 3, company: '라인', isAdded: false };
+    renderScreen([line, ...JOBS]);
+    vi.spyOn(axiosInstance, 'patch').mockImplementation(async () => {
+      line.isAdded = true;
+      return { data: { data: null } };
+    });
+    await screen.findByText('지원 동기');
+    await user.click(screen.getAllByRole('button', { name: '문항 추가' })[0]);
+    await user.type(screen.getByRole('textbox', { name: '문항' }), '포부');
+    await user.click(getJobPanel().getByRole('button', { name: '공고 추가' }));
+    expect(screen.getByRole('checkbox', { name: /당근/ })).toBeDisabled();
+
+    const modal = within(screen.getByRole('dialog', { name: '공고 선택' }));
+    await user.click(modal.getByRole('checkbox', { name: /라인/ }));
+    await user.click(modal.getByRole('button', { name: '저장' }));
+    expect(await getJobPanel().findByText('라인')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: '문항' })).toHaveValue('포부');
+  });
+
+  it('지원 전인 공고가 없으면 모달에 고를 공고가 없다고 알린다', async () => {
+    renderScreen([JOBS[1]]);
+    await screen.findByText('지원 동기');
     await user.click(getJobPanel().getByRole('button', { name: '공고 추가' }));
     expect(screen.getByText('추가할 수 있는 공고가 없어요')).toBeInTheDocument();
   });

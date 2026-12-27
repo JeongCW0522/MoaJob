@@ -30,7 +30,8 @@ export const CoverLettersContainer = () => {
   if (!data) return <CoverLettersSkeleton />;
 
   const jobs = data.filter(({ isAdded }) => isAdded);
-  const addableJobs = data.filter(({ isAdded }) => !isAdded);
+  // 지원한 공고는 항상 목록에 있어서 고르는 모달에 넣지 않는다.
+  const selectableJobs = data.filter(({ status }) => status === 'planned' || status === 'closed');
 
   // 공고가 없으면 undefined 다. React Compiler 가 핸들러 안의 값도 렌더링 중에 읽으므로 핸들러에서도 확인한다.
   const job = jobs.find(({ jobId }) => jobId === selectedId) ?? jobs.at(0);
@@ -80,7 +81,8 @@ export const CoverLettersContainer = () => {
             key={job.jobId}
             job={job}
             editingId={editingId}
-            onEditingIdChange={setEditingId}
+            // 쓰는 중에 앞 순서의 공고가 추가돼도 화면이 바뀌지 않게 지금 공고를 고정한다.
+            onEditingIdChange={(id) => updateTarget({ jobId: job.jobId, editingId: id })}
             onEdit={(id) => handleLeave({ jobId: job.jobId, editingId: id })}
           />
         </>
@@ -94,7 +96,7 @@ export const CoverLettersContainer = () => {
               <Button
                 size='m'
                 onClick={() =>
-                  addableJobs.length > 0 ? setIsSelectJobsOpen(true) : setIsAddJobOpen(true)
+                  selectableJobs.length > 0 ? setIsSelectJobsOpen(true) : setIsAddJobOpen(true)
                 }
               >
                 공고 추가하기
@@ -107,7 +109,8 @@ export const CoverLettersContainer = () => {
       <SelectJobsModal
         open={isSelectJobsOpen}
         onOpenChange={setIsSelectJobsOpen}
-        jobs={addableJobs}
+        jobs={selectableJobs}
+        writingJobId={editingId === null ? undefined : job?.jobId}
       />
       <AddJobModal open={isAddJobOpen} onOpenChange={setIsAddJobOpen} />
       <ConfirmModal

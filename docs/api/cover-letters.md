@@ -29,7 +29,7 @@
 | 화면 | 자기소개서 왼쪽 공고 목록, 모바일 공고 선택 상자 |
 | 웹 타입 | `CoverLetterJob[]` |
 
-등록한 공고를 모두, 대시보드에서 정한 순서로 준다. 화면은 `isAdded` 인 공고만 목록에 두고, 나머지는 공고 추가 모달에 보여 준다. 공고 검색은 웹에서 한다.
+등록한 공고를 모두, 대시보드에서 정한 순서로 준다. 화면은 `isAdded` 인 공고만 목록에 두고, 지원 전인 공고(`planned`·`closed`)는 공고 선택 모달에서 넣고 뺀다. 공고 검색은 웹에서 한다.
 
 **Response 200**
 
@@ -54,24 +54,24 @@
 | `dday` | number \| null | 공고 목록의 `dday` 와 같은 값([계산 규칙](../api-spec.md#3-대시보드-3)) |
 | `status` | JobStatus | 공고 목록의 `status` 와 같은 값. 상태 뱃지에 쓴다([표시 규칙](../api-spec.md)의 "상태 뱃지"). |
 | `questionCount` | number | 문항 수 |
-| `isAdded` | boolean | 자기소개서 목록에 두는지. 직접 추가했거나, 문항이 있거나, `status` 가 `planned`·`closed` 가 아니면 `true` 다. |
+| `isAdded` | boolean | 자기소개서 목록에 두는지. 직접 추가했거나 `status` 가 `planned`·`closed` 가 아니면 `true` 다. |
 
-## 공고 직접 추가
+## 공고 넣고 빼기
 
 | 항목 | 내용 |
 |---|---|
-| 메서드 | `POST` |
+| 메서드 | `PATCH` |
 | 엔드포인트 | `/cover-letters/jobs` |
 | 인증 | 필요 |
-| 화면 | 공고 추가 모달 |
+| 화면 | 공고 선택 모달 |
 
 **Request Body**
 
 ```json
-{ "jobIds": [3, 5] }
+{ "addedIds": [3, 5], "removedIds": [1] }
 ```
 
-`201`(`data: null`). `jobIds` 가 비었으면 `400 VALIDATION_ERROR`, 없거나 남의 공고가 섞이면 `404 NOT_FOUND` 이고 하나도 추가하지 않는다.
+바뀐 공고만 보낸다. `200`(`data: null`). 빼도 문항은 지우지 않는다. 배열이 아니거나 같은 id 가 겹치면 `400 VALIDATION_ERROR`, 없거나 남의 공고가 섞이면 `404 NOT_FOUND` 이고 아무것도 바꾸지 않는다.
 
 ## 문항 목록
 

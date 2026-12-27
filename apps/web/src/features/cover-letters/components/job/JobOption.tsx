@@ -7,11 +7,12 @@ import { getDdayBadge } from '@/shared/utils/dday';
 interface JobOptionProps {
   job: CoverLetterJob;
   checked: boolean;
+  disabled: boolean;
   onCheckedChange: (checked: boolean) => void;
 }
 
-// Figma 자기소개서 > 공고 추가 모달 > JobOption
-export const JobOption = ({ job, checked, onCheckedChange }: JobOptionProps) => {
+// Figma 자기소개서 > 공고 선택 모달 > JobOption
+export const JobOption = ({ job, checked, disabled, onCheckedChange }: JobOptionProps) => {
   const ddayBadge = getDdayBadge(job.dday);
 
   return (
@@ -23,6 +24,7 @@ export const JobOption = ({ job, checked, onCheckedChange }: JobOptionProps) => 
     >
       <Checkbox
         checked={checked}
+        disabled={disabled}
         onChange={(event) => onCheckedChange(event.target.checked)}
         className='min-w-0 flex-1 gap-3 p-3 [&>span:last-child]:min-w-0 [&>span:last-child]:flex-1'
       >
