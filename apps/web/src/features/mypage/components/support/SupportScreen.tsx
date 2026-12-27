@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { ChevronLeft, Mail } from 'lucide-react';
-import { FaqItemContainer } from '@/features/mypage/components/support/FaqItemContainer';
-import { FAQS } from '@/features/mypage/constants/faqs';
+import { FaqListContainer } from '@/features/mypage/components/support/FaqListContainer';
 import { CONTACT_EMAIL } from '@/shared/constants/site';
 
 // Figma Screens > 06 마이페이지 > 고객 지원
@@ -20,9 +19,7 @@ export const SupportScreen = () => {
           <h2 className='px-4 pb-3 typo-subtitle-medium text-neutral-default lg:px-7 lg:pb-4'>
             자주 묻는 질문
           </h2>
-          {FAQS.map((faq) => (
-            <FaqItemContainer key={faq.question} {...faq} />
-          ))}
+          <FaqListContainer />
         </section>
         <section className='flex flex-col gap-4 rounded-[16px] bg-surface-card px-4 py-5 shadow-sm lg:w-90 lg:px-6 lg:py-7'>
           <div className='flex flex-col gap-2'>
