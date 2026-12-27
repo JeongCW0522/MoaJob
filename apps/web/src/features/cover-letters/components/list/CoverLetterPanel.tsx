@@ -96,7 +96,7 @@ export const CoverLetterPanel = ({
 
   return (
     <div className='flex min-w-0 flex-1 flex-col gap-3'>
-      <div className='flex gap-2 *:flex-1 lg:hidden'>{actions}</div>
+      <div className='flex gap-2 *:h-10 *:flex-1 lg:hidden'>{actions}</div>
       <section className='flex flex-col gap-4 rounded-[16px] bg-surface-card px-7 pt-6 pb-7 shadow-sm max-lg:p-4'>
         <div className='flex items-center gap-3'>
           <div className='flex min-w-0 flex-1 items-center gap-2 whitespace-nowrap'>
