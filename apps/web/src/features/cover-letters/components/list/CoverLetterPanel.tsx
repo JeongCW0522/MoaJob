@@ -129,7 +129,7 @@ export const CoverLetterPanel = ({
           </div>
         ) : (
           <SortableList
-            itemLabel='문항'
+            itemLabel='문항을'
             ids={coverLetters.filter(({ id }) => id !== editingId).map(({ id }) => id)}
             onReorder={handleReorder}
             className='flex flex-col gap-3'

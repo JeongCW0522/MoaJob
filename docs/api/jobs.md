@@ -132,7 +132,7 @@
 | `filter` | `all` \| `passed` \| `rejected` \| `closed` | X | 기본 `all`. `passed` 는 `status=final`, `closed` 는 `status=closed`(지원하지 않고 마감된 공고). |
 | `q` | string | X | 회사명·포지션 검색어 |
 
-**Response 200**: 최근 등록한 순서.
+**Response 200**: 사용자가 정한 순서(`sortOrder`)대로. 새 공고는 맨 위에 온다.
 
 ```json
 {
@@ -166,6 +166,23 @@
 | HTTP | code | 언제 |
 |---|---|---|
 | 400 | `VALIDATION_ERROR` | `filter` 가 네 값 중 하나가 아니다. |
+
+## 공고 순서 변경
+
+| 항목 | 내용 |
+|---|---|
+| 메서드 | `PUT` |
+| 엔드포인트 | `/jobs/order` |
+| 인증 | 필요 |
+| 화면 | 대시보드에서 공고를 끌어서 놓을 때 |
+
+**Request Body**: 내 공고 id 전체를 새 순서대로.
+
+```json
+{ "ids": [3, 1, 2] }
+```
+
+`200`(`data: null`). 빠지거나 남의 id 가 섞이면 `400 VALIDATION_ERROR`.
 
 ## 이번 주 할 일
 

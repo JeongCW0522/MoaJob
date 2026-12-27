@@ -1,5 +1,5 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { isPrismaError, notFound } from '@/common/utils/validation.js';
+import { invalid, isPrismaError, notFound } from '@/common/utils/validation.js';
 import type { Prisma, SelectionStage, StageResult } from '@/generated/prisma/client.js';
 import {
   getDday,
@@ -55,7 +55,7 @@ export class JobsService {
         }),
       },
       include: withStages,
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      orderBy: [{ sortOrder: 'asc' }, { id: 'desc' }],
     });
 
     const now = new Date();
@@ -100,7 +100,7 @@ export class JobsService {
           orderBy: [{ sortOrder: 'asc' }, { id: 'desc' }],
         },
       },
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      orderBy: [{ sortOrder: 'asc' }, { id: 'desc' }],
     });
   }
 
@@ -133,6 +133,20 @@ export class JobsService {
         })),
       },
     });
+  }
+
+  async updateOrder(userId: number, ids: number[]) {
+    const jobs = await this.prisma.job.findMany({ where: { userId }, select: { id: true } });
+    const owned = new Set(jobs.map(({ id }) => id));
+    if (owned.size !== ids.length || !ids.every((id) => owned.has(id))) {
+      throw invalid('공고 순서를');
+    }
+    // 공고마다 UPDATE 를 보내지 않고 한 번에 바꾼다. 남의 id 는 위에서 걸렀다.
+    await this.prisma.$executeRaw`
+      UPDATE "Job" AS j SET "sortOrder" = o.position
+      FROM unnest(${ids}::int[]) WITH ORDINALITY AS o(id, position)
+      WHERE j.id = o.id`;
+    return null;
   }
 
   // 전형 단계·면접 질문·자기소개서·알림은 DB 에서 같이 지워진다.

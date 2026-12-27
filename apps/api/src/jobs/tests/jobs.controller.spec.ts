@@ -18,6 +18,7 @@ describe('/jobs', () => {
   const deleteMany = vi.fn();
   const findFirst = vi.fn();
   const update = vi.fn();
+  const executeRaw = vi.fn();
 
   const body = {
     url: 'https://www.wanted.co.kr/wd/231544',
@@ -43,6 +44,7 @@ describe('/jobs', () => {
           provide: PrismaService,
           // vi.fn 이 reject 하면 Vitest 가 잡아도 테스트를 실패로 보므로, Error 를 돌려받으면 여기서 던진다.
           useValue: {
+            $executeRaw: executeRaw,
             job: {
               findMany: (args: unknown) => findMany(args),
               deleteMany: (args: unknown) => deleteMany(args),
@@ -71,6 +73,7 @@ describe('/jobs', () => {
     deleteMany.mockReset();
     findFirst.mockReset();
     update.mockReset();
+    executeRaw.mockReset();
   });
   afterAll(() => app.close());
 
@@ -222,6 +225,24 @@ describe('/jobs', () => {
       expect(res.body).toMatchObject({ code: 'VALIDATION_ERROR' });
       expect(findMany).not.toHaveBeenCalled();
     });
+  });
+
+  it('PUT /jobs/order 는 내 공고 전체를 보낼 때만 순서를 바꾼다', async () => {
+    findMany.mockReturnValue([{ id: 1 }, { id: 2 }]);
+    const putOrder = (ids: unknown) =>
+      request(app.getHttpServer())
+        .put('/jobs/order')
+        .set('Authorization', `Bearer ${jwt.sign({ sub: 7 })}`)
+        .send({ ids });
+
+    for (const ids of [undefined, [1], [1, 1], [1, 3], [1, 2, 3]]) {
+      await putOrder(ids).expect(400);
+    }
+    expect(executeRaw).not.toHaveBeenCalled();
+
+    await putOrder([2, 1]).expect(200);
+    expect(findMany.mock.calls[0][0]).toMatchObject({ where: { userId: 7 } });
+    expect(executeRaw).toHaveBeenCalledOnce();
   });
 
   describe('DELETE /jobs/:jobId', () => {

@@ -26,7 +26,7 @@ export class CoverLettersService {
         stages: { where: { stage: 'document', result: 'Pass' }, select: { stage: true } },
         _count: { select: { coverLetters: true } },
       },
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      orderBy: [{ sortOrder: 'asc' }, { id: 'desc' }],
     });
 
     const now = new Date();

@@ -56,6 +56,7 @@ model Job {
   appliedDate    DateTime?      @db.Date
   isClosed       Boolean        @default(false)
   retrospect     String         @default("")
+  sortOrder      Int            @default(0) // 작을수록 위. 옮긴 공고는 1부터라 새 공고(0)가 맨 위에 온다.
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   stages         JobStage[]

@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { UserId } from '@/auth/decorators/auth.decorators.js';
-import { invalid, isDate, isText, toId } from '@/common/utils/validation.js';
+import { invalid, isDate, isIds, isText, toId } from '@/common/utils/validation.js';
 import { StageResult } from '@/generated/prisma/client.js';
 import { JOB_FILTERS, type JobFilter, JobsService, STAGES } from '@/jobs/services/jobs.service.js';
 
@@ -40,6 +40,12 @@ export class JobsController {
   @Get('questions')
   findQuestionGroups(@UserId() userId: number) {
     return this.jobs.findQuestionGroups(userId);
+  }
+
+  @Put('order')
+  updateOrder(@UserId() userId: number, @Body() body?: { ids?: unknown }) {
+    if (!isIds(body?.ids)) throw invalid('공고 순서를');
+    return this.jobs.updateOrder(userId, body.ids);
   }
 
   @Get(':jobId')

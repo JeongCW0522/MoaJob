@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { arrayMove } from '@dnd-kit/sortable';
 import { Plus, Search } from 'lucide-react';
 import { DashboardHero } from '@/features/dash/components/DashboardHero';
 import { JobGrid } from '@/features/dash/components/list/JobGrid';
@@ -15,6 +16,7 @@ import { JobTimelineSkeleton } from '@/features/dash/components/timeline/JobTime
 import { MobileTodoButton } from '@/features/dash/components/todo/MobileTodoButton';
 import { TodoPanel } from '@/features/dash/components/todo/TodoPanel';
 import { useTodos } from '@/features/dash/hooks/useTodos';
+import { useUpdateJobOrder } from '@/features/dash/hooks/useUpdateJobOrder';
 import { useViewModeStore } from '@/features/dash/store/viewModeStore';
 import type { Job, JobFilter, JobStatus } from '@/shared/types/job';
 import { AddJobModal } from '@/features/job-create/components/AddJobModal';
@@ -26,6 +28,7 @@ import { createToast } from '@/shared/components/Toast/toastStore';
 import { SortToggle } from '@/shared/components/Toggle/SortToggle';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useDeleteJob } from '@/shared/hooks/useDeleteJob';
+import { useDropOrder } from '@/shared/hooks/useDropOrder';
 import { useJobs } from '@/shared/hooks/useJobs';
 import { useMyProfile } from '@/shared/hooks/useMyProfile';
 import type { SortOrder } from '@/shared/types/sortOrder';
@@ -37,17 +40,21 @@ const FILTERS: { label: string; value: JobFilter; status?: JobStatus }[] = [
   { label: '마감', value: 'closed', status: 'closed' },
 ];
 
+const NO_JOBS: Job[] = [];
+
 // 상시 채용과 마감 지난 공고는 마감 임박순에서 뒤로 보낸다.
 const getDeadlineRank = (dday: Job['dday']) => (dday === null || dday < 0 ? Infinity : dday);
 
 export const DashboardContainer = () => {
   const { data: profile, isPending: isProfilePending } = useMyProfile();
   const [filter, setFilter] = useState<JobFilter>('all');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('latest');
+  const [sortOrder, setSortOrder] = useState<SortOrder>('default');
   const viewMode = useViewModeStore((state) => state.viewMode);
   const [query, setQuery] = useState('');
   const searchQuery = useDebouncedValue(query).trim();
-  const { data: serverJobs = [], isPending: isLoading, isLoadingError, error } = useJobs();
+  const { data = NO_JOBS, isPending: isLoading, isLoadingError, error } = useJobs();
+  const { items: serverJobs, updateItems } = useDropOrder(data);
+  const updateOrder = useUpdateJobOrder();
   // 실행 취소할 수 있게 삭제 요청은 토스트가 사라진 뒤에 보내고, 그때까지는 화면에서만 숨긴다.
   const [hiddenIds, setHiddenIds] = useState<number[]>([]);
   const jobs = serverJobs.filter((job) => !hiddenIds.includes(job.id));
@@ -76,6 +83,17 @@ export const DashboardContainer = () => {
       },
       onExpire: () => deleteJob.mutate(target.id, { onError: show }),
     });
+  };
+
+  // 필터·검색으로 가려졌거나 삭제를 기다리는 공고도 순서를 지키도록 전체 목록에서 옮긴다.
+  const handleReorder = (activeId: number, overId: number) => {
+    const next = arrayMove(
+      serverJobs,
+      serverJobs.findIndex(({ id }) => id === activeId),
+      serverJobs.findIndex(({ id }) => id === overId),
+    );
+    updateItems(next);
+    updateOrder.mutate(next);
   };
 
   const getFilterCount = (status?: JobStatus) =>
@@ -136,7 +154,12 @@ export const DashboardContainer = () => {
           {isLoading ? (
             <JobViewSkeleton />
           ) : visibleJobs.length > 0 ? (
-            <JobView jobs={visibleJobs} onDelete={setDeleteTarget} />
+            <JobView
+              jobs={visibleJobs}
+              isSortable={sortOrder === 'default'}
+              onReorder={handleReorder}
+              onDelete={setDeleteTarget}
+            />
           ) : (
             <JobListEmpty
               isEmpty={isEmpty}

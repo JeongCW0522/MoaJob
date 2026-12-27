@@ -49,12 +49,20 @@ API는 총 **43개**다. 모두 구현했다.
 - 읽지 못한 칸만 `null` 로 두고, 회사명·포지션도 못 읽으면 `failed` 를 돌려 사용자가 직접 입력하게 한다.
 - 같은 사용자가 같은 URL을 두 번 등록할 수 없다(`(userId, url)` unique).
 
-## 3. 대시보드 (2)
+## 3. 대시보드 (3)
 
 | 기능 | API | 비고 |
 |---|---|---|
 | 공고 목록 | `GET /jobs?filter=all\|passed\|rejected\|closed&q=` | 검색·필터. 각 공고에 `createdAt`(등록일), `appliedDate`(지원일), `isClosed`(마감 처리 여부)를 담는다. |
+| 공고 순서 변경 | `PUT /jobs/order { ids[] }` | 웹의 dnd-kit 순서 바꾸기 |
 | 할 일 목록 | `GET /todos` | 아래 규칙으로 서버가 계산한다. 테이블은 두지 않는다. |
+
+**정렬(웹에서 처리)**
+
+- **기본순**: 사용자가 끌어서 정한 순서. 새 공고는 맨 위에 온다. 옮긴 적이 없으면 최근 등록한 순서와 같다. 목록형과 카드형 모두에서 옮길 수 있다.
+- **마감 임박순**: 마감이 가까운 순서. 상시 채용과 마감이 지난 공고는 뒤로 보낸다. 순서를 바꿀 수 없어 손잡이를 숨기고, 정해 둔 기본순은 그대로 둔다.
+- 필터나 검색 중에 옮겨도 가려진 공고끼리의 순서는 지킨다.
+- 자기소개서의 공고 목록과 "공고에서 가져오기" 모달도 기본순을 따른다.
 
 **`status` 는 저장하지 않고 계산한다.**
 
@@ -164,7 +172,7 @@ API는 총 **43개**다. 모두 구현했다.
 ```
 User(id, provider, providerId, name, email, joinedAt, notifyDeadline, notifyClosed)
 Job(id, userId, url, company, position, source, employmentType, dueDate, appliedDate,
-    isClosed, retrospect, createdAt, updatedAt)  -- (userId, url) unique. createdAt 은 등록할 때 서버가 넣는다.
+    isClosed, retrospect, sortOrder, createdAt, updatedAt)  -- (userId, url) unique. createdAt 은 등록할 때 서버가 넣는다.
 JobStage(jobId, stage, result)             -- 공고마다 5행
 JobQuestion(id, jobId, category, question, answer, sortOrder)
 CoverLetter(id, jobId, question, answer, sortOrder)  -- 공고를 지우면 같이 지운다(onDelete: Cascade).

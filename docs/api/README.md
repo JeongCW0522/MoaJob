@@ -65,6 +65,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | jobs | POST | `/jobs/preview` | 링크로 공고 미리보기 | 완료 |
 | jobs | POST | `/jobs` | 공고 추가 | 완료 |
 | jobs | GET | `/jobs` | 공고 목록 | 완료 |
+| jobs | PUT | `/jobs/order` | 공고 순서 변경 | 완료 |
 | jobs | GET | `/todos` | 이번 주 할 일 | 완료 |
 | jobs | GET | `/jobs/{jobId}` | 공고 상세 | 완료 |
 | jobs | PATCH | `/jobs/{jobId}` | 기본 정보 수정 | 완료 |
@@ -129,6 +130,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | 화면을 열 때 | `GET /jobs` → Hero, 타임라인, 필터 탭 개수, 공고 목록 | 연결 완료(`shared/hooks/useJobs.ts`) |
 | 화면을 열 때 | `GET /todos` → 이번 주 할 일 | 연결 완료(`features/dash/hooks/useTodos.ts`) |
 | 할 일을 누를 때 | 없음. `/jobs/{id}` 로 이동 | `features/dash/components/todo/TodoPanel.tsx` |
+| 공고 끌어서 순서 바꾸기 | `PUT /jobs/order` 성공 후 `GET /cover-letters`·`GET /jobs/questions` 를 invalidate | 연결 완료(`features/dash/hooks/useUpdateJobOrder.ts`) |
 | 공고 삭제 토스트가 사라질 때 | `DELETE /jobs/{jobId}` (실행 취소를 누르면 부르지 않는다) | 연결 완료(`shared/hooks/useDeleteJob.ts`) |
 | "공고 추가" 모달 | 아래 "공고 추가 모달" | |
 

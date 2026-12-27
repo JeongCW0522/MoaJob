@@ -1,0 +1,113 @@
+'use client';
+
+import { useSortable } from '@dnd-kit/sortable';
+import Link from 'next/link';
+import { ExternalLink, Trash2 } from 'lucide-react';
+import { JobDragHandle } from '@/features/dash/components/list/JobDragHandle';
+import { JOB_STATUS } from '@/features/dash/constants/jobStatus';
+import type { Job } from '@/shared/types/job';
+import { Badge } from '@/shared/components/Badge/Badge';
+import { Button } from '@/shared/components/Button/Button';
+import { cn } from '@/shared/lib';
+import { getDdayBadge } from '@/shared/utils/dday';
+
+interface JobRowProps {
+  job: Job;
+  isSortable: boolean;
+  onDelete: (job: Job) => void;
+}
+
+// Figma Composite > JobRow, 모바일은 Mobile > JobCard
+export const JobRow = ({ job, isSortable, onDelete }: JobRowProps) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: job.id, disabled: !isSortable });
+  const isExpired = job.status === 'closed';
+  const status = JOB_STATUS[job.status];
+  const dday = getDdayBadge(job.dday);
+
+  return (
+    <li
+      ref={setNodeRef}
+      // 목록 안에서 위아래로만 움직이도록 가로 이동은 버린다.
+      style={{
+        transform: transform ? `translate3d(0, ${transform.y}px, 0)` : undefined,
+        transition,
+      }}
+      className={cn(
+        'relative flex h-16 items-center gap-3 border-b border-subtle bg-surface-card px-4 transition-colors hover:bg-neutral-100 max-lg:h-auto max-lg:flex-wrap max-lg:gap-x-1.5 max-lg:gap-y-0.5 max-lg:pt-3.5 max-lg:pr-2 max-lg:pb-2',
+        isDragging && 'z-10 opacity-40',
+        'motion-reduce:transition-none!',
+      )}
+    >
+      {isSortable && <JobDragHandle ref={setActivatorNodeRef} {...attributes} {...listeners} />}
+      <div className='flex min-w-0 flex-1 flex-col gap-0.5 max-lg:contents'>
+        <p className='truncate typo-small-regular text-neutral-subtle max-lg:order-1 max-lg:min-w-0 max-lg:flex-1'>
+          {job.company}
+        </p>
+        {/* 행 전체를 누르면 상세로 가도록 링크 영역을 행 크기로 넓힌다. */}
+        <Link
+          href={`/jobs/${job.id}`}
+          className={cn(
+            'truncate typo-body-medium outline-none max-lg:order-3 max-lg:w-full max-lg:pr-2 after:absolute after:inset-0 focus-visible:underline',
+            isExpired ? 'text-neutral-disabled' : 'text-neutral-default',
+          )}
+        >
+          {job.position}
+        </Link>
+      </div>
+      <div className='w-24 shrink-0 max-lg:order-5 max-lg:w-auto'>
+        <Badge>{job.source}</Badge>
+      </div>
+      <div className='w-20 shrink-0 max-lg:order-6 max-lg:w-auto'>
+        <Badge color={isExpired ? 'Neutral' : 'Primary'}>{job.employmentType}</Badge>
+      </div>
+      <div className='flex w-30 shrink-0 items-center gap-1.5 max-lg:order-2 max-lg:mr-2 max-lg:w-auto'>
+        <span
+          className={cn(
+            'typo-caption-regular whitespace-nowrap',
+            isExpired ? 'text-neutral-disabled' : 'text-neutral-default',
+          )}
+        >
+          {job.dueDate ?? '상시 채용'}
+        </span>
+        {job.dueDate && (
+          <Badge size='s' color={dday.color}>
+            {dday.label}
+          </Badge>
+        )}
+      </div>
+      <div className='w-24 shrink-0 max-lg:order-4 max-lg:w-auto'>
+        <Badge dot color={status.color}>
+          {status.label}
+        </Badge>
+      </div>
+      <a
+        href={job.url}
+        target='_blank'
+        rel='noreferrer'
+        aria-label={`${job.company} 공고 열기`}
+        className={cn(
+          'relative flex w-8 shrink-0 justify-center transition max-lg:order-7 max-lg:-mr-2.5 max-lg:ml-auto max-lg:size-7 max-lg:items-center',
+          isExpired ? 'text-neutral-disabled' : 'text-primary-default hover:text-primary-hover',
+        )}
+      >
+        <ExternalLink aria-hidden='true' className='size-4.5' />
+      </a>
+      <Button
+        variant='Danger'
+        size='m'
+        icon={<Trash2 />}
+        aria-label={`${job.company} 공고 삭제`}
+        className='relative max-lg:order-8'
+        onClick={() => onDelete(job)}
+      />
+    </li>
+  );
+};

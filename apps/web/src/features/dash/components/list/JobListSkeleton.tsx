@@ -15,6 +15,7 @@ export const JobListSkeleton = () => {
         aria-hidden='true'
         className='flex h-10 items-center gap-3 max-lg:hidden bg-primary-100 px-4 typo-small-medium text-neutral-subtle'
       >
+        <span className='w-5' />
         <span className='flex-1'>회사 / 포지션</span>
         <span className='w-24'>출처</span>
         <span className='w-20'>고용 형태</span>

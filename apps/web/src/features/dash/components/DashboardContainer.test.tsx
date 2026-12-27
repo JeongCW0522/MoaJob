@@ -48,11 +48,9 @@ describe('DashboardContainer', () => {
   });
 
   it('다시 불러오기만 실패하면 보던 화면을 그대로 둔다', async () => {
-    const get = vi
-      .spyOn(axiosInstance, 'get')
-      .mockImplementation(async (url) => ({
-        data: { data: url === '/me' ? { name: '홍길동' } : [] },
-      }));
+    const get = vi.spyOn(axiosInstance, 'get').mockImplementation(async (url) => ({
+      data: { data: url === '/me' ? { name: '홍길동' } : [] },
+    }));
     const queryClient = renderDashboard();
     const title = '홍길동님, 첫 공고를 추가해보세요';
     await screen.findByRole('heading', { name: title });
@@ -92,6 +90,10 @@ describe('DashboardContainer', () => {
     expect(screen.queryByText('회사 / 포지션')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'FE' })).toHaveAttribute('href', '/jobs/1');
     expect(screen.getByRole('button', { name: '토스 공고 삭제' })).toBeInTheDocument();
+    // 순서는 기본순에서만 바꿀 수 있다.
+    expect(screen.getByRole('button', { name: '공고 순서 바꾸기' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '마감 임박순' }));
+    expect(screen.queryByRole('button', { name: '공고 순서 바꾸기' })).not.toBeInTheDocument();
     // 새로고침해도 남도록 고른 보기 방식을 저장한다.
     expect(localStorage.getItem('jobViewMode')).toContain('card');
 

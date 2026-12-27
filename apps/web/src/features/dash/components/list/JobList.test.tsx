@@ -22,6 +22,8 @@ it('지원한 공고는 마감돼도 상태 배지에 지원 상태를 보여 �
   render(
     <JobList
       jobs={[JOB, { ...JOB, id: 2, status: 'applied' }, { ...JOB, id: 3, status: 'document' }]}
+      isSortable
+      onReorder={vi.fn()}
       onDelete={vi.fn()}
     />,
   );
@@ -43,6 +45,8 @@ it('상시 채용은 배지 없이 글자만, 마감일이 있으면 날짜 옆�
         { ...JOB, dueDate: null, dday: null, status: 'planned' },
         { ...JOB, id: 2, dday: 1, status: 'planned' },
       ]}
+      isSortable
+      onReorder={vi.fn()}
       onDelete={vi.fn()}
     />,
   );

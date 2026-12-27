@@ -80,11 +80,16 @@ export const DashboardDemoContainer = () => {
                 className='h-10 w-full lg:w-55'
               />
               <div className='flex shrink-0 justify-between lg:ml-auto lg:gap-4'>
-                <SortToggle value='latest' onChange={handleNothing} />
+                <SortToggle value='default' onChange={handleNothing} />
                 <ViewToggle value='list' onChange={handleNothing} />
               </div>
             </div>
-            <JobList jobs={DEMO_JOBS} onDelete={handleNothing} />
+            <JobList
+              jobs={DEMO_JOBS}
+              isSortable
+              onReorder={handleNothing}
+              onDelete={handleNothing}
+            />
           </div>
           <div className='flex w-68 shrink-0 flex-col gap-6.5 max-lg:hidden'>
             <Button icon={<Plus />} className='h-10 w-full'>

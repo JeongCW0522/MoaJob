@@ -20,7 +20,7 @@ const segmentedOptionVariants = cva(
 );
 
 const SORT_OPTIONS: Option<SortOrder>[] = [
-  { label: '최신순', value: 'latest' },
+  { label: '기본순', value: 'default' },
   { label: '마감 임박순', value: 'deadline' },
 ];
 
