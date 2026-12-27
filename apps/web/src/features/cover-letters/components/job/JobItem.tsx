@@ -32,7 +32,8 @@ export const JobItem = ({ job, isActive, onClick }: JobItemProps) => {
       aria-pressed={isActive}
       onClick={onClick}
       className={cn(
-        'flex w-full flex-col gap-0.5 rounded-lg px-3 py-2.5 text-left outline-none transition-colors focus-visible:shadow-focus-ring',
+        // 안쪽 sr-only(absolute)가 스크롤 목록 밖으로 나가 페이지를 늘리지 않게 relative 를 둔다.
+        'relative flex w-full flex-col gap-0.5 rounded-lg px-3 py-2.5 text-left outline-none transition-colors focus-visible:shadow-focus-ring',
         isActive ? 'bg-action-ghost-selected' : 'hover:bg-action-ghost-hover',
       )}
     >
