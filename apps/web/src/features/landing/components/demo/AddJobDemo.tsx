@@ -20,7 +20,7 @@ export const AddJobDemo = () => {
           <span className='max-lg:hidden'> 내용을 확인해 주세요.</span>
         </span>
       </p>
-      <div className='grid gap-4 lg:grid-cols-2 lg:gap-y-5'>
+      <div className='grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-y-5'>
         <Input label='회사명' defaultValue='모아테크' readOnly />
         <Input label='포지션' defaultValue='Frontend Developer' readOnly />
         <Input label='고용 형태' defaultValue='정규직' readOnly />
