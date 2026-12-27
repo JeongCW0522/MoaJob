@@ -9,7 +9,7 @@ interface CoverLetterActionsProps {
   onAdd: () => void;
 }
 
-// PC 는 제목 옆에, 모바일은 공고 선택 상자 아래에 둔다.
+// 문항 박스 밖 위쪽에 둔다.
 export const CoverLetterActions = ({ coverLetters, canAdd, onAdd }: CoverLetterActionsProps) => {
   const allAnswers = getAllAnswers(coverLetters);
 

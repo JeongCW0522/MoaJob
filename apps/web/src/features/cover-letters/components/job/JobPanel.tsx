@@ -28,7 +28,8 @@ export const JobPanel = ({ jobs, activeId, onSelect, onAdd }: JobPanelProps) => 
     <nav
       aria-label='공고'
       // 공고가 많아도 고른 자기소개서가 화면 밖으로 밀리지 않게 목록만 스크롤한다.
-      className='sticky top-24 flex max-h-[calc(100dvh-128px)] w-70 shrink-0 flex-col gap-2 rounded-[16px] bg-surface-card px-3 pt-4 pb-3 shadow-sm max-lg:hidden'
+      // 위 여백은 오른쪽 버튼 줄(36px + 간격 24px)만큼 비워 두 박스의 윗선을 맞춘다.
+      className='sticky top-24 mt-15 flex max-h-[calc(100dvh-188px)] w-70 shrink-0 flex-col gap-2 rounded-[16px] bg-surface-card px-3 pt-4 pb-3 shadow-sm max-lg:hidden'
     >
       <div className='flex items-start pb-2 pl-2'>
         <p className='flex-1 typo-caption-medium text-neutral-subtle'>공고</p>

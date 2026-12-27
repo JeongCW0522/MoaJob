@@ -86,30 +86,25 @@ export const CoverLetterPanel = ({
     updateOrder.mutate(next);
   };
 
-  const actions = (
-    <CoverLetterActions
-      coverLetters={coverLetters}
-      canAdd={!!data && editingId === null}
-      onAdd={() => onEditingIdChange('new')}
-    />
-  );
-
   return (
-    <div className='flex min-w-0 flex-1 flex-col gap-4'>
-      <div className='flex gap-2 *:h-10 *:flex-1 lg:hidden'>{actions}</div>
+    <div className='flex min-w-0 flex-1 flex-col gap-4 lg:gap-6'>
+      <div className='flex justify-end gap-2 max-lg:*:h-10 max-lg:*:flex-1'>
+        <CoverLetterActions
+          coverLetters={coverLetters}
+          canAdd={!!data && editingId === null}
+          onAdd={() => onEditingIdChange('new')}
+        />
+      </div>
       <section className='flex flex-col gap-4 rounded-[16px] bg-surface-card px-7 pt-6 pb-7 shadow-sm max-lg:p-4'>
-        <div className='flex items-center gap-3'>
-          <div className='flex min-w-0 flex-1 items-center gap-2 whitespace-nowrap'>
-            <h1 className='truncate typo-title-bold text-neutral-default'>
-              {job.company}
-              <span className='max-lg:hidden'> · {job.position}</span>
-            </h1>
-            <p className='typo-body-regular text-neutral-subtle'>
-              {data ? coverLetters.length : job.questionCount}문항
-            </p>
-            <Badge color={ddayBadge.color}>{ddayBadge.label}</Badge>
-          </div>
-          <div className='flex gap-3 max-lg:hidden'>{actions}</div>
+        <div className='flex items-center gap-2 whitespace-nowrap'>
+          <h1 className='truncate typo-title-bold text-neutral-default'>
+            {job.company}
+            <span className='max-lg:hidden'> · {job.position}</span>
+          </h1>
+          <p className='typo-body-regular text-neutral-subtle'>
+            {data ? coverLetters.length : job.questionCount}문항
+          </p>
+          <Badge color={ddayBadge.color}>{ddayBadge.label}</Badge>
         </div>
 
         {!data ? (
