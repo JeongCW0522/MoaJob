@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createBankCategory } from '@/features/questions/api/createBankCategory';
 import { deleteBankCategory } from '@/features/questions/api/deleteBankCategory';
 import { updateBankCategory } from '@/features/questions/api/updateBankCategory';
+import { updateBankCategoryOrder } from '@/features/questions/api/updateBankCategoryOrder';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { getServerMessage } from '@/shared/utils/error';
 
@@ -29,5 +30,11 @@ export const useBankCategoryMutations = () => {
     onError: handleError('카테고리를 삭제하지 못했어요. 다시 시도해주세요'),
   });
 
-  return { saveCategory, deleteCategory };
+  const updateOrder = useMutation({
+    mutationFn: updateBankCategoryOrder,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bank', 'categories'] }),
+    onError: handleError('순서를 바꾸지 못했어요. 다시 시도해주세요'),
+  });
+
+  return { saveCategory, deleteCategory, updateOrder };
 };

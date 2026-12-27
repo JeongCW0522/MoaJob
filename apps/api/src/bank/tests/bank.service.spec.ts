@@ -5,10 +5,11 @@ describe('BankService', () => {
   const questions = { findMany: vi.fn(), aggregate: vi.fn(), createManyAndReturn: vi.fn() };
   const findJobQuestions = vi.fn();
   const findCategory = vi.fn();
+  const findCategories = vi.fn();
   const executeRaw = vi.fn();
   const tx = {
     bankQuestion: questions,
-    bankCategory: { findFirst: findCategory },
+    bankCategory: { findFirst: findCategory, findMany: findCategories },
     jobQuestion: { findMany: findJobQuestions },
   };
   const bank = new BankService({
@@ -28,6 +29,18 @@ describe('BankService', () => {
     expect(executeRaw).not.toHaveBeenCalled();
 
     await bank.updateOrder(7, [2, 1]);
+    expect(executeRaw).toHaveBeenCalledOnce();
+  });
+
+  it('카테고리 순서는 내 카테고리 전체를 보낼 때만 바꾼다', async () => {
+    findCategories.mockResolvedValue([{ id: 1 }, { id: 2 }]);
+
+    for (const ids of [[1], [1, 3], [1, 2, 3]]) {
+      await expect(bank.updateCategoryOrder(7, ids)).rejects.toMatchObject({ status: 400 });
+    }
+    expect(executeRaw).not.toHaveBeenCalled();
+
+    await bank.updateCategoryOrder(7, [2, 1]);
     expect(executeRaw).toHaveBeenCalledOnce();
   });
 

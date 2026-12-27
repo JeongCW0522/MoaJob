@@ -5,9 +5,9 @@
 | 문서 | 내용 | API 수 |
 |---|---|---|
 | [auth.md](auth.md) | 로그인, 토큰, 내 정보, 알림 설정, 탈퇴 | 8 |
-| [jobs.md](jobs.md) | 공고 미리보기·추가, 공고 목록, 할 일, 공고 상세·수정·삭제 | 9 |
+| [jobs.md](jobs.md) | 공고 미리보기·추가, 공고 목록, 할 일, 공고 순서, 공고 상세·수정·삭제 | 10 |
 | [job-questions.md](job-questions.md) | 공고에 정리한 면접 질문 | 7 |
-| [bank.md](bank.md) | 질문 은행 카테고리·질문, 공고에서 가져오기 | 10 |
+| [bank.md](bank.md) | 질문 은행 카테고리·질문, 공고에서 가져오기 | 11 |
 | [cover-letters.md](cover-letters.md) | 공고별 자기소개서 문항과 답변 | 6 |
 | [notifications.md](notifications.md) | 알림 내역, 읽음 처리 | 3 |
 
@@ -83,6 +83,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 | bank | POST | `/bank/categories` | 카테고리 추가 | 완료 |
 | bank | PATCH | `/bank/categories/{categoryId}` | 카테고리 이름 변경 | 완료 |
 | bank | DELETE | `/bank/categories/{categoryId}` | 카테고리 삭제 | 완료 |
+| bank | PUT | `/bank/categories/order` | 카테고리 순서 변경 | 완료 |
 | bank | GET | `/bank/questions` | 질문 목록 | 완료 |
 | bank | POST | `/bank/questions` | 질문 추가 | 완료 |
 | bank | PATCH | `/bank/questions/{questionId}` | 질문 수정 | 완료 |
@@ -165,6 +166,7 @@ XSS 가 나면 localStorage 의 액세스 토큰은 읽힐 수 있다. 그래서
 |---|---|---|
 | 화면을 열 때 | `GET /bank/categories`, `GET /bank/questions` | 연결 완료(`shared/hooks/useBankCategories.ts`, `useBankQuestions.ts`) |
 | 카테고리 추가·이름 변경·삭제 | `POST`·`PATCH`·`DELETE /bank/categories/...` | 연결 완료(`hooks/useBankCategoryMutations.ts`) |
+| 카테고리 순서 편집에서 "저장" | `PUT /bank/categories/order` | 연결 완료(`hooks/useBankCategoryMutations.ts`) |
 | 질문 추가·수정·삭제 | `POST`·`PATCH`·`DELETE /bank/questions/...` | 연결 완료(`hooks/useBankQuestionMutations.ts`) |
 | 질문 끌어서 순서 바꾸기 | `PUT /bank/questions/order` | 연결 완료(`hooks/useBankQuestionMutations.ts`) |
 | "공고에서 가져오기" 모달 | `GET /jobs/questions` 로 고르고 `POST /bank/questions/import` | 연결 완료(`hooks/usePostings.ts`, `shared/hooks/useImportJobQuestions.ts`) |

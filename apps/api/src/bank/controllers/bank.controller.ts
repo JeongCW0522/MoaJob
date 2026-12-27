@@ -31,6 +31,12 @@ export class BankController {
     return this.bank.createCategory(userId, body.name.trim());
   }
 
+  @Put('categories/order')
+  updateCategoryOrder(@UserId() userId: number, @Body() body?: { ids?: unknown }) {
+    if (!isIds(body?.ids)) throw invalid('카테고리 순서를');
+    return this.bank.updateCategoryOrder(userId, body.ids);
+  }
+
   @Patch('categories/:categoryId')
   updateCategory(
     @UserId() userId: number,

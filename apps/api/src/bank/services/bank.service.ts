@@ -30,7 +30,7 @@ export class BankService {
     return this.prisma.bankCategory.findMany({
       where: { userId },
       select: categorySelect,
-      orderBy: { id: 'asc' },
+      orderBy: [{ sortOrder: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }],
     });
   }
 
@@ -63,6 +63,23 @@ export class BankService {
       where: { id: categoryId, userId },
     });
     if (count === 0) throw notFound('카테고리를');
+    return null;
+  }
+
+  async updateCategoryOrder(userId: number, ids: number[]) {
+    const categories = await this.prisma.bankCategory.findMany({
+      where: { userId },
+      select: { id: true },
+    });
+    const owned = new Set(categories.map(({ id }) => id));
+    if (owned.size !== ids.length || !ids.every((id) => owned.has(id))) {
+      throw invalid('카테고리 순서를');
+    }
+    // 카테고리마다 UPDATE 를 보내지 않고 한 번에 바꾼다. 남의 id 는 위에서 걸렀다.
+    await this.prisma.$executeRaw`
+      UPDATE "BankCategory" AS c SET "sortOrder" = o.position
+      FROM unnest(${ids}::int[]) WITH ORDINALITY AS o(id, position)
+      WHERE c.id = o.id`;
     return null;
   }
 

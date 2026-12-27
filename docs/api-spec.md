@@ -110,7 +110,7 @@ API는 총 **43개**다. 모두 구현했다.
 
 - 공고 삭제의 "실행 취소"는 웹에서만 처리한다. 웹은 토스트가 사라진 뒤에 `DELETE` 를 보낸다.
 
-## 5. 면접 질문 은행 (10)
+## 5. 면접 질문 은행 (11)
 
 | 기능 | API | 비고 |
 |---|---|---|
@@ -118,6 +118,7 @@ API는 총 **43개**다. 모두 구현했다.
 | 카테고리 추가 | `POST /bank/categories` | |
 | 카테고리 이름 변경 | `PATCH /bank/categories/{id}` | |
 | 카테고리 삭제 | `DELETE /bank/categories/{id}` | 안의 질문도 같이 지운다. 공고로 가져간 질문은 복사본이라 남는다. |
+| 카테고리 순서 변경 | `PUT /bank/categories/order { ids[] }` | PC 카테고리 패널의 "순서 편집"에서 바꾸고 저장한다. "전체"는 늘 맨 위, 새 카테고리는 맨 아래다. 모바일은 정한 순서로 보여 주기만 한다. |
 | 질문 목록 | `GET /bank/questions?categoryId=&q=` | 검색 |
 | 질문 추가 | `POST /bank/questions` | |
 | 질문 수정 | `PATCH /bank/questions/{id}` | |
@@ -176,7 +177,7 @@ Job(id, userId, url, company, position, source, employmentType, dueDate, applied
 JobStage(jobId, stage, result)             -- 공고마다 5행
 JobQuestion(id, jobId, category, question, answer, sortOrder)
 CoverLetter(id, jobId, question, answer, sortOrder)  -- 공고를 지우면 같이 지운다(onDelete: Cascade).
-BankCategory(id, userId, name)
+BankCategory(id, userId, name, sortOrder)
 BankQuestion(id, categoryId, question, answer, sortOrder)
 Notification(id, userId, type, jobId, dueDate, readAt, createdAt)  -- (jobId, type, dueDate) unique. 같은 마감일로 두 번 알리지 않는다.
 RefreshToken(id, userId, tokenHash, expiresAt, usedAt)  -- 원문 대신 해시만 저장. 14일 뒤 만료. 로그아웃·탈퇴·재사용 감지 때와 만료 뒤 0시 크론이 지운다.

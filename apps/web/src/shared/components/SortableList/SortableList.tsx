@@ -47,7 +47,7 @@ export const restrictToList: Modifier = ({ transform, draggingNodeRect, containe
 
 interface SortableListProps {
   // 화면 낭독기가 읽는 항목 이름
-  itemLabel?: '질문을' | '문항을' | '공고를';
+  itemLabel?: '질문을' | '문항을' | '공고를' | '카테고리를';
   // 여러 열로 놓인 카드 목록
   isGrid?: boolean;
   // 끌 수 있는 항목의 id. 항목은 useSortable 로 같은 id 를 쓴다.

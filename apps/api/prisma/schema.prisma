@@ -127,6 +127,7 @@ model BankCategory {
   userId    Int
   user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   name      String
+  sortOrder Int? // 작을수록 위. 새 카테고리는 비워 두어 맨 아래에 온다.
   questions BankQuestion[]
 
   @@unique([userId, name])
