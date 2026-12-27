@@ -79,7 +79,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## 화면은 Figma를 그대로 옮긴다
 
-시안 파일: Figma `vhUz8ABRoO3FIYUbM0RyJ3`. Screens 페이지에 화면별 섹션(로그인, 대시보드, 공고 추가, 공고 상세, 면접 질문, 마이페이지, 예외)이 있고, Components 페이지에 디자인 시스템 컴포넌트가 있다.
+시안 파일: Figma `vhUz8ABRoO3FIYUbM0RyJ3`. Screens 페이지에 화면별 섹션(로그인, 대시보드, 공고 추가, 공고 상세, 자기소개서, 면접 질문, 마이페이지, 예외)이 있고, Components 페이지에 디자인 시스템 컴포넌트가 있다.
 
 - **수치**. 간격, 크기, 모서리, 글자 크기·굵기·행간, 색은 Figma에서 읽은 값을 쓴다. 디자인 시스템 변수(Primary/100–900, Status, Surface 등)는 토큰으로, 한 번만 쓰이는 값은 `p-[18px]` 처럼 정확한 값으로 쓴다.
 - **글꼴**. Figma 시안의 Noto Sans KR은 대체 글꼴이다. 코드에서는 번들된 Pretendard JP(`--font-pretendard-jp`)를 쓴다.

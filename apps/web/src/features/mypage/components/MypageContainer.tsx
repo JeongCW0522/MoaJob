@@ -26,7 +26,7 @@ import type { Policy } from '@/shared/types/policy';
 
 const APP_VERSION = 'v1.0.0';
 
-// Figma Screens > 06 마이페이지
+// Figma Screens > 07 마이페이지
 export const MypageContainer = () => {
   const [policy, setPolicy] = useState<Policy>();
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);

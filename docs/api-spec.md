@@ -2,7 +2,7 @@
 
 웹(`apps/web`)의 화면과 타입(`features/*/types`)에서 뽑은 서버 기능 목록이다. API마다 요청·응답 모양과 화면별 호출 위치는 [`docs/api/`](api/README.md)에 있다.
 
-API는 총 **37개**다.
+API는 총 **43개**다. 이 가운데 자기소개서 6개는 아직 만들지 않았다.
 
 | 영역 | 개수 |
 |---|---|
@@ -11,7 +11,8 @@ API는 총 **37개**다.
 | 3. 대시보드 | 2 |
 | 4. 공고 상세 | 12 |
 | 5. 면접 질문 은행 | 10 |
-| 6. 알림 | 3 |
+| 6. 자기소개서 (개발 예정) | 6 |
+| 7. 알림 | 3 |
 
 ## 0. 공통
 
@@ -34,7 +35,7 @@ API는 총 **37개**다.
 | 내 프로필 | `GET /me` | `name, email, provider, joinedAt, jobCount, questionCount` |
 | 알림 설정 조회 | `GET /me/notification-settings` | "마감 하루 전 알림", "마감 처리 알림" |
 | 알림 설정 변경 | `PATCH /me/notification-settings` | |
-| 회원 탈퇴 | `DELETE /me` | 공고·질문·질문 은행을 모두 지운다. |
+| 회원 탈퇴 | `DELETE /me` | 공고·질문·질문 은행·자기소개서를 모두 지운다. |
 
 ## 2. 공고 등록 (2)
 
@@ -116,7 +117,44 @@ API는 총 **37개**다.
 | 질문 순서 변경 | `PUT /bank/questions/order { ids[] }` | 웹의 dnd-kit 순서 바꾸기 |
 | 공고별 질문 묶음 | `GET /jobs/questions` | "공고에서 가져오기"용. `{ id, company, position, questions[] }[]` |
 
-## 6. 알림 (3)
+## 6. 자기소개서 (6)
+
+> 개발 예정. 시안은 Figma Screens > 05 자기소개서에 있다.
+
+공고마다 지원서의 문항과 답변을 정리하는 화면(`/cover-letters`)이다. 메뉴는 "공고 관리" 와 "면접 질문" 사이에 둔다. API별 요청·응답은 [cover-letters.md](api/cover-letters.md)에 있다.
+
+| 기능 | API | 비고 |
+|---|---|---|
+| 공고별 자기소개서 목록 | `GET /cover-letters` | 등록한 공고 전체. 서류 합격 여부와 문항 수를 담는다. |
+| 문항 목록 | `GET /jobs/{id}/cover-letters` | |
+| 문항 추가 | `POST /jobs/{id}/cover-letters` | `question, answer`. 목록 맨 아래에 넣는다. |
+| 문항 수정 | `PATCH /jobs/{id}/cover-letters/{cid}` | |
+| 문항 삭제 | `DELETE /jobs/{id}/cover-letters/{cid}` | 바로 지운다(복구 없음). |
+| 문항 순서 변경 | `PUT /jobs/{id}/cover-letters/order { ids[] }` | 웹의 dnd-kit 순서 바꾸기 |
+
+**화면 규칙(웹에서 처리)**
+
+- **공고 선택**: 등록한 공고가 모두 나오므로 자기소개서를 따로 만드는 단계가 없다. 처음에는 목록의 첫 공고를 연다. PC는 왼쪽 목록에서 회사명·포지션으로 검색하고, 모바일은 검색 없이 선택 상자로 고른다. 검색 결과가 없어도 오른쪽에 열어 둔 자기소개서는 그대로 둔다.
+- **번호**: 목록 순서대로 1부터 매긴다. 순서를 바꾸거나 지우면 다시 매긴다.
+- **글자 수**: "공백 포함 1,192자 / 제외 919자". 포함은 줄바꿈도 한 글자로 세고, 제외는 띄어쓰기와 줄바꿈을 모두 뺀다. 글자 수 제한은 두지 않는다.
+- **복사**: "답변 복사" 와 접힌 문항의 복사 아이콘은 답변만 복사한다. "전체 복사" 는 답변을 쓴 문항만 `1. 문항`, 줄바꿈, 답변 순서로 이어 붙이고 문항 사이에 빈 줄을 하나 둔다. 답변이 하나도 없으면 "전체 복사" 를 누를 수 없고, 답변이 없는 문항에는 복사 버튼이 없다. 복사하면 토스트를 띄운다.
+- **작성**: 한 번에 한 문항만 고치고 "저장" 을 눌러야 저장된다. 저장에 실패하면 쓰던 내용을 그대로 둔다. 작성 중에 다른 공고를 고르면 공고 상세와 같은 이탈 확인 모달을 띄운다.
+- **서류 합격 뱃지**: 서류 단계가 `Pass` 인 공고에 붙인다.
+- **빈 상태**: 공고가 없으면 공고 추가로, 문항이 없으면 문항 추가로 안내한다.
+
+**넣지 않는 것**: AI 글 추천·첨삭, 예전 답변 불러오기, 문항별 글자 수 제한.
+
+**출시할 때 같이 고칠 곳**
+
+| 곳 | 바꿀 내용 |
+|---|---|
+| 웹 메뉴(`shared/constants/navigation.ts`) | "자기소개서" 추가. PC 헤더와 모바일 탭 바에 함께 나온다. |
+| 공고 삭제 확인 모달(대시보드, 공고 상세) | 자기소개서도 함께 지워진다고 알린다. |
+| 회원 탈퇴 모달, 자주 묻는 질문의 탈퇴 답변 | 지워지는 데이터에 자기소개서를 넣는다. |
+| 개인정보 처리방침(`shared/constants/policies.ts`) | 저장하는 항목에 자기소개서 문항과 답변을 넣는다. |
+| 랜딩 페이지 | 대시보드 미리보기의 메뉴를 맞춘다. |
+
+## 7. 알림 (3)
 
 | 기능 | API | 비고 |
 |---|---|---|
@@ -131,7 +169,7 @@ API는 총 **37개**다.
 - 30일이 지난 알림과 만료된 리프레시 토큰은 0시 크론이 지운다. 이미 쓴 토큰도 재사용을 감지하려고 만료될 때까지는 남긴다.
 - 알림은 인앱으로만 보낸다(헤더 종 아이콘·알림 패널). 이메일·웹 푸시는 두지 않는다.
 
-## 7. 데이터 모델
+## 8. 데이터 모델
 
 ```
 User(id, provider, providerId, name, email, joinedAt, notifyDeadline, notifyClosed)
@@ -139,13 +177,16 @@ Job(id, userId, url, company, position, source, employmentType, dueDate, applied
     isClosed, retrospect, createdAt, updatedAt)  -- (userId, url) unique. createdAt 은 등록할 때 서버가 넣는다.
 JobStage(jobId, stage, result)             -- 공고마다 5행
 JobQuestion(id, jobId, category, question, answer, sortOrder)
+CoverLetter(id, jobId, question, answer, sortOrder)  -- 개발 예정. 공고를 지우면 같이 지운다(onDelete: Cascade).
 BankCategory(id, userId, name)
 BankQuestion(id, categoryId, question, answer, sortOrder)
 Notification(id, userId, type, jobId, dueDate, readAt, createdAt)  -- (jobId, type, dueDate) unique. 같은 마감일로 두 번 알리지 않는다.
 RefreshToken(id, userId, tokenHash, expiresAt, usedAt)  -- 원문 대신 해시만 저장. 14일 뒤 만료. 로그아웃·탈퇴·재사용 감지 때와 만료 뒤 0시 크론이 지운다.
 ```
 
-## 8. NestJS 모듈
+새 테이블을 만드는 마이그레이션에는 `ENABLE ROW LEVEL SECURITY` 를 같이 넣는다.
+
+## 9. NestJS 모듈
 
 | 모듈 | 담당 |
 |---|---|
@@ -155,7 +196,8 @@ RefreshToken(id, userId, tokenHash, expiresAt, usedAt)  -- 원문 대신 해시�
 | `job-preview` | 링크 미리보기, 사이트별 크롤러, 중복 URL 확인 |
 | `job-questions` | 공고 면접 질문 CRUD, 순서 변경, 질문 은행과 주고받기 |
 | `bank` | 질문 은행 카테고리·질문 CRUD |
+| `cover-letters` | (개발 예정) 공고별 자기소개서 목록, 문항 CRUD, 순서 변경 |
 | `todos` | 할 일 계산 |
 | `notifications` | `@nestjs/schedule` 크론(마감 처리, 하루 전 알림, 오래된 알림·만료된 리프레시 토큰 정리), 알림 내역 |
 
-모든 모듈을 구현했고 웹의 목데이터도 API 호출로 바꿨다.
+`cover-letters` 를 뺀 모든 모듈을 구현했고 웹의 목데이터도 API 호출로 바꿨다.

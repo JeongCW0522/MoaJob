@@ -3,7 +3,7 @@ import { ChevronLeft, Mail } from 'lucide-react';
 import { FaqListContainer } from '@/features/mypage/components/support/FaqListContainer';
 import { CONTACT_EMAIL } from '@/shared/constants/site';
 
-// Figma Screens > 06 마이페이지 > 고객 지원
+// Figma Screens > 07 마이페이지 > 고객 지원
 export const SupportScreen = () => {
   return (
     <div className='flex flex-col gap-4 pb-6 lg:gap-6'>
