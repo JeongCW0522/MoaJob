@@ -15,7 +15,7 @@ import { JobTimelineSkeleton } from '@/features/dash/components/timeline/JobTime
 import { MobileTodoButton } from '@/features/dash/components/todo/MobileTodoButton';
 import { TodoPanel } from '@/features/dash/components/todo/TodoPanel';
 import { useTodos } from '@/features/dash/hooks/useTodos';
-import type { ViewMode } from '@/features/dash/types/viewMode';
+import { useViewModeStore } from '@/features/dash/store/viewModeStore';
 import type { Job, JobFilter, JobStatus } from '@/shared/types/job';
 import { AddJobModal } from '@/features/job-create/components/AddJobModal';
 import { Button } from '@/shared/components/Button/Button';
@@ -43,7 +43,7 @@ export const DashboardContainer = () => {
   const { data: profile, isPending: isProfilePending } = useMyProfile();
   const [filter, setFilter] = useState<JobFilter>('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('latest');
-  const [viewMode, setViewMode] = useState<ViewMode>('list');
+  const viewMode = useViewModeStore((state) => state.viewMode);
   const [query, setQuery] = useState('');
   const { data: serverJobs = [], isPending: isLoading, isLoadingError, error } = useJobs();
   // 실행 취소할 수 있게 삭제 요청은 토스트가 사라진 뒤에 보내고, 그때까지는 화면에서만 숨긴다.
@@ -125,7 +125,10 @@ export const DashboardContainer = () => {
             />
             <div className='flex shrink-0 justify-between lg:ml-auto lg:gap-4'>
               <SortToggle value={sortOrder} onChange={setSortOrder} />
-              <ViewToggle value={viewMode} onChange={setViewMode} />
+              <ViewToggle
+                value={viewMode}
+                onChange={(value) => useViewModeStore.setState({ viewMode: value })}
+              />
             </div>
           </div>
           {isLoading ? (

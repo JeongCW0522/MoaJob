@@ -20,6 +20,7 @@ export const JobGridCard = ({ job, onDelete }: JobGridCardProps) => {
 
   return (
     <li className='relative flex min-w-0 flex-col gap-2 rounded-[16px] border border-default bg-surface-card px-3 pt-2.5 pb-3 shadow-sm transition hover:bg-neutral-100 lg:gap-3 lg:pt-3 lg:pb-5 lg:pl-5'>
+      {/* 뒤에 오는 상세 링크 영역이 카드 전체를 덮으므로 링크·삭제 버튼을 그 위로 올린다. */}
       <div className='flex items-center'>
         <div className='flex-1'>
           <Badge dot color={status.color}>
@@ -32,7 +33,7 @@ export const JobGridCard = ({ job, onDelete }: JobGridCardProps) => {
           rel='noreferrer'
           aria-label={`${job.company} 공고 열기`}
           className={cn(
-            'relative flex size-7 shrink-0 items-center justify-center transition',
+            'relative z-1 flex size-7 shrink-0 items-center justify-center transition',
             isExpired ? 'text-neutral-disabled' : 'text-primary-default hover:text-primary-hover',
           )}
         >
@@ -42,7 +43,7 @@ export const JobGridCard = ({ job, onDelete }: JobGridCardProps) => {
           variant='Danger'
           icon={<Trash2 />}
           aria-label={`${job.company} 공고 삭제`}
-          className='relative max-lg:size-7'
+          className='relative z-1 max-lg:size-7'
           onClick={() => onDelete(job)}
         />
       </div>

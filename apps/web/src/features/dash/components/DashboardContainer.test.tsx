@@ -36,6 +36,7 @@ const renderDashboard = () => {
 describe('DashboardContainer', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    localStorage.clear();
   });
 
   it('공고를 처음부터 불러오지 못하면 빈 목록 대신 에러 화면으로 넘긴다', async () => {
@@ -91,6 +92,8 @@ describe('DashboardContainer', () => {
     expect(screen.queryByText('회사 / 포지션')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'FE' })).toHaveAttribute('href', '/jobs/1');
     expect(screen.getByRole('button', { name: '토스 공고 삭제' })).toBeInTheDocument();
+    // 새로고침해도 남도록 고른 보기 방식을 저장한다.
+    expect(localStorage.getItem('jobViewMode')).toContain('card');
 
     await userEvent.click(screen.getByRole('button', { name: '리스트로 보기' }));
     expect(screen.getByText('회사 / 포지션')).toBeInTheDocument();
