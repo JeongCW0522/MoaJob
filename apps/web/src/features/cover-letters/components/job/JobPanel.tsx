@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { Search, Settings } from 'lucide-react';
 import { JobItem } from '@/features/cover-letters/components/job/JobItem';
 import type { CoverLetterJob } from '@/features/cover-letters/types/coverLetters';
 import { Button } from '@/shared/components/Button/Button';
@@ -12,11 +12,11 @@ interface JobPanelProps {
   jobs: CoverLetterJob[];
   activeId: number;
   onSelect: (jobId: number) => void;
-  onAdd: () => void;
+  onManage: () => void;
 }
 
 // Figma 자기소개서 > JobPanel. 모바일에서는 Select 가 대신한다.
-export const JobPanel = ({ jobs, activeId, onSelect, onAdd }: JobPanelProps) => {
+export const JobPanel = ({ jobs, activeId, onSelect, onManage }: JobPanelProps) => {
   const [query, setQuery] = useState('');
   const searchQuery = useDebouncedValue(query).trim();
   const keyword = searchQuery.toLowerCase();
@@ -33,7 +33,7 @@ export const JobPanel = ({ jobs, activeId, onSelect, onAdd }: JobPanelProps) => 
     >
       <div className='flex items-start pb-2 pl-2'>
         <p className='flex-1 typo-caption-medium text-neutral-subtle'>공고</p>
-        <Button variant='Ghost' size='s' icon={<Plus />} aria-label='공고 추가' onClick={onAdd} />
+        <Button variant='Ghost' size='s' icon={<Settings />} aria-label='공고 선택' onClick={onManage} />
       </div>
       <Input
         aria-label='공고 검색'

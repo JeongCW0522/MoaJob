@@ -156,7 +156,7 @@ describe('CoverLettersContainer', () => {
     await screen.findByText('지원 동기');
     expect(getJobPanel().queryByText('라인')).not.toBeInTheDocument();
 
-    await user.click(getJobPanel().getByRole('button', { name: '공고 추가' }));
+    await user.click(getJobPanel().getByRole('button', { name: '공고 선택' }));
     const modal = within(screen.getByRole('dialog', { name: '공고 선택' }));
     // 지원한 토스는 나오지 않고, 이미 목록에 있는 당근은 체크돼 있다.
     expect(modal.getAllByRole('checkbox')).toHaveLength(2);
@@ -182,7 +182,7 @@ describe('CoverLettersContainer', () => {
     await screen.findByText('지원 동기');
     await user.click(screen.getAllByRole('button', { name: '문항 추가' })[0]);
     await user.type(screen.getByRole('textbox', { name: '문항' }), '포부');
-    await user.click(getJobPanel().getByRole('button', { name: '공고 추가' }));
+    await user.click(getJobPanel().getByRole('button', { name: '공고 선택' }));
     expect(screen.getByRole('checkbox', { name: /당근/ })).toBeDisabled();
 
     const modal = within(screen.getByRole('dialog', { name: '공고 선택' }));
@@ -195,13 +195,13 @@ describe('CoverLettersContainer', () => {
   it('지원 전인 공고가 없으면 모달에 고를 공고가 없다고 알린다', async () => {
     renderScreen([JOBS[1]]);
     await screen.findByText('지원 동기');
-    await user.click(getJobPanel().getByRole('button', { name: '공고 추가' }));
+    await user.click(getJobPanel().getByRole('button', { name: '공고 선택' }));
     expect(screen.getByText('추가할 수 있는 공고가 없어요')).toBeInTheDocument();
   });
 
-  it('추가한 공고가 없어도 등록한 공고가 있으면 그중에서 고르게 한다', async () => {
+  it('등록한 공고가 있는데 목록이 비었으면 그중에서 고르게 한다', async () => {
     renderScreen([{ ...JOB, jobId: 3, company: '라인', isAdded: false }]);
-    await user.click(await screen.findByRole('button', { name: '공고 추가하기' }));
+    await user.click(await screen.findByRole('button', { name: '공고 선택하기' }));
     expect(screen.getByRole('checkbox', { name: /라인/ })).toBeInTheDocument();
   });
 

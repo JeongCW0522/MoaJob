@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { CoverLettersSkeleton } from '@/features/cover-letters/components/CoverLettersSkeleton';
 import { JobPanel } from '@/features/cover-letters/components/job/JobPanel';
 import { SelectJobsModal } from '@/features/cover-letters/components/job/SelectJobsModal';
@@ -66,8 +66,8 @@ export const CoverLettersContainer = () => {
             />
             <Button
               variant='Outline'
-              icon={<Plus />}
-              aria-label='공고 추가'
+              icon={<Settings />}
+              aria-label='공고 선택'
               onClick={() => setIsSelectJobsOpen(true)}
               className='size-10 bg-surface-card'
             />
@@ -76,7 +76,7 @@ export const CoverLettersContainer = () => {
             jobs={jobs}
             activeId={job.jobId}
             onSelect={handleJobSelect}
-            onAdd={() => setIsSelectJobsOpen(true)}
+            onManage={() => setIsSelectJobsOpen(true)}
           />
           <CoverLetterPanel
             key={job.jobId}
@@ -89,21 +89,28 @@ export const CoverLettersContainer = () => {
         </>
       ) : (
         <section className='flex flex-1 justify-center rounded-[16px] bg-surface-card px-7 py-31 shadow-sm max-lg:px-4 max-lg:py-10'>
-          <EmptyState
-            title='아직 추가된 공고가 없어요'
-            description={'공고를 추가하면 기업별로\n자기소개서를 정리할 수 있어요'}
-            action={
-              // 등록한 공고가 있으면 고르게 하고, 없으면 새로 등록하게 한다.
-              <Button
-                size='m'
-                onClick={() =>
-                  selectableJobs.length > 0 ? setIsSelectJobsOpen(true) : setIsAddJobOpen(true)
-                }
-              >
-                공고 추가하기
-              </Button>
-            }
-          />
+          {/* 등록한 공고가 있으면 고르게 하고, 없으면 새로 등록하게 한다. */}
+          {data.length > 0 ? (
+            <EmptyState
+              title='자기소개서를 쓸 공고를 선택해주세요'
+              description={'등록한 공고 중에서 골라\n자기소개서를 정리할 수 있어요'}
+              action={
+                <Button size='m' onClick={() => setIsSelectJobsOpen(true)}>
+                  공고 선택하기
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState
+              title='아직 추가된 공고가 없어요'
+              description={'공고를 추가하면 기업별로\n자기소개서를 정리할 수 있어요'}
+              action={
+                <Button size='m' onClick={() => setIsAddJobOpen(true)}>
+                  공고 추가하기
+                </Button>
+              }
+            />
+          )}
         </section>
       )}
 

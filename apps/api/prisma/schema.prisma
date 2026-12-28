@@ -56,7 +56,7 @@ model Job {
   appliedDate        DateTime?      @db.Date
   isClosed           Boolean        @default(false)
   retrospect         String         @default("")
-  isCoverLetterAdded Boolean        @default(false) // 지원 전에 자기소개서 목록에 직접 추가했는지.
+  isCoverLetterAdded Boolean        @default(true) // 자기소개서 목록에 두는지. 직접 빼면 false 다. 지원한 공고는 이 값과 상관없이 나온다.
   sortOrder          Int            @default(0) // 작을수록 위. 옮긴 공고는 1부터라 새 공고(0)가 맨 위에 온다.
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt

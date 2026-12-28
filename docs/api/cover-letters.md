@@ -29,7 +29,7 @@
 | 화면 | 자기소개서 왼쪽 공고 목록, 모바일 공고 선택 상자 |
 | 웹 타입 | `CoverLetterJob[]` |
 
-등록한 공고를 모두, 대시보드에서 정한 순서로 준다. 화면은 `isAdded` 인 공고만 목록에 두고, 지원 전인 공고(`planned`·`closed`)는 공고 선택 모달에서 넣고 뺀다. 공고 검색은 웹에서 한다.
+등록한 공고를 모두, 대시보드에서 정한 순서로 준다. 화면은 `isAdded` 인 공고만 목록에 두고, 등록한 공고는 자동으로 들어간다. 지원 전인 공고(`planned`·`closed`)는 공고 선택 모달에서 빼고 다시 넣는다. 공고 검색은 웹에서 한다.
 
 **Response 200**
 
@@ -54,7 +54,7 @@
 | `dday` | number \| null | 공고 목록의 `dday` 와 같은 값([계산 규칙](../api-spec.md#3-대시보드-3)) |
 | `status` | JobStatus | 공고 목록의 `status` 와 같은 값. 상태 뱃지에 쓴다([표시 규칙](../api-spec.md)의 "상태 뱃지"). |
 | `questionCount` | number | 문항 수 |
-| `isAdded` | boolean | 자기소개서 목록에 두는지. 직접 추가했거나 `status` 가 `planned`·`closed` 가 아니면 `true` 다. |
+| `isAdded` | boolean | 자기소개서 목록에 두는지. 직접 빼지 않았거나 `status` 가 `planned`·`closed` 가 아니면 `true` 다. |
 
 ## 공고 넣고 빼기
 

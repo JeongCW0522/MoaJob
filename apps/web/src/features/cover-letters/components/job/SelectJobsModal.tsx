@@ -24,7 +24,7 @@ export const SelectJobsModal = ({
       open={open}
       onOpenChange={onOpenChange}
       title='공고 선택'
-      description='지원한 공고는 자동으로 추가돼요. 빼도 문항은 남아요.'
+      description='등록한 공고는 자동으로 추가돼요. 빼도 문항은 남아요.'
       className='w-120'
     >
       {jobs.length > 0 ? (

@@ -21,7 +21,7 @@ describe('CoverLettersService', () => {
     job.findFirst.mockResolvedValue({ id: 1 });
   });
 
-  it('공고 목록에 지원 상태와 문항 수를 담고, 지원했거나 직접 추가했으면 isAdded 다', async () => {
+  it('공고 목록에 지원 상태와 문항 수를 담고, 지원했거나 직접 빼지 않았으면 isAdded 다', async () => {
     const base = { company: '토스', position: 'FE', dueDate: null, appliedDate: null, isClosed: false, isCoverLetterAdded: false };
     const empty = { stages: [], _count: { coverLetters: 0 } };
     job.findMany.mockResolvedValue([

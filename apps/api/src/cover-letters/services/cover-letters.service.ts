@@ -14,7 +14,7 @@ interface CoverLetterInput {
 export class CoverLettersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // 등록한 공고를 모두 준다. 화면은 isAdded 인 공고만 목록에 두고, 지원 전인 공고는 직접 넣고 빼게 한다.
+  // 등록한 공고를 모두 준다. 화면은 isAdded 인 공고만 목록에 두고, 지원 전인 공고는 직접 빼고 다시 넣게 한다.
   async findJobs(userId: number) {
     const jobs = await this.prisma.job.findMany({
       where: { userId },
@@ -42,7 +42,7 @@ export class CoverLettersService {
         dday: getDday(job.dueDate, now),
         status,
         questionCount: job._count.coverLetters,
-        // 지원한 공고는 자동으로 들어간다.
+        // 지원한 공고는 뺄 수 없다.
         isAdded: job.isCoverLetterAdded || (status !== 'planned' && status !== 'closed'),
       };
     });
