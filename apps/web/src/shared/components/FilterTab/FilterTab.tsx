@@ -4,7 +4,7 @@ import { cn } from '@/shared/lib';
 
 // Figma Components > FilterTab
 const filterTabVariants = cva(
-  'inline-flex h-[38px] shrink-0 items-center gap-2 rounded-xl border pl-[14px] pr-2 text-caption leading-[1.5]',
+  'inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border pl-[14px] pr-2 text-caption leading-[1.5]',
   {
     variants: {
       selected: {

@@ -79,7 +79,7 @@ export const QuestionsContainer = () => {
           questions={questions}
           activeId={categoryId}
           onSelect={updateCategory}
-          className='min-w-0 flex-1 *:h-10'
+          className='min-w-0 flex-1'
         />
         <Button
           variant='Outline'
