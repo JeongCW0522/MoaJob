@@ -79,7 +79,7 @@ export const QuestionsContainer = () => {
           questions={questions}
           activeId={categoryId}
           onSelect={updateCategory}
-          className='min-w-0 flex-1'
+          className='min-w-0 flex-1 *:h-10'
         />
         <Button
           variant='Outline'
@@ -87,7 +87,7 @@ export const QuestionsContainer = () => {
           icon={<Plus />}
           aria-label='카테고리 추가'
           onClick={() => setCategoryFormMode('create')}
-          className='bg-surface-card'
+          className='size-10 bg-surface-card'
         />
       </div>
       <div className='flex justify-end gap-2 max-lg:*:h-10 max-lg:*:flex-1'>

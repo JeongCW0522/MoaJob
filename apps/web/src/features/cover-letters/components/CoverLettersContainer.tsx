@@ -61,15 +61,15 @@ export const CoverLettersContainer = () => {
               }))}
               value={String(job.jobId)}
               onValueChange={(value) => handleJobSelect(Number(value))}
-              // 면접 질문의 카테고리 탭(FilterTab)과 크기를 맞춘다.
-              className='min-w-0 flex-1 [&_button]:h-[38px] [&_button]:rounded-xl [&_button]:text-caption [&_button]:leading-[1.5] [&_button]:font-medium'
+              // 면접 질문의 카테고리 줄과 크기를 맞춘다.
+              className='min-w-0 flex-1 [&_button]:h-10 [&_button]:rounded-xl [&_button]:text-caption [&_button]:leading-[1.5] [&_button]:font-medium'
             />
             <Button
               variant='Outline'
               icon={<Plus />}
               aria-label='공고 추가'
               onClick={() => setIsSelectJobsOpen(true)}
-              className='bg-surface-card'
+              className='size-10 bg-surface-card'
             />
           </div>
           <JobPanel
