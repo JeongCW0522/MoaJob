@@ -80,7 +80,7 @@ export const JobInfoCard = ({ job, onChange }: JobInfoCardProps) => {
           label='마감일'
           value={getDate(job.dueDate)}
           onChange={handleDueDateChange}
-          placeholder='상시 채용'
+          hasAlwaysOpen
         />
         <DatePicker
           label='지원 일자'
