@@ -73,4 +73,36 @@ describe('JobInfoCard 날짜', () => {
     await selectDay('9', { ...JOB, appliedDate: null }, '마감일');
     expect(onChange).toHaveBeenCalledExactlyOnceWith({ dueDate: '2026-12-09' });
   });
+
+  it('마감일을 상시 채용으로 바꾸고, 체크를 풀면 이전 날짜로 되돌린다', async () => {
+    const { rerender } = render(<JobInfoCard job={JOB} onChange={onChange} />);
+    await userEvent.click(screen.getByRole('button', { name: '마감일' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: '마감일 없음 (상시 채용)' }));
+    expect(onChange).toHaveBeenLastCalledWith({ dueDate: null });
+
+    rerender(<JobInfoCard job={{ ...JOB, dueDate: null }} onChange={onChange} />);
+    expect(screen.getByRole('checkbox')).toBeChecked();
+    await userEvent.click(screen.getByRole('checkbox'));
+    expect(onChange).toHaveBeenLastCalledWith({ dueDate: '2026-12-16' });
+  });
+
+  it('상시 채용에서 날짜를 고르면 그 날짜로 저장한다', async () => {
+    const today = new Date();
+    await selectDay('15', { ...JOB, dueDate: null, appliedDate: null }, '마감일');
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({
+      dueDate: `${today.getFullYear()}-${month}-15`,
+    });
+  });
+
+  it('고른 마감일을 다시 눌러도 상시 채용으로 바뀌지 않는다', async () => {
+    await selectDay('16', JOB, '마감일');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('지원 일자 달력에는 상시 채용 체크가 없다', async () => {
+    render(<JobInfoCard job={JOB} onChange={onChange} />);
+    await userEvent.click(screen.getByRole('button', { name: '지원 일자' }));
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
 });
