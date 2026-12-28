@@ -8,6 +8,7 @@ import { usePostings } from '@/features/questions/hooks/usePostings';
 import { Button } from '@/shared/components/Button/Button';
 import { ModalFooter } from '@/shared/components/Modal/ModalFooter';
 import { Select } from '@/shared/components/Select/Select';
+import { SelectAllCheckbox } from '@/shared/components/SelectAllCheckbox/SelectAllCheckbox';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { useImportJobQuestions } from '@/shared/hooks/useImportJobQuestions';
 import type { BankCategory } from '@/shared/types/questionBank';
@@ -64,16 +65,23 @@ export const ImportFromPostingForm = ({
             </li>
           ))}
         </ul>
-        <ul className='flex min-w-0 flex-1 flex-col gap-2 overflow-y-auto pt-3 pr-6 pb-4 pl-4 max-lg:min-h-0 max-lg:px-4 max-lg:pt-0'>
-          {posting?.questions.map((question) => (
-            <PostingQuestionItem
-              key={question.id}
-              question={question}
-              checked={selectedIds.includes(question.id)}
-              onCheckedChange={(checked) => updateSelected(question.id, checked)}
-            />
-          ))}
-        </ul>
+        <div className='flex min-w-0 flex-1 flex-col gap-2 pt-3 pr-6 pb-4 pl-4 max-lg:min-h-0 max-lg:px-4 max-lg:pt-0'>
+          <SelectAllCheckbox
+            ids={posting?.questions.map(({ id }) => id) ?? []}
+            selectedIds={selectedIds}
+            onSelectedIdsChange={setSelectedIds}
+          />
+          <ul className='flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto'>
+            {posting?.questions.map((question) => (
+              <PostingQuestionItem
+                key={question.id}
+                question={question}
+                checked={selectedIds.includes(question.id)}
+                onCheckedChange={(checked) => updateSelected(question.id, checked)}
+              />
+            ))}
+          </ul>
+        </div>
       </div>
       <ModalFooter
         left={
