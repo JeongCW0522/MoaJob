@@ -10,7 +10,6 @@ import { CategoryTabs } from '@/shared/components/CategoryTabs/CategoryTabs';
 import { Input } from '@/shared/components/Input/Input';
 import { ModalFooter } from '@/shared/components/Modal/ModalFooter';
 import { Select } from '@/shared/components/Select/Select';
-import { SelectAllCheckbox } from '@/shared/components/SelectAllCheckbox/SelectAllCheckbox';
 import { createToast } from '@/shared/components/Toast/toastStore';
 import { QUESTION_CATEGORIES } from '@/shared/constants/questionCategories';
 import { useBankCategories } from '@/shared/hooks/useBankCategories';
@@ -93,11 +92,6 @@ export const ImportFromBankForm = ({ jobId, onClose }: ImportFromBankFormProps) 
             icon={<Search />}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-          />
-          <SelectAllCheckbox
-            ids={visibleQuestions.map(({ id }) => id)}
-            selectedIds={selectedIds}
-            onSelectedIdsChange={setSelectedIds}
           />
           <ul className='flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto'>
             {visibleQuestions.map((question) => (
