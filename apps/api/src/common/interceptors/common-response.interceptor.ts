@@ -1,4 +1,9 @@
-import { type CallHandler, type ExecutionContext, Injectable, type NestInterceptor } from '@nestjs/common';
+import {
+  type CallHandler,
+  type ExecutionContext,
+  Injectable,
+  type NestInterceptor,
+} from '@nestjs/common';
 import { map } from 'rxjs';
 
 // 컨트롤러는 data 에 들어갈 값만 돌려주면 된다. 모양은 docs/api/README.md 공통 규칙을 따른다.

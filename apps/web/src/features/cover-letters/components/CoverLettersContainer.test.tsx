@@ -11,7 +11,13 @@ import { axiosInstance } from '@/shared/lib/api';
 vi.mock('@/assets', () => ({ MascotHappyIcon: () => null }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
-const JOB = { position: 'FE', dday: 3, status: 'planned', questionCount: 2, isAdded: true } as const;
+const JOB = {
+  position: 'FE',
+  dday: 3,
+  status: 'planned',
+  questionCount: 2,
+  isAdded: true,
+} as const;
 const JOBS: CoverLetterJob[] = [
   { ...JOB, jobId: 1, company: '당근' },
   { ...JOB, jobId: 2, company: '토스', status: 'document' },
@@ -98,7 +104,10 @@ describe('CoverLettersContainer', () => {
     post.mockResolvedValue({ data: { data: { id: 13, question: '포부', answer: '' } } });
     await user.click(screen.getByRole('button', { name: '저장' }));
     await waitFor(() => expect(screen.queryByRole('textbox', { name: '문항' })).toBeNull());
-    expect(post).toHaveBeenLastCalledWith('/jobs/1/cover-letters', { question: '포부', answer: '' });
+    expect(post).toHaveBeenLastCalledWith('/jobs/1/cover-letters', {
+      question: '포부',
+      answer: '',
+    });
   });
 
   it('목록 아래의 + 버튼으로 새 문항을 쓰고, 쓰는 동안에는 숨긴다', async () => {
@@ -146,7 +155,9 @@ describe('CoverLettersContainer', () => {
   });
 
   it('지원 전인 공고를 모달에서 추가하고 뺀다', async () => {
-    const jobs = [...JOBS, { ...JOB, jobId: 3, company: '라인', isAdded: false }].map((job) => ({ ...job }));
+    const jobs = [...JOBS, { ...JOB, jobId: 3, company: '라인', isAdded: false }].map((job) => ({
+      ...job,
+    }));
     renderScreen(jobs);
     const patch = vi.spyOn(axiosInstance, 'patch').mockImplementation(async () => {
       jobs[0].isAdded = false;

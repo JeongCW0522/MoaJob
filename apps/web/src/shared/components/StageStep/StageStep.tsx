@@ -46,7 +46,13 @@ interface StageStepProps extends ComponentProps<'button'>, VariantProps<typeof s
   stage: string;
 }
 
-export const StageStep = ({ stage, result, className, type = 'button', ...props }: StageStepProps) => {
+export const StageStep = ({
+  stage,
+  result,
+  className,
+  type = 'button',
+  ...props
+}: StageStepProps) => {
   const { label, Icon } = RESULTS[result ?? 'Pending'];
   const stageStepClassName = cn(stageStepVariants({ result }), className);
 

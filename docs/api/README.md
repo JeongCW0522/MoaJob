@@ -2,14 +2,14 @@
 
 서버(`apps/api`, NestJS)가 웹(`apps/web`)에 주는 API를 도메인별로 정리한 문서다. 기능 목록, 데이터 모델, 계산 규칙(`status`, `dday`, 할 일)은 [`../api-spec.md`](../api-spec.md)에 있고, 이 폴더는 API마다 요청·응답 모양을 적는다.
 
-| 문서 | 내용 | API 수 |
-|---|---|---|
-| [auth.md](auth.md) | 로그인, 토큰, 내 정보, 알림 설정, 탈퇴 | 8 |
-| [jobs.md](jobs.md) | 공고 미리보기·추가, 공고 목록, 할 일, 공고 순서, 공고 상세·수정·삭제 | 10 |
-| [job-questions.md](job-questions.md) | 공고에 정리한 면접 질문 | 7 |
-| [bank.md](bank.md) | 질문 은행 카테고리·질문, 공고에서 가져오기 | 11 |
-| [cover-letters.md](cover-letters.md) | 공고별 자기소개서 문항과 답변 | 7 |
-| [notifications.md](notifications.md) | 알림 내역, 읽음 처리 | 3 |
+| 문서 | 내용 |
+|---|---|
+| [auth.md](auth.md) | 로그인, 토큰, 내 정보, 알림 설정, 탈퇴 |
+| [jobs.md](jobs.md) | 공고 미리보기·추가, 공고 목록, 할 일, 공고 순서, 공고 상세·수정·삭제 |
+| [job-questions.md](job-questions.md) | 공고에 정리한 면접 질문 |
+| [bank.md](bank.md) | 질문 은행 카테고리·질문, 공고에서 가져오기 |
+| [cover-letters.md](cover-letters.md) | 공고별 자기소개서 문항과 답변 |
+| [notifications.md](notifications.md) | 알림 내역, 읽음 처리 |
 
 ## 공통 규칙
 

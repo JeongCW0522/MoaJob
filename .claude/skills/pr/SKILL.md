@@ -30,7 +30,7 @@ disable-model-invocation: true
 
 ## 3. 검사
 
-저장소 맨 위에서 `pnpm lint`, `pnpm test:run`, `pnpm build` 를 실행한다. 실패하면 push하지 않고 원인을 알린다.
+저장소 맨 위에서 `pnpm format:check`, `pnpm lint`, `pnpm test:run`, `pnpm build` 를 실행한다. 실패하면 push하지 않고 원인을 알린다.
 
 ## 4. 이슈
 

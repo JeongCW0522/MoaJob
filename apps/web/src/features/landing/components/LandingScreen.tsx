@@ -95,8 +95,8 @@ export const LandingScreen = () => {
               공고마다 기록하세요
             </SectionTitle>
             <SectionBody>
-              단계별 결과를 남기고 예상 질문과 답변을 정리하세요. <br className='max-lg:hidden' />
-              잘 정리한 답변은 질문 은행에 저장해 <br className='max-lg:hidden' />
+              단계별 결과를 남기고 예상 질문과 답변을 정리하세요. <br className='max-lg:hidden' />잘
+              정리한 답변은 질문 은행에 저장해 <br className='max-lg:hidden' />
               다음 면접에서 다시 꺼내 쓸 수 있어요.
             </SectionBody>
           </div>

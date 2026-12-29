@@ -1,6 +1,6 @@
 # 공고 API
 
-공고 등록(미리보기·추가), 대시보드(목록·할 일), 공고 상세(조회·수정·삭제)를 다룬다. 공고에 딸린 면접 질문은 [job-questions.md](job-questions.md)에, 자기소개서는 [cover-letters.md](cover-letters.md)에 있다. `status`·`dday`·할 일을 계산하는 규칙은 [`../api-spec.md`](../api-spec.md#3-대시보드-3)를 따른다.
+공고 등록(미리보기·추가), 대시보드(목록·할 일), 공고 상세(조회·수정·삭제)를 다룬다. 공고에 딸린 면접 질문은 [job-questions.md](job-questions.md)에, 자기소개서는 [cover-letters.md](cover-letters.md)에 있다. `status`·`dday`·할 일을 계산하는 규칙은 [`../api-spec.md`](../api-spec.md#3-대시보드)를 따른다.
 
 ## 링크로 공고 미리보기
 

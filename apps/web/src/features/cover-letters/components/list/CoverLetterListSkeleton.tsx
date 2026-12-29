@@ -1,12 +1,7 @@
 import { cn } from '@/shared/lib';
 
 // 시안의 막대 너비(PC, 모바일)
-const QUESTION_WIDTHS = [
-  'lg:w-105 w-65',
-  'lg:w-85 w-55',
-  'lg:w-115 w-65',
-  'lg:w-95 w-55',
-];
+const QUESTION_WIDTHS = ['lg:w-105 w-65', 'lg:w-85 w-55', 'lg:w-115 w-65', 'lg:w-95 w-55'];
 
 // Figma 자기소개서 > 로딩의 CardSkeleton
 export const CoverLetterListSkeleton = () => {

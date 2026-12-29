@@ -33,7 +33,13 @@ export const JobPanel = ({ jobs, activeId, onSelect, onManage }: JobPanelProps) 
     >
       <div className='flex items-start pb-2 pl-2'>
         <p className='flex-1 typo-caption-medium text-neutral-subtle'>공고</p>
-        <Button variant='Ghost' size='s' icon={<Settings />} aria-label='공고 선택' onClick={onManage} />
+        <Button
+          variant='Ghost'
+          size='s'
+          icon={<Settings />}
+          aria-label='공고 선택'
+          onClick={onManage}
+        />
       </div>
       <Input
         aria-label='공고 검색'
@@ -44,7 +50,7 @@ export const JobPanel = ({ jobs, activeId, onSelect, onManage }: JobPanelProps) 
       />
       {visibleJobs.length > 0 ? (
         // 스크롤바 대신 7번째 공고를 포지션 글자 중간에서 잘라(63px × 6 + 간격 8px × 6 + 42px) 더 있다는 것을 알린다.
-        <ul className='hide-scrollbar flex max-h-[468px] min-h-0 flex-col gap-2 overflow-y-auto'>
+        <ul className='hide-scrollbar flex max-h-117 min-h-0 flex-col gap-2 overflow-y-auto'>
           {visibleJobs.map((job) => (
             <li key={job.jobId}>
               <JobItem

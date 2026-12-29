@@ -10,7 +10,15 @@ interface TextareaProps extends TextareaAutosizeProps {
 }
 
 // Figma Components > Textarea. 높이는 react-textarea-autosize 가 내용에 맞춰 늘리고 줄인다.
-export const Textarea = ({ label, id, ref, maxLength, onChange, className, ...props }: TextareaProps) => {
+export const Textarea = ({
+  label,
+  id,
+  ref,
+  maxLength,
+  onChange,
+  className,
+  ...props
+}: TextareaProps) => {
   const generatedId = useId();
   const textareaId = id ?? generatedId;
   const [length, setLength] = useState(0);

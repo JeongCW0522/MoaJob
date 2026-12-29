@@ -1,6 +1,6 @@
 # 자기소개서 API
 
-자기소개서 화면(`/cover-letters`)에서 쓰는 API다. 공고마다 지원서의 문항과 답변을 정리한다. 화면 동작(번호, 글자 수, 복사)은 [`../api-spec.md`](../api-spec.md#6-자기소개서-7)를 따른다.
+자기소개서 화면(`/cover-letters`)에서 쓰는 API다. 공고마다 지원서의 문항과 답변을 정리한다. 화면 동작(번호, 글자 수, 복사)은 [`../api-spec.md`](../api-spec.md#6-자기소개서)를 따른다.
 
 문항 하나의 모양(`CoverLetter`):
 
@@ -51,7 +51,7 @@
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
-| `dday` | number \| null | 공고 목록의 `dday` 와 같은 값([계산 규칙](../api-spec.md#3-대시보드-3)) |
+| `dday` | number \| null | 공고 목록의 `dday` 와 같은 값([계산 규칙](../api-spec.md#3-대시보드)) |
 | `status` | JobStatus | 공고 목록의 `status` 와 같은 값. 상태 뱃지에 쓴다([표시 규칙](../api-spec.md)의 "상태 뱃지"). |
 | `questionCount` | number | 문항 수 |
 | `isAdded` | boolean | 자기소개서 목록에 두는지. 직접 빼지 않았거나 `status` 가 `planned`·`closed` 가 아니면 `true` 다. |

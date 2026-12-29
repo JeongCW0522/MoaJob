@@ -27,7 +27,9 @@ export const useCoverLetterMutations = (jobId: number) => {
   // id 가 없으면 새 문항이다.
   const saveCoverLetter = useMutation({
     mutationFn: ({ id, ...draft }: CoverLetterDraft & { id?: number }) =>
-      id === undefined ? createCoverLetter(jobId, draft) : updateCoverLetter(jobId, { ...draft, id }),
+      id === undefined
+        ? createCoverLetter(jobId, draft)
+        : updateCoverLetter(jobId, { ...draft, id }),
     onSuccess: updateQueries,
     onError: handleError('문항을 저장하지 못했어요. 다시 시도해주세요'),
   });

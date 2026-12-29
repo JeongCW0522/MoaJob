@@ -163,11 +163,12 @@ Node.js 22.12 이상(22.x) 또는 24, pnpm 10, PostgreSQL(Supabase) 프로젝트
 |---|---|
 | `pnpm build` | 웹과 API 빌드 |
 | `pnpm lint` | 웹과 API 린트 |
+| `pnpm format` | 코드 포맷 정리(`pnpm format:check` 는 검사만) |
 | `pnpm test:run` | 웹과 API 단위 테스트 |
 | `pnpm --filter api test:e2e` | API e2e 테스트(`apps/api/.env` 필요) |
 
 ## 문서
 
 - [기능 명세](docs/api-spec.md): 기능 목록, 계산 규칙, 데이터 모델
-- [API 문서](docs/api/README.md): API 44개의 요청·응답, 에러 코드, 화면별 호출 위치
+- [API 문서](docs/api/README.md): API별 요청·응답, 에러 코드, 화면별 호출 위치
 - [웹 README](apps/web/README.md), [API README](apps/api/README.md)
