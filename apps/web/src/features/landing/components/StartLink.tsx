@@ -11,8 +11,7 @@ const startLinkVariants = cva(
       variant: {
         Primary:
           'bg-action-primary-default text-on-primary-default hover:bg-action-primary-hover active:bg-action-primary-pressed',
-        Ghost:
-          'text-neutral-subtle hover:bg-action-ghost-hover active:bg-action-ghost-pressed',
+        Ghost: 'text-neutral-subtle hover:bg-action-ghost-hover active:bg-action-ghost-pressed',
       },
       size: {
         l: 'h-11 px-5 typo-body-medium',

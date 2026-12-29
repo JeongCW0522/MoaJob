@@ -163,6 +163,7 @@ Node.js 22.12 이상(22.x) 또는 24, pnpm 10, PostgreSQL(Supabase) 프로젝트
 |---|---|
 | `pnpm build` | 웹과 API 빌드 |
 | `pnpm lint` | 웹과 API 린트 |
+| `pnpm format` | 코드 포맷 정리(`pnpm format:check` 는 검사만) |
 | `pnpm test:run` | 웹과 API 단위 테스트 |
 | `pnpm --filter api test:e2e` | API e2e 테스트(`apps/api/.env` 필요) |
 

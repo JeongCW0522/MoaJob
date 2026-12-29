@@ -30,7 +30,9 @@ export const useToastStore = create<ToastStore>((set, get) => ({
   // 사라지는 애니메이션이 끝난 뒤에 지운다.
   deleteToast: (id) => {
     set((state) => ({
-      toasts: state.toasts.map((toast) => (toast.id === id ? { ...toast, isClosing: true } : toast)),
+      toasts: state.toasts.map((toast) =>
+        toast.id === id ? { ...toast, isClosing: true } : toast,
+      ),
     }));
     setTimeout(
       () => set((state) => ({ toasts: state.toasts.filter((toast) => toast.id !== id) })),
@@ -39,4 +41,5 @@ export const useToastStore = create<ToastStore>((set, get) => ({
   },
 }));
 
-export const createToast = (toast: Omit<ToastItem, 'id'>) => useToastStore.getState().createToast(toast);
+export const createToast = (toast: Omit<ToastItem, 'id'>) =>
+  useToastStore.getState().createToast(toast);

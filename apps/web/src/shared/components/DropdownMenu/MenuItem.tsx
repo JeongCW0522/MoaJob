@@ -4,7 +4,11 @@ import { Check } from 'lucide-react';
 import { cn } from '@/shared/lib';
 
 // Figma Components > MenuItem. Hover 는 키보드 이동과 같게 data-highlighted 로 그린다.
-export const MenuItem = ({ children, className, ...props }: ComponentProps<typeof SelectPrimitive.Item>) => {
+export const MenuItem = ({
+  children,
+  className,
+  ...props
+}: ComponentProps<typeof SelectPrimitive.Item>) => {
   return (
     <SelectPrimitive.Item
       className={cn(

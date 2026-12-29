@@ -42,7 +42,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 `src/assets` 에는 폰트, 로고, 마스코트, 디자이너가 준 SVG·PNG를 둔다.
 
-필요 없는 하위 폴더는 미리 만들지 않고 쓸 때 만든다. 상태관리 코드는 `shared` 가 아니라 그 상태를 쓰는 기능 도메인의 `store/` 에 둔다. 다른 기능의 내부 파일은 직접 가져다 쓰지 않고, 두 기능 이상이 쓰게 되면 `shared` 로 옮긴다.
+필요 없는 하위 폴더는 미리 만들지 않고 쓸 때 만든다. 상태관리 코드는 `shared` 가 아니라 그 상태를 쓰는 기능 도메인의 `store/` 에 둔다. 다른 기능의 내부 파일은 직접 가져다 쓰지 않고, 두 기능 이상이 쓰게 되면 `shared` 로 옮긴다. ESLint 가 이를 검사하며, 예외(`landing` 의 데모, `AddJobModal`)는 `eslint.config.mjs` 에 있다.
 
 ## 새 기능을 만드는 방식
 
@@ -59,7 +59,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   - Tailwind 기본 색(`slate`, `gray`, `blue` 등)은 쓰지 않는다. 기존 코드에 남은 것은 그 화면을 고칠 때 토큰으로 바꾼다.
   - hover·pressed처럼 상호작용으로 색이나 배경이 바뀌는 요소에는 `transition` 클래스를 함께 붙인다.
   - 시안이 원색 변수(`Primary/500` 등)를 직접 쓰고 맞는 용도별 토큰이 없으면, 그 원색 토큰(`text-primary-500`)을 쓰고 사용자에게 알린다.
-- **상태**. 서버 데이터는 React Query, 입력값은 `useState`, 화면을 넘나드는 전역 상태는 zustand로 다룬다.
+- **상태**. 서버 데이터는 React Query, 입력값은 `useState`, 화면을 넘나드는 전역 상태는 zustand로 다룬다. store 는 `useToastStore((state) => state.toasts)` 처럼 쓰는 값만 selector 로 구독한다.
 
 ## 공통 컴포넌트
 
@@ -90,6 +90,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **코드**. 쓰이는 컴포넌트와 옵션만 만든다. 주석은 이유를 적어야 하는 곳에 한 줄로 쓴다.
 
 화면을 만든 뒤에는 시안과 나란히 놓고 1440px(로그인은 375px도) 폭에서 간격, 줄바꿈, 글자 굵기를 비교한다.
+
+## 테스트
+
+화면 스타일을 CSS 클래스 문자열로 검사하지 않는다. `cn` 이나 variant 처럼 클래스 조합 자체가 결과인 경우는 예외다.
 
 ## 완료 기준
 

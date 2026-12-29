@@ -23,7 +23,11 @@ export const EmptyState = ({
       {mascot}
       <div className='flex flex-col items-center gap-1'>
         <p className='typo-subtitle-medium text-neutral-default'>{title}</p>
-        {description && <p className='typo-caption-regular whitespace-pre-line text-neutral-subtle'>{description}</p>}
+        {description && (
+          <p className='typo-caption-regular whitespace-pre-line text-neutral-subtle'>
+            {description}
+          </p>
+        )}
       </div>
       {action}
     </div>

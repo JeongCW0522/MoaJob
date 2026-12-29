@@ -9,7 +9,13 @@ describe('Button', () => {
     const button = screen.getByRole('button', { name: '저장' });
 
     expect(button).toHaveAttribute('type', 'button');
-    expect(button).toHaveClass('bg-action-primary-default', 'enabled:active:bg-action-primary-pressed', 'h-9', 'px-4', 'typo-caption-medium');
+    expect(button).toHaveClass(
+      'bg-action-primary-default',
+      'enabled:active:bg-action-primary-pressed',
+      'h-9',
+      'px-4',
+      'typo-caption-medium',
+    );
     expect(button).not.toHaveClass('typo-body-medium');
   });
 
@@ -37,8 +43,16 @@ describe('Button', () => {
     render(<Button variant='Danger' size='m' icon={<Ellipsis />} aria-label='삭제' />);
     const button = screen.getByRole('button', { name: '삭제' });
 
-    expect(button).toHaveClass('bg-transparent', 'text-neutral-subtle', 'enabled:hover:bg-status-danger-bg');
-    expect(button).not.toHaveClass('bg-action-danger-default', 'enabled:hover:bg-action-danger-hover', 'enabled:active:bg-action-danger-pressed');
+    expect(button).toHaveClass(
+      'bg-transparent',
+      'text-neutral-subtle',
+      'enabled:hover:bg-status-danger-bg',
+    );
+    expect(button).not.toHaveClass(
+      'bg-action-danger-default',
+      'enabled:hover:bg-action-danger-hover',
+      'enabled:active:bg-action-danger-pressed',
+    );
   });
 
   it('바깥 className 이 variant 클래스를 덮어쓴다', () => {

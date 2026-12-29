@@ -22,10 +22,22 @@ describe('CoverLettersService', () => {
   });
 
   it('공고 목록에 지원 상태와 문항 수를 담고, 지원했거나 직접 빼지 않았으면 isAdded 다', async () => {
-    const base = { company: '토스', position: 'FE', dueDate: null, appliedDate: null, isClosed: false, isCoverLetterAdded: false };
+    const base = {
+      company: '토스',
+      position: 'FE',
+      dueDate: null,
+      appliedDate: null,
+      isClosed: false,
+      isCoverLetterAdded: false,
+    };
     const empty = { stages: [], _count: { coverLetters: 0 } };
     job.findMany.mockResolvedValue([
-      { ...base, id: 2, stages: [{ stage: 'document', result: 'Pass' }], _count: { coverLetters: 3 } },
+      {
+        ...base,
+        id: 2,
+        stages: [{ stage: 'document', result: 'Pass' }],
+        _count: { coverLetters: 3 },
+      },
       { ...base, ...empty, id: 1 },
       { ...base, ...empty, id: 3, isClosed: true },
       { ...base, ...empty, id: 4, isCoverLetterAdded: true },

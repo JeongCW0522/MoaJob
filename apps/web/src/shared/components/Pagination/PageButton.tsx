@@ -18,10 +18,18 @@ const pageButtonVariants = cva(
   },
 );
 
-interface PageButtonProps extends ComponentProps<'button'>, VariantProps<typeof pageButtonVariants> {}
+interface PageButtonProps
+  extends ComponentProps<'button'>, VariantProps<typeof pageButtonVariants> {}
 
 export const PageButton = ({ active, className, type = 'button', ...props }: PageButtonProps) => {
   const pageButtonClassName = cn(pageButtonVariants({ active }), className);
 
-  return <button type={type} aria-current={active ? 'page' : undefined} className={pageButtonClassName} {...props} />;
+  return (
+    <button
+      type={type}
+      aria-current={active ? 'page' : undefined}
+      className={pageButtonClassName}
+      {...props}
+    />
+  );
 };

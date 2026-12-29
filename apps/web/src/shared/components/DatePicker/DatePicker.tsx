@@ -63,7 +63,12 @@ export const DatePicker = ({
           className='flex h-11 w-full items-center gap-2 overflow-hidden rounded-lg border border-input-default bg-surface-card px-3 text-left typo-body-regular text-neutral-default outline-none transition-colors focus-visible:shadow-focus-ring disabled:border-input-disabled disabled:bg-neutral-100 data-[state=open]:border-[1.5px] data-[state=open]:border-input-focus [&_svg]:size-4.5 [&_svg]:shrink-0 [&_svg]:text-neutral-subtle'
         >
           <Calendar aria-hidden='true' />
-          <span className={cn('min-w-0 flex-1 truncate', !value && !hasAlwaysOpen && 'text-neutral-disabled')}>
+          <span
+            className={cn(
+              'min-w-0 flex-1 truncate',
+              !value && !hasAlwaysOpen && 'text-neutral-disabled',
+            )}
+          >
             {value ? getDateLabel(value) : hasAlwaysOpen ? '상시 채용' : placeholder}
           </span>
         </Popover.Trigger>

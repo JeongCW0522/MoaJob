@@ -3,7 +3,11 @@ import * as SelectPrimitive from '@radix-ui/react-select';
 import { cn } from '@/shared/lib';
 
 // Figma Components > DropdownMenu. 최대 높이 280px 를 넘으면 스크롤한다.
-export const DropdownMenu = ({ children, className, ...props }: ComponentProps<typeof SelectPrimitive.Content>) => {
+export const DropdownMenu = ({
+  children,
+  className,
+  ...props
+}: ComponentProps<typeof SelectPrimitive.Content>) => {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
@@ -15,7 +19,9 @@ export const DropdownMenu = ({ children, className, ...props }: ComponentProps<t
         )}
         {...props}
       >
-        <SelectPrimitive.Viewport className='thin-scrollbar flex flex-col gap-1 p-2'>{children}</SelectPrimitive.Viewport>
+        <SelectPrimitive.Viewport className='thin-scrollbar flex flex-col gap-1 p-2'>
+          {children}
+        </SelectPrimitive.Viewport>
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
   );

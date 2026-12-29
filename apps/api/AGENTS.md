@@ -53,3 +53,4 @@ When a task says how to test, follow it. When it says nothing, cover the behavio
 - DB 는 `PrismaService`(`src/prisma`)를 주입받아 쓴다. 전역 모듈이라 다른 모듈에서 import 하지 않아도 된다.
 - 연결 주소는 `.env` 에 둔다(`.env.example` 참고). 앱은 `DATABASE_URL`(Supabase 트랜잭션 풀러, 6543), 마이그레이션은 `DIRECT_URL`(세션 풀러, 5432)을 쓴다.
 - 스키마를 바꾸면 `pnpm --filter api exec prisma migrate dev --name {변경 이름}` 으로 마이그레이션을 만든다.
+- 테이블을 만드는 마이그레이션에는 `ALTER TABLE "{테이블}" ENABLE ROW LEVEL SECURITY;` 를 직접 넣는다. 정책은 만들지 않는다. 앱은 RLS 를 우회하는 계정으로 접속하고, RLS 가 없으면 Supabase Data API 로 테이블이 노출될 수 있다.

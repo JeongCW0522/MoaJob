@@ -8,7 +8,12 @@ describe('CategoryForm', () => {
   it('중복 오류는 입력을 멈춘 뒤에 띄우고, 추가는 바로 막는다', async () => {
     render(
       <Dialog.Root>
-        <CategoryForm mode='create' existingNames={['React']} isPending={false} onSubmit={vi.fn()} />
+        <CategoryForm
+          mode='create'
+          existingNames={['React']}
+          isPending={false}
+          onSubmit={vi.fn()}
+        />
       </Dialog.Root>,
     );
     const input = screen.getByRole('textbox', { name: '카테고리 이름' });
