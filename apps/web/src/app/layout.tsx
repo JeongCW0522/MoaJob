@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { GoogleAnalytics } from '@next/third-parties/google';
 import localFont from 'next/font/local';
 import './globals.css';
 import clsx from 'clsx';
@@ -12,6 +13,9 @@ const pretendardJP = localFont({
   weight: '100 900',
   variable: '--font-pretendard-jp',
 });
+
+// 운영 배포에만 값을 넣어 개발과 미리보기 접속이 통계에 섞이지 않게 한다.
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 const SHARE_TITLE = '모아잡 | 흩어진 채용 공고, 한 곳에 모아잡';
 const DESCRIPTION =
@@ -63,6 +67,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body>
         <QueryProvider>{children}</QueryProvider>
         <Toaster />
+        {GA_ID && <GoogleAnalytics gaId={GA_ID} />}
       </body>
     </html>
   );
