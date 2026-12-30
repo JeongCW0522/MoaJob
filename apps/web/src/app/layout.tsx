@@ -7,8 +7,9 @@ import { QueryProvider } from '@/app/_providers/QueryProvider';
 import { Toaster } from '@/shared/components/Toast/Toaster';
 import { SITE_URL } from '@/shared/constants/site';
 
+// 용량을 줄이려고 상용 한글 2,350자(KS X 1001)와 라틴·기호만 남긴 파일이다. 빠진 글자는 시스템 글꼴로 나온다.
 const pretendardJP = localFont({
-  src: '../assets/fonts/PretendardJPVariable.woff2',
+  src: '../assets/fonts/PretendardJPVariable.subset.woff2',
   display: 'swap',
   weight: '100 900',
   variable: '--font-pretendard-jp',
