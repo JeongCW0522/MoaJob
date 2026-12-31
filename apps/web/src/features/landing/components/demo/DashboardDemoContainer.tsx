@@ -9,7 +9,12 @@ import { MobileAddButton } from '@/features/dash/components/MobileAddButton';
 import { JobTimeline } from '@/features/dash/components/timeline/JobTimeline';
 import { MobileTodoButton } from '@/features/dash/components/todo/MobileTodoButton';
 import { TodoPanel } from '@/features/dash/components/todo/TodoPanel';
-import { DEMO_JOBS, DEMO_TODAY, DEMO_TODOS } from '@/features/landing/mocks/demo';
+import {
+  DEMO_JOBS,
+  DEMO_TIMELINE_JOBS,
+  DEMO_TODAY,
+  DEMO_TODOS,
+} from '@/features/landing/mocks/demo';
 import { Button } from '@/shared/components/Button/Button';
 import { FilterTab } from '@/shared/components/FilterTab/FilterTab';
 import { Input } from '@/shared/components/Input/Input';
@@ -62,7 +67,7 @@ export const DashboardDemoContainer = () => {
 
       <div className='flex flex-col gap-4 p-4 lg:gap-6 lg:px-12 lg:pt-8 lg:pb-7'>
         <DashboardHero jobs={DEMO_JOBS} name='김개발' isLoading={false} />
-        <JobTimeline jobs={DEMO_JOBS} today={DEMO_TODAY} />
+        <JobTimeline jobs={DEMO_TIMELINE_JOBS} today={DEMO_TODAY} />
         <div className='flex items-start gap-5 max-lg:flex-col max-lg:items-stretch'>
           <div className='flex min-w-0 flex-1 flex-col gap-4 lg:gap-6'>
             <div className='flex items-center gap-4 max-lg:flex-col max-lg:items-stretch max-lg:gap-3 lg:flex-wrap'>
