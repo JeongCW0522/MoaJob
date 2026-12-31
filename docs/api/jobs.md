@@ -161,7 +161,7 @@
 | `status` | `planned`, `applied`, `document`, `assignment`, `first`, `second`, `final`, `rejected`, `closed` 중 하나. 저장하지 않고 계산한다. 여러 개에 해당하면 `rejected` → 마지막 합격 단계 → `applied` → `closed` → `planned` 순서다. |
 | `isClosed` | 마감 처리됐는지. 지원한 공고는 마감돼도 `status` 가 `applied` 나 합격 단계다. |
 | `createdAt` | 등록일(한국 날짜). 타임라인 막대의 시작일 |
-| `appliedDate` | 지원일. 아직 지원하지 않았으면 `null`. 상시 채용 막대의 끝 |
+| `appliedDate` | 지원일. 아직 지원하지 않았으면 `null`. |
 
 | HTTP | code | 언제 |
 |---|---|---|

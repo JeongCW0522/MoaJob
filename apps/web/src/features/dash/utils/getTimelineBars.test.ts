@@ -13,7 +13,7 @@ const createJob = (job: Partial<Job>): Job => ({
   employmentType: '정규직',
   dueDate: null,
   dday: 10,
-  status: 'applied',
+  status: 'planned',
   isClosed: false,
   url: '',
   createdAt: '2026-12-03',
@@ -35,17 +35,6 @@ describe('getTimelineBars', () => {
     expect(bar.tone).toBe('soon');
   });
 
-  it('지원한 상시 채용은 지원일에 끝난다', () => {
-    const [bar] = getTimelineBars(
-      [createJob({ dday: null, appliedDate: '2026-12-05' })],
-      windowStart,
-      21,
-      today,
-    );
-
-    expect(bar).toMatchObject({ startIndex: 2, endIndex: 4 });
-  });
-
   it('기간 밖으로 나간 부분은 자르고, 상시 채용은 끝까지 그린다', () => {
     const [bar] = getTimelineBars(
       [createJob({ createdAt: '2026-11-20', dday: null })],
@@ -57,8 +46,13 @@ describe('getTimelineBars', () => {
     expect(bar).toMatchObject({ startIndex: 0, endIndex: 20, tone: 'progress' });
   });
 
-  it('지원한 공고도 마감 처리되면 done 이다', () => {
-    const [bar] = getTimelineBars([createJob({ isClosed: true })], windowStart, 21, today);
+  it('마감일 전이라도 마감 처리되면 done 이다', () => {
+    const [bar] = getTimelineBars(
+      [createJob({ status: 'closed', isClosed: true })],
+      windowStart,
+      21,
+      today,
+    );
 
     expect(bar.tone).toBe('done');
   });
@@ -67,7 +61,7 @@ describe('getTimelineBars', () => {
     const bars = getTimelineBars(
       [
         createJob({ id: 1, createdAt: '2026-11-01', dday: -8 }),
-        createJob({ id: 2, createdAt: '2026-11-01', dday: -3, status: 'final' }),
+        createJob({ id: 2, createdAt: '2026-11-01', dday: -3 }),
       ],
       windowStart,
       21,
@@ -75,5 +69,38 @@ describe('getTimelineBars', () => {
     );
 
     expect(bars.map(({ job, tone }) => [job.id, tone])).toEqual([[2, 'done']]);
+  });
+
+  it('마감 급한 순으로 놓고, 상시 채용과 마감된 공고를 차례로 뒤에 둔다', () => {
+    const bars = getTimelineBars(
+      [
+        createJob({ id: 1, dday: -1, status: 'closed', isClosed: true }),
+        createJob({ id: 2, dday: null }),
+        createJob({ id: 3, dday: 9 }),
+        createJob({ id: 4, dday: 2 }),
+      ],
+      windowStart,
+      21,
+      today,
+    );
+
+    expect(bars.map(({ job }) => job.id)).toEqual([4, 3, 2, 1]);
+  });
+
+  it('지원한 공고는 전형 결과나 마감 여부와 상관없이 뺀다', () => {
+    const bars = getTimelineBars(
+      [
+        createJob({ status: 'applied' }),
+        createJob({ status: 'applied', dday: -1, isClosed: true }),
+        createJob({ status: 'document' }),
+        createJob({ status: 'final' }),
+        createJob({ status: 'rejected' }),
+      ],
+      windowStart,
+      21,
+      today,
+    );
+
+    expect(bars).toEqual([]);
   });
 });
