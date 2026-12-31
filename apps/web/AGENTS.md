@@ -97,7 +97,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## 완료 기준
 
-`pnpm build`, `pnpm lint`, `pnpm test:run` 이 통과하고, 추가한 화면의 로딩·빈 목록·실패 상태가 시안과 같게 확인됐다.
+`pnpm build`, `pnpm lint`, `pnpm test:run` 이 통과하고, 추가한 화면의 로딩·빈 목록·실패 상태가 시안과 같게 확인됐다. 검사를 생략할 수 있는 변경은 맨 위 `AGENTS.md` 의 완료 기준을 따른다.
 
 ## 범위
 
