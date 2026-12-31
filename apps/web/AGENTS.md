@@ -91,6 +91,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 화면을 만든 뒤에는 시안과 나란히 놓고 1440px(로그인은 375px도) 폭에서 간격, 줄바꿈, 글자 굵기를 비교한다.
 
+시안보다 코드에서 먼저 바꾼 UI 는 모양이 확정되면 `figma` 스킬로 시안에도 반영한다. Figma 를 먼저 고친 경우는 하지 않는다.
+
 ## 테스트
 
 화면 스타일을 CSS 클래스 문자열로 검사하지 않는다. `cn` 이나 variant 처럼 클래스 조합 자체가 결과인 경우는 예외다.
