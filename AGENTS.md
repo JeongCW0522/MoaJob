@@ -32,3 +32,5 @@ pnpm workspace 로 앱과 공유 패키지를 한 저장소에 둔다.
 ## 완료 기준
 
 맨 위에서 `pnpm format:check`, `pnpm build`, `pnpm lint`, `pnpm test:run` 이 통과하고, 각 앱의 `AGENTS.md` 에 적힌 완료 기준을 지킨다.
+
+문구, 색, 간격, 위치만 바꾸고 동작과 다른 화면에 영향이 없는 변경은 위 검사와 브라우저 확인을 생략하고, 생략했다고 알린다. PR을 올리기 전에는 항상 전체 검사를 한다.

@@ -93,6 +93,12 @@ export const DEMO_JOBS: Job[] = [
   },
 ];
 
+// 타임라인은 지원한 공고를 빼므로, 마감과 마감 임박 막대도 보이도록 모두 지원 전으로 바꿔 넘긴다.
+export const DEMO_TIMELINE_JOBS: Job[] = DEMO_JOBS.map((job) => ({
+  ...job,
+  status: job.isClosed ? 'closed' : 'planned',
+}));
+
 export const DEMO_TODOS: Todo[] = [
   {
     id: 3,

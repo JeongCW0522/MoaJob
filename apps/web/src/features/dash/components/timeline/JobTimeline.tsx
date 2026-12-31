@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
-import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar, ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
 import type { Job } from '@/shared/types/job';
 import type { TimelineTone } from '@/features/dash/types/timeline';
 import { getTimelineBars } from '@/features/dash/utils/getTimelineBars';
@@ -9,6 +9,8 @@ import { cn } from '@/shared/lib';
 import { getDday } from '@/shared/utils/date';
 
 const DAYS = 21;
+// 접었을 때 보여 줄 줄 수
+const MAX_ROWS = 6;
 const WEEKDAYS = '일월화수목금토';
 
 // 시안이 막대에 원색 변수(Primary/200·800, Warning/200·700)를 직접 쓴다.
@@ -54,10 +56,13 @@ interface JobTimelineProps {
 export const JobTimeline = ({ jobs, today: fixedToday }: JobTimelineProps) => {
   const [today] = useState(() => fixedToday ?? new Date());
   const [windowStart, setWindowStart] = useState(() => getInitialStart(today));
+  const [isExpanded, setIsExpanded] = useState(false);
 
   const dates = Array.from({ length: DAYS }, (_, index) => getShiftedDate(windowStart, index));
   const todayIndex = -getDday(windowStart, today);
   const bars = getTimelineBars(jobs, windowStart, DAYS, today);
+  const visibleBars = isExpanded ? bars : bars.slice(0, MAX_ROWS);
+  const hiddenCount = bars.length - MAX_ROWS;
   const middle = dates[Math.floor(DAYS / 2)];
 
   return (
@@ -83,7 +88,10 @@ export const JobTimeline = ({ jobs, today: fixedToday }: JobTimelineProps) => {
             </li>
           ))}
         </ul>
-        <div className='ml-auto flex items-center gap-1'>
+        <p className='typo-small-regular text-neutral-subtle max-lg:order-last max-lg:w-full lg:ml-auto'>
+          마감 임박순 · 지원한 공고 제외
+        </p>
+        <div className='flex items-center gap-1 max-lg:ml-auto'>
           <Button variant='Outline' size='s' onClick={() => setWindowStart(getInitialStart(today))}>
             오늘
           </Button>
@@ -149,10 +157,10 @@ export const JobTimeline = ({ jobs, today: fixedToday }: JobTimelineProps) => {
 
           {bars.length === 0 ? (
             <p className='relative col-span-full py-2 text-center typo-small-regular text-neutral-subtle max-lg:sticky max-lg:left-0 max-lg:w-[calc(100vw-66px)]'>
-              이 기간에 걸친 공고가 없어요
+              이 기간에 지원할 공고가 없어요
             </p>
           ) : (
-            bars.map(({ job, startIndex, endIndex, tone }, row) => (
+            visibleBars.map(({ job, startIndex, endIndex, tone }, row) => (
               <Link
                 key={job.id}
                 href={`/jobs/${job.id}`}
@@ -168,6 +176,19 @@ export const JobTimeline = ({ jobs, today: fixedToday }: JobTimelineProps) => {
           )}
         </div>
       </div>
+
+      {hiddenCount > 0 && (
+        <Button
+          variant='Ghost'
+          size='s'
+          aria-expanded={isExpanded}
+          icon={isExpanded ? <ChevronUp aria-hidden='true' /> : <ChevronDown aria-hidden='true' />}
+          className='-my-2 self-center'
+          onClick={() => setIsExpanded((prev) => !prev)}
+        >
+          {isExpanded ? '접기' : `${hiddenCount}개 더 보기`}
+        </Button>
+      )}
     </section>
   );
 };
