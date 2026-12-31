@@ -30,12 +30,10 @@ describe('JobTimeline', () => {
     render(<JobTimeline jobs={jobs} today={today} />);
 
     expect(screen.getAllByRole('link')).toHaveLength(6);
-    expect(screen.getByText('마감일이 가까운 항목을 먼저 보여드려요.')).toBeInTheDocument();
     expect(screen.queryByText('회사1 · FE')).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: '1개 더 보기' }));
     expect(screen.getAllByRole('link')).toHaveLength(7);
-    expect(screen.queryByText(/먼저 보여드려요/)).not.toBeInTheDocument();
     expect(screen.queryByText('회사1 · FE')).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: '접기' }));

@@ -67,7 +67,7 @@ export const JobTimeline = ({ jobs, today: fixedToday }: JobTimelineProps) => {
 
   return (
     <section className='flex flex-col gap-4 rounded-[16px] bg-surface-card px-6 py-5 shadow-sm max-lg:gap-3 max-lg:p-4'>
-      <div className='flex flex-wrap items-center gap-x-5 gap-y-2 max-lg:gap-x-2 max-lg:gap-y-3'>
+      <div className='flex items-center gap-5 max-lg:flex-wrap max-lg:gap-x-2 max-lg:gap-y-3'>
         <div className='flex items-center gap-2 max-lg:min-w-0 max-lg:flex-1'>
           <Calendar aria-hidden='true' className='size-4 shrink-0 text-primary-default' />
           <h2 className='shrink-0 text-body leading-normal font-bold text-neutral-default'>
@@ -88,12 +88,10 @@ export const JobTimeline = ({ jobs, today: fixedToday }: JobTimelineProps) => {
             </li>
           ))}
         </ul>
-        {hiddenCount > 0 && !isExpanded && (
-          <p className='typo-small-regular text-neutral-subtle order-last w-full'>
-            마감일이 가까운 항목을 먼저 보여드려요.
-          </p>
-        )}
-        <div className='ml-auto flex items-center gap-1'>
+        <p className='typo-small-regular text-neutral-subtle max-lg:order-last max-lg:w-full lg:ml-auto'>
+          마감 임박순 · 지원한 공고 제외
+        </p>
+        <div className='flex items-center gap-1 max-lg:ml-auto'>
           <Button variant='Outline' size='s' onClick={() => setWindowStart(getInitialStart(today))}>
             오늘
           </Button>
@@ -185,7 +183,7 @@ export const JobTimeline = ({ jobs, today: fixedToday }: JobTimelineProps) => {
           size='s'
           aria-expanded={isExpanded}
           icon={isExpanded ? <ChevronUp aria-hidden='true' /> : <ChevronDown aria-hidden='true' />}
-          className='self-center'
+          className='-my-2 self-center'
           onClick={() => setIsExpanded((prev) => !prev)}
         >
           {isExpanded ? '접기' : `${hiddenCount}개 더 보기`}
